@@ -1,0 +1,284 @@
+import React, { useState, useEffect } from 'react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Plus, Search, Filter, Eye, Edit, Archive, Share, Loader2 } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { jobsApi, JobListVM, JobStatus } from '@/services/api';
+import { toast } from 'sonner';
+import { log } from 'console';
+
+const AllVacancies: React.FC = () => {
+  const navigate = useNavigate();
+  const [searchTerm, setSearchTerm] = useState('');
+  const [filterStatus, setFilterStatus] = useState('all');
+  const [filterDepartment, setFilterDepartment] = useState('all');
+  const [vacancies, setVacancies] = useState<JobListVM[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  // Fetch vacancies from API
+  useEffect(() => {
+    const fetchVacancies = async () => {
+      try {
+        setIsLoading(true);
+        setError(null);
+        const result = await jobsApi.getJobs({
+          pageNumber: 1,
+          pageSize: 100,
+          searchTerm: searchTerm || undefined,
+        });
+
+        if (result.isSuccess && result.data) {
+          setVacancies(result.data.items);
+        } else {
+          setError(result.errors?.join(', ') || 'Failed to load vacancies');
+        }
+      } catch (err) {
+        setError('Failed to connect to server. Please check your connection.');
+        console.error('Failed to fetch vacancies:', err);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchVacancies();
+  }, [searchTerm]);
+
+  const getStatusLabel = (status: JobStatus): string => {
+    console.log(status);
+    switch (status) {
+      case JobStatus.Pending: return 'Pending';
+      case JobStatus.Published: return 'Published';
+      case JobStatus.Created: return 'Created';
+      case JobStatus.Closed: return 'Closed';
+      case JobStatus.Archived: return 'Archived';
+      default: return 'Unknown';
+    }
+  };
+
+  const getStatusVariant = (status: JobStatus) => {
+    switch (status) {
+      case JobStatus.Published: return 'default';
+      case JobStatus.Created: return 'secondary';
+      case JobStatus.Pending: return 'secondary';
+      case JobStatus.Closed: return 'outline';
+      case JobStatus.Archived: return 'outline';
+      default: return 'outline';
+    }
+  };
+
+  const handleArchive = async (id: string) => {
+    try {
+      const result = await jobsApi.changeJobStatus({
+        id,
+        status: JobStatus.Archived,
+      });
+
+      if (result.isSuccess) {
+        toast.success('Vacancy archived successfully');
+        // Refresh the list
+        setVacancies(prev => prev.map(v =>
+          v.id === id ? { ...v, status: JobStatus.Archived } : v
+        ));
+      } else {
+        toast.error(result.errors?.join(', ') || 'Failed to archive vacancy');
+      }
+    } catch (err) {
+      toast.error('Failed to archive vacancy');
+      console.error('Archive error:', err);
+    }
+  };
+
+  const filteredVacancies = vacancies.filter(vacancy => {
+    const statusLabel = getStatusLabel(vacancy.status).toLowerCase();
+    const matchesStatus = filterStatus === 'all' || statusLabel === filterStatus;
+    const matchesDepartment = filterDepartment === 'all' ||
+      vacancy.department?.toLowerCase() === filterDepartment;
+
+    return matchesStatus && matchesDepartment;
+  });
+
+  return (
+    <div className="min-h-screen bg-background">
+      <title>All Vacancies | Hyrme Admin</title>
+      <meta name="description" content="Manage all job vacancies, create new positions, and track applications." />
+
+      <main className="max-w-7xl mx-auto px-6 py-8">
+        {/* Header */}
+        <header className="mb-8">
+          <div className="flex items-center justify-between mb-6">
+            <div>
+              <h1 className="text-3xl font-bold text-foreground">All Vacancies</h1>
+              <p className="text-muted-foreground mt-2">Manage your job postings and track applications</p>
+            </div>
+            <Button
+              onClick={() => navigate('/admin/vacancies/create')}
+              className="bg-gradient-primary"
+            >
+              <Plus className="h-4 w-4 mr-2" />
+              Create New Vacancy
+            </Button>
+          </div>
+
+          {/* Filters & Search */}
+          <div className="flex flex-col md:flex-row gap-4 mb-6">
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                placeholder="Search by job title..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="pl-10"
+              />
+            </div>
+            <Select value={filterStatus} onValueChange={setFilterStatus}>
+              <SelectTrigger className="w-full md:w-[180px]">
+                <Filter className="h-4 w-4 mr-2" />
+                <SelectValue placeholder="Filter by status" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Status</SelectItem>
+                <SelectItem value="created">Created</SelectItem>
+                <SelectItem value="pending">Pending</SelectItem>
+                <SelectItem value="published">Published</SelectItem>
+                <SelectItem value="closed">Closed</SelectItem>
+                <SelectItem value="archived">Archived</SelectItem>
+              </SelectContent>
+            </Select>
+            <Select value={filterDepartment} onValueChange={setFilterDepartment}>
+              <SelectTrigger className="w-full md:w-[180px]">
+                <SelectValue placeholder="Filter by department" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Departments</SelectItem>
+                <SelectItem value="engineering">Engineering</SelectItem>
+                <SelectItem value="design">Design</SelectItem>
+                <SelectItem value="marketing">Marketing</SelectItem>
+                <SelectItem value="sales">Sales</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </header>
+
+        {/* Loading State */}
+        {isLoading && (
+          <div className="flex items-center justify-center py-12">
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+            <span className="ml-2 text-muted-foreground">Loading vacancies...</span>
+          </div>
+        )}
+
+        {/* Error State */}
+        {error && !isLoading && (
+          <div className="text-center py-12">
+            <div className="text-destructive mb-4">{error}</div>
+            <Button onClick={() => window.location.reload()}>
+              Try Again
+            </Button>
+          </div>
+        )}
+
+        {/* Vacancies Grid */}
+        {!isLoading && !error && (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {filteredVacancies.map((vacancy) => (
+              <Card key={vacancy.id} className="hover:shadow-md transition-shadow">
+                <CardHeader>
+                  <div className="flex items-start justify-between">
+                    <div className="flex-1">
+                      <CardTitle className="text-lg mb-1">{vacancy.title}</CardTitle>
+                      <p className="text-sm text-muted-foreground">ID: {vacancy.id.substring(0, 8)}...</p>
+                    </div>
+                    <Badge variant={getStatusVariant(vacancy.status)}>
+                      {getStatusLabel(vacancy.status)}
+                    </Badge>
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-3 mb-4">
+                    <div className="flex justify-between text-sm">
+                      <span className="text-muted-foreground">Department:</span>
+                      <span className="font-medium">{vacancy.department || 'N/A'}</span>
+                    </div>
+                    <div className="flex justify-between text-sm">
+                      <span className="text-muted-foreground">Manager:</span>
+                      <span className="font-medium">{vacancy.director || 'N/A'}</span>
+                    </div>
+                    <div className="flex justify-between text-sm">
+                      <span className="text-muted-foreground">Experience:</span>
+                      <span className="font-medium">{vacancy.experienceRange} years</span>
+                    </div>
+                    <div className="flex justify-between text-sm">
+                      <span className="text-muted-foreground">Created:</span>
+                      <span className="font-medium">
+                        {vacancy.createdDate
+                          ? new Date(vacancy.createdDate).toLocaleDateString()
+                          : 'N/A'}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Actions */}
+                  <div className="flex gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => navigate(`/admin/vacancies/${vacancy.id}`)}
+                    >
+                      <Eye className="h-4 w-4 mr-1" />
+                      View
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => navigate(`/admin/vacancies/${vacancy.id}/edit`)}
+                    >
+                      <Edit className="h-4 w-4 mr-1" />
+                      Edit
+                    </Button>
+                    {vacancy.status === JobStatus.Published && (
+                      <Button variant="outline" size="sm">
+                        <Share className="h-4 w-4 mr-1" />
+                        Share
+                      </Button>
+                    )}
+                    {vacancy.status !== JobStatus.Archived && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => handleArchive(vacancy.id)}
+                      >
+                        <Archive className="h-4 w-4 mr-1" />
+                        Archive
+                      </Button>
+                    )}
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        )}
+
+        {!isLoading && !error && filteredVacancies.length === 0 && (
+          <div className="text-center py-12">
+            <div className="text-muted-foreground mb-4">
+              No vacancies found matching your criteria.
+            </div>
+            <Button
+              onClick={() => navigate('/admin/vacancies/create')}
+              className="bg-gradient-primary"
+            >
+              <Plus className="h-4 w-4 mr-2" />
+              Create Your First Vacancy
+            </Button>
+          </div>
+        )}
+      </main>
+    </div>
+  );
+};
+
+export default AllVacancies;

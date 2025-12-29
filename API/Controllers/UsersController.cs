@@ -1,0 +1,63 @@
+using Application.Common.User.Commands.ChangePassword;
+using Application.Common.User.Commands.ForgotPassword;
+using Application.Common.User.Commands.Login;
+using Application.Common.User.Commands.Logout;
+using Application.Common.User.Commands.Register;
+using Application.Common.User.Commands.UpdateUser;
+using Application.Utilities.Models;
+using MediatR;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace API.Controllers;
+
+[Route("api/[controller]")]
+[ApiController]
+public class UsersController : ControllerBase
+{
+    private readonly IMediator _mediator;
+
+    public UsersController(IMediator mediator)
+    {
+        _mediator = mediator;
+    }
+
+    [HttpPost("Login")]
+    [AllowAnonymous]
+    public async Task<ActionResult<LoginCommandResult>> Login([FromBody] LoginCommand command)
+    {
+        return await _mediator.Send(command);
+    }
+
+    [HttpPost("Register")]
+    [AllowAnonymous]
+    public async Task<ActionResult<RegisterCommandResult>> Register([FromBody] RegisterCommand command)
+    {
+        return await _mediator.Send(command);
+    }
+
+    [HttpPost("Logout")]
+    public async Task<ActionResult<LogoutCommandResult>> Logout([FromBody] LogoutCommand command)
+    {
+        return await _mediator.Send(command);
+    }   
+
+    [HttpPost("ChangePassword")]
+    public async Task<ActionResult<ChangePasswordCommandResult>> ChangePassword([FromBody] ChangePasswordCommand command)
+    {
+        return await _mediator.Send(command);
+    }
+
+    [HttpPost("ForgotPassword")]
+    [AllowAnonymous]
+    public async Task<ActionResult<ForgotPasswordCommandResult>> ForgotPassword([FromBody] ForgotPasswordCommand command)
+    {
+        return await _mediator.Send(command);
+    }
+
+    [HttpPut("UpdateUser")]
+    public async Task<ActionResult<UpdateUserCommandResult>> UpdateUser([FromBody] UpdateUserCommand command)
+    {
+        return await _mediator.Send(command);
+    }
+}

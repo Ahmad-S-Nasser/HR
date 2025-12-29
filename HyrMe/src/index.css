@@ -1,0 +1,123 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
+All colors MUST be HSL.
+*/
+
+@layer base {
+  :root {
+    /* Ballet Color Palette */
+    --background: 210 14% 97%; /* Soft White #F9FAFB */
+    --foreground: 215 25% 27%; /* Midnight Blue #1A1F36 */
+
+    --card: 210 14% 97%; /* Soft White #F9FAFB */
+    --card-foreground: 215 25% 27%; /* Midnight Blue #1A1F36 */
+
+    --popover: 210 14% 97%; /* Soft White #F9FAFB */
+    --popover-foreground: 215 25% 27%; /* Midnight Blue #1A1F36 */
+
+    --primary: 270 100% 50%; /* Electric Violet #7F00FF */
+    --primary-foreground: 210 14% 97%; /* Soft White */
+    --primary-glow: 270 100% 85%; /* Lighter Electric Violet */
+
+    --secondary: 195 100% 50%; /* Sky Blue #00C2FF */
+    --secondary-foreground: 210 14% 97%; /* Soft White */
+    --secondary-glow: 195 100% 85%; /* Lighter Sky Blue */
+
+    --muted: 220 13% 91%; /* Light Gray #E5E7EB */
+    --muted-foreground: 215 16% 47%; /* Slate Gray #6B7280 */
+
+    --accent: 270 100% 97%; /* Very Light Electric Violet */
+    --accent-foreground: 270 100% 25%; /* Dark Electric Violet */
+
+    --success: 142 70% 50%;
+    --success-foreground: 210 14% 97%;
+
+    --warning: 35 90% 55%;
+    --warning-foreground: 210 14% 97%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 210 14% 97%;
+
+    --border: 220 13% 91%; /* Light Gray #E5E7EB */
+    --input: 220 13% 91%; /* Light Gray #E5E7EB */
+    --ring: 270 100% 50%; /* Electric Violet #7F00FF */
+
+    /* Ballet Gradients */
+    --gradient-primary: linear-gradient(135deg, hsl(270 100% 50%), hsl(195 100% 50%));
+    --gradient-secondary: linear-gradient(135deg, hsl(195 100% 50%), hsl(195 100% 65%));
+    --gradient-subtle: linear-gradient(180deg, hsl(210 14% 99%), hsl(210 14% 95%));
+    --gradient-hero: linear-gradient(135deg, hsl(270 100% 50%) 0%, hsl(195 100% 50%) 100%);
+    
+    --shadow-sm: 0 2px 4px -1px hsl(220 13% 91% / 0.2);
+    --shadow-md: 0 4px 12px -2px hsl(220 13% 91% / 0.3);
+    --shadow-lg: 0 8px 25px -5px hsl(270 100% 50% / 0.15);
+    --shadow-glow: 0 0 20px hsl(270 100% 85% / 0.4);
+
+    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+    --radius: 0.75rem;
+
+    /* Ballet Sidebar Colors */
+    --sidebar-background: 215 25% 27%; /* Midnight Blue #1A1F36 */
+    --sidebar-foreground: 210 14% 97%; /* Soft White */
+    --sidebar-primary: 270 100% 50%; /* Electric Violet */
+    --sidebar-primary-foreground: 210 14% 97%; /* Soft White */
+    --sidebar-accent: 215 25% 35%; /* Lighter Midnight Blue */
+    --sidebar-accent-foreground: 210 14% 97%; /* Soft White */
+    --sidebar-border: 215 25% 35%; /* Lighter Midnight Blue */
+    --sidebar-ring: 270 100% 50%; /* Electric Violet */
+  }
+
+  .dark {
+    /* Ballet Dark Mode */
+    --background: 215 25% 15%; /* Darker Midnight Blue */
+    --foreground: 210 14% 97%; /* Soft White */
+
+    --card: 215 25% 20%; /* Darker Midnight Blue */
+    --card-foreground: 210 14% 97%; /* Soft White */
+
+    --popover: 215 25% 20%; /* Darker Midnight Blue */
+    --popover-foreground: 210 14% 97%; /* Soft White */
+
+    --primary: 270 100% 60%; /* Brighter Electric Violet for dark mode */
+    --primary-foreground: 215 25% 15%; /* Darker Midnight Blue */
+
+    --secondary: 195 100% 60%; /* Brighter Sky Blue for dark mode */
+    --secondary-foreground: 215 25% 15%; /* Darker Midnight Blue */
+
+    --muted: 215 25% 25%; /* Darker Midnight Blue variation */
+    --muted-foreground: 215 16% 65%; /* Lighter Slate Gray */
+
+    --accent: 215 25% 25%; /* Darker Midnight Blue variation */
+    --accent-foreground: 270 100% 80%; /* Light Electric Violet */
+
+    --destructive: 0 62.8% 50%;
+    --destructive-foreground: 210 14% 97%;
+
+    --border: 215 25% 25%; /* Darker Midnight Blue variation */
+    --input: 215 25% 25%; /* Darker Midnight Blue variation */
+    --ring: 270 100% 60%; /* Brighter Electric Violet */
+    
+    --sidebar-background: 215 25% 12%; /* Even Darker Midnight Blue */
+    --sidebar-foreground: 210 14% 97%; /* Soft White */
+    --sidebar-primary: 270 100% 60%; /* Brighter Electric Violet */
+    --sidebar-primary-foreground: 210 14% 97%; /* Soft White */
+    --sidebar-accent: 215 25% 20%; /* Darker Midnight Blue */
+    --sidebar-accent-foreground: 210 14% 97%; /* Soft White */
+    --sidebar-border: 215 25% 20%; /* Darker Midnight Blue */
+    --sidebar-ring: 270 100% 60%; /* Brighter Electric Violet */
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+}

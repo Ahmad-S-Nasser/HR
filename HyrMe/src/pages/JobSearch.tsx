@@ -1,0 +1,433 @@
+import React, { useState, useEffect } from 'react';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Badge } from '@/components/ui/badge';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Separator } from '@/components/ui/separator';
+import {
+  Search,
+  Filter,
+  MapPin,
+  Calendar,
+  Briefcase,
+  Building2,
+  Clock,
+  Heart,
+  Share2,
+  Eye,
+  Loader2,
+  AlertCircle
+} from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import Navbar from '@/components/Navbar';
+import { jobsApi, JobListVM, JobStatus } from '@/services/api';
+import { toast } from 'sonner';
+
+const JobSearch: React.FC = () => {
+  const navigate = useNavigate();
+  const [searchTerm, setSearchTerm] = useState('');
+  const [filterLocation, setFilterLocation] = useState('all');
+  const [filterDepartment, setFilterDepartment] = useState('all');
+  const [filterType, setFilterType] = useState('all');
+  const [filterExperience, setFilterExperience] = useState('all');
+  const [jobs, setJobs] = useState<JobListVM[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [totalJobs, setTotalJobs] = useState(0);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [hasMorePages, setHasMorePages] = useState(false);
+  const pageSize = 10;
+
+  // Fetch jobs from backend
+  useEffect(() => {
+    const fetchJobs = async () => {
+      try {
+        setIsLoading(true);
+        setError(null);
+        setCurrentPage(1);
+        const result = await jobsApi.getJobs({
+          pageNumber: 1,
+          pageSize: pageSize,
+          searchTerm: searchTerm || undefined,
+        });
+
+        if (result.isSuccess && result.data) {
+          console.log('Backend returned:', result.data.items.length, 'jobs');
+          console.log('Total count from backend:', result.data.totalCount);
+          console.log('All jobs:', result.data.items);
+
+          // Only show published jobs to public users
+          const publishedJobs = result.data.items.filter(job => job.status === JobStatus.Published);
+          console.log('Published jobs:', publishedJobs.length, publishedJobs);
+
+          setJobs(publishedJobs);
+          setTotalJobs(result.data.totalCount);
+          setHasMorePages(result.data.hasNextPage);
+        } else {
+          setError(result.errors?.join(', ') || 'Failed to load jobs');
+          toast.error('Failed to load jobs');
+        }
+      } catch (err) {
+        console.error('Failed to fetch jobs:', err);
+        setError('Failed to load jobs. Please try again later.');
+        toast.error('Failed to load jobs');
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchJobs();
+  }, [searchTerm]);
+
+  // Load more jobs
+  const loadMoreJobs = async () => {
+    if (isLoadingMore || !hasMorePages) return;
+
+    try {
+      setIsLoadingMore(true);
+      const nextPage = currentPage + 1;
+      const result = await jobsApi.getJobs({
+        pageNumber: nextPage,
+        pageSize: pageSize,
+        searchTerm: searchTerm || undefined,
+      });
+
+      if (result.isSuccess && result.data) {
+        const publishedJobs = result.data.items.filter(job => job.status === JobStatus.Published);
+        setJobs(prevJobs => [...prevJobs, ...publishedJobs]);
+        setCurrentPage(nextPage);
+        setHasMorePages(result.data.hasNextPage);
+      } else {
+        toast.error('Failed to load more jobs');
+      }
+    } catch (err) {
+      console.error('Failed to load more jobs:', err);
+      toast.error('Failed to load more jobs');
+    } finally {
+      setIsLoadingMore(false);
+    }
+  };
+
+  const filteredJobs = jobs.filter(job => {
+    const matchesDepartment = filterDepartment === 'all' || job.department?.toLowerCase() === filterDepartment;
+    const matchesExperience = filterExperience === 'all' ||
+      (filterExperience === 'entry' && job.startExperienceRange <= 2) ||
+      (filterExperience === 'mid' && job.startExperienceRange >= 3 && job.startExperienceRange <= 5) ||
+      (filterExperience === 'senior' && job.startExperienceRange > 5);
+
+    return matchesDepartment && matchesExperience;
+  });
+
+  console.log('Filter values:', { filterDepartment, filterExperience });
+  console.log('Jobs before filtering:', jobs.length);
+  console.log('Jobs after filtering:', filteredJobs.length);
+
+  const getTypeColor = (type: string) => {
+    switch (type.toLowerCase()) {
+      case 'full-time': return 'bg-primary text-primary-foreground';
+      case 'part-time': return 'bg-secondary text-secondary-foreground';
+      case 'contract': return 'bg-warning text-warning-foreground';
+      case 'remote': return 'bg-success text-success-foreground';
+      default: return 'bg-muted text-muted-foreground';
+    }
+  };
+
+  const getDaysAgo = (dateString: string) => {
+    const date = new Date(dateString);
+    const today = new Date();
+    const diffTime = Math.abs(today.getTime() - date.getTime());
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    return diffDays === 1 ? '1 day ago' : `${diffDays} days ago`;
+  };
+
+  return (
+    <div className="min-h-screen bg-background">
+      <Navbar />
+      <title>Find Jobs | Hyrme Job Portal</title>
+      <meta name="description" content="Discover your next career opportunity. Search and apply for jobs across various industries and experience levels." />
+
+      <main className="max-w-7xl mx-auto px-6 py-8">
+        {/* Header */}
+        <header className="mb-8">
+          <div className="text-center mb-8">
+            <h1 className="text-4xl font-bold text-foreground mb-4">Find Your Dream Job</h1>
+            <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+              Explore opportunities from top companies and take the next step in your career
+            </p>
+          </div>
+
+          {/* Search and Filters */}
+          <div className="space-y-4">
+            {/* Main Search */}
+            <div className="relative">
+              <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+              <Input
+                placeholder="Search by job title, company, or skills..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="pl-12 h-12 text-lg"
+              />
+            </div>
+
+            {/* Filters */}
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <Select value={filterLocation} onValueChange={setFilterLocation}>
+                <SelectTrigger>
+                  <MapPin className="h-4 w-4 mr-2" />
+                  <SelectValue placeholder="Location" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Locations</SelectItem>
+                  <SelectItem value="dubai">Dubai</SelectItem>
+                  <SelectItem value="abu dhabi">Abu Dhabi</SelectItem>
+                  <SelectItem value="sharjah">Sharjah</SelectItem>
+                  <SelectItem value="remote">Remote</SelectItem>
+                </SelectContent>
+              </Select>
+
+              <Select value={filterDepartment} onValueChange={setFilterDepartment}>
+                <SelectTrigger>
+                  <Building2 className="h-4 w-4 mr-2" />
+                  <SelectValue placeholder="Department" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Departments</SelectItem>
+                  <SelectItem value="engineering">Engineering</SelectItem>
+                  <SelectItem value="design">Design</SelectItem>
+                  <SelectItem value="marketing">Marketing</SelectItem>
+                  <SelectItem value="product">Product</SelectItem>
+                </SelectContent>
+              </Select>
+
+              <Select value={filterType} onValueChange={setFilterType}>
+                <SelectTrigger>
+                  <Briefcase className="h-4 w-4 mr-2" />
+                  <SelectValue placeholder="Job Type" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Types</SelectItem>
+                  <SelectItem value="full-time">Full-time</SelectItem>
+                  <SelectItem value="part-time">Part-time</SelectItem>
+                  <SelectItem value="contract">Contract</SelectItem>
+                </SelectContent>
+              </Select>
+
+              <Select value={filterExperience} onValueChange={setFilterExperience}>
+                <SelectTrigger>
+                  <Clock className="h-4 w-4 mr-2" />
+                  <SelectValue placeholder="Experience" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Levels</SelectItem>
+                  <SelectItem value="entry">Entry Level</SelectItem>
+                  <SelectItem value="mid">Mid Level</SelectItem>
+                  <SelectItem value="senior">Senior Level</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+        </header>
+
+        {/* Loading State */}
+        {isLoading && (
+          <div className="flex items-center justify-center py-12">
+            <Loader2 className="h-8 w-8 animate-spin text-primary mr-2" />
+            <span className="text-muted-foreground">Loading jobs...</span>
+          </div>
+        )}
+
+        {/* Error State */}
+        {error && !isLoading && (
+          <div className="flex flex-col items-center justify-center py-12">
+            <AlertCircle className="h-12 w-12 text-destructive mb-4" />
+            <div className="text-destructive mb-4">{error}</div>
+            <Button onClick={() => window.location.reload()}>
+              Try Again
+            </Button>
+          </div>
+        )}
+
+        {/* Job Listings */}
+        {!isLoading && !error && (
+          <>
+            {/* Results Header */}
+            <div className="flex items-center justify-between mb-6">
+              <div>
+                <p className="text-muted-foreground">
+                  Showing <strong>{filteredJobs.length}</strong> of <strong>{totalJobs}</strong> jobs
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="text-sm text-muted-foreground">Sort by:</span>
+                <Select defaultValue="newest">
+                  <SelectTrigger className="w-[140px]">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="newest">Newest First</SelectItem>
+                    <SelectItem value="oldest">Oldest First</SelectItem>
+                    <SelectItem value="salary-high">Highest Salary</SelectItem>
+                    <SelectItem value="salary-low">Lowest Salary</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            <div className="space-y-6">
+              {filteredJobs.map((job) => (
+                <Card key={job.id} className="hover:shadow-md transition-shadow cursor-pointer">
+                  <CardContent className="p-6">
+                    <div className="flex items-start justify-between mb-4">
+                      <div className="flex-1">
+                        <div className="flex items-start justify-between mb-2">
+                          <h3
+                            className="text-xl font-semibold text-foreground hover:text-primary transition-colors cursor-pointer"
+                            onClick={() => navigate(`/job/${job.id}`)}
+                          >
+                            {job.title}
+                          </h3>
+                          <div className="flex items-center gap-2">
+                            <Button variant="ghost" size="sm">
+                              <Heart className="h-4 w-4" />
+                            </Button>
+                            <Button variant="ghost" size="sm">
+                              <Share2 className="h-4 w-4" />
+                            </Button>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-4 text-sm text-muted-foreground mb-3">
+                          {job.department && (
+                            <span className="flex items-center gap-1">
+                              <Building2 className="h-4 w-4" />
+                              {job.department}
+                            </span>
+                          )}
+                          {job.createdDate && (
+                            <span className="flex items-center gap-1">
+                              <Calendar className="h-4 w-4" />
+                              {getDaysAgo(job.createdDate)}
+                            </span>
+                          )}
+                        </div>
+
+                        <p className="text-muted-foreground mb-4 line-clamp-2">
+                          {job.aboutThisJob || 'No description available'}
+                        </p>
+
+                        <div className="flex flex-wrap gap-2 mb-4">
+                          <Badge className="bg-primary text-primary-foreground">
+                            Full-time
+                          </Badge>
+                          <Badge variant="outline">
+                            {job.experienceRange || `${job.startExperienceRange}-${job.endExperienceRange} years`}
+                          </Badge>
+                          {job.department && (
+                            <Badge variant="outline">
+                              {job.department}
+                            </Badge>
+                          )}
+                          {job.qualifications && job.qualifications.slice(0, 3).map((qual, index) => (
+                            <Badge key={index} variant="secondary" className="text-xs">
+                              {qual}
+                            </Badge>
+                          ))}
+                          {job.qualifications && job.qualifications.length > 3 && (
+                            <Badge variant="secondary" className="text-xs">
+                              +{job.qualifications.length - 3} more
+                            </Badge>
+                          )}
+                        </div>
+
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-6">
+                            {job.price && (
+                              <div>
+                                <p className="text-sm text-muted-foreground">Salary</p>
+                                <p className="font-semibold text-primary">AED {job.price.toLocaleString()}</p>
+                              </div>
+                            )}
+                            <div>
+                              <p className="text-sm text-muted-foreground">Status</p>
+                              <Badge variant={job.status === JobStatus.Published ? 'default' : 'secondary'}>
+                                {job.status}
+                              </Badge>
+                            </div>
+                          </div>
+
+                          <div className="flex gap-3">
+                            <Button
+                              variant="outline"
+                              onClick={() => navigate(`/job/${job.id}`)}
+                            >
+                              <Eye className="h-4 w-4 mr-2" />
+                              View Details
+                            </Button>
+                            <Button
+                              className="bg-gradient-primary"
+                              onClick={() => navigate(`/job/${job.id}`)}
+                            >
+                              Apply Now
+                            </Button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+
+            {filteredJobs.length === 0 && (
+              <div className="text-center py-12">
+                <div className="text-muted-foreground mb-4">
+                  No jobs found matching your criteria.
+                </div>
+                <p className="text-sm text-muted-foreground mb-6">
+                  Try adjusting your search terms or filters to see more results.
+                </p>
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setSearchTerm('');
+                    setFilterLocation('all');
+                    setFilterDepartment('all');
+                    setFilterType('all');
+                    setFilterExperience('all');
+                  }}
+                >
+                  Clear All Filters
+                </Button>
+              </div>
+            )}
+
+            {/* Load More */}
+            {filteredJobs.length > 0 && hasMorePages && (
+              <div className="text-center mt-12">
+                <Button
+                  variant="outline"
+                  size="lg"
+                  onClick={loadMoreJobs}
+                  disabled={isLoadingMore}
+                >
+                  {isLoadingMore ? (
+                    <>
+                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                      Loading...
+                    </>
+                  ) : (
+                    'Load More Jobs'
+                  )}
+                </Button>
+              </div>
+            )}
+          </>
+        )}
+      </main>
+    </div>
+  );
+};
+
+export default JobSearch;

@@ -1,0 +1,353 @@
+{
+    "info": {
+        "_postman_id": "hyr-me-api-collection-complete",
+        "name": "HyrMe API (Complete)",
+        "description": "Exhaustive collection for HyrMe API including all discovered controllers and SignalR hubs. Features automated JWT handling for amirghanem34@gmail.com.",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "item": [
+        {
+            "name": "Auth & Users",
+            "item": [
+                {
+                    "name": "Login",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "var jsonData = pm.response.json();",
+                                    "if (jsonData.isSuccess && jsonData.token) {",
+                                    "    pm.collectionVariables.set(\"jwt_token\", jsonData.token);",
+                                    "}"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"userName\": \"amirghanem34@gmail.com\",\n    \"password\": \"123456\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/api/Users/Login"
+                        }
+                    }
+                },
+                {
+                    "name": "Register",
+                    "request": {
+                        "method": "POST",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"email\": \"user@example.com\",\n    \"password\": \"Password123!\",\n    \"confirmPassword\": \"Password123!\",\n    \"firstName\": \"Test\",\n    \"lastName\": \"User\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/api/Users/Register"
+                        }
+                    }
+                },
+                {
+                    "name": "Logout",
+                    "request": {
+                        "method": "POST",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/api/Users/Logout"
+                        }
+                    }
+                },
+                {
+                    "name": "Change Password",
+                    "request": {
+                        "method": "POST",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"currentPassword\": \"123456\",\n    \"newPassword\": \"NewPassword123!\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/api/Users/ChangePassword"
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "AI Jobs & Ranking",
+            "item": [
+                {
+                    "name": "Start Rank Process",
+                    "request": {
+                        "method": "POST",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"jobId\": \"\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/api/AI/StartRankProcess"
+                        }
+                    }
+                },
+                {
+                    "name": "Get Rank Status",
+                    "request": {
+                        "method": "GET",
+                        "url": {
+                            "raw": "{{baseUrl}}/api/AI/GetRankStatus?jobId="
+                        }
+                    }
+                },
+                {
+                    "name": "Generate Job Description",
+                    "request": {
+                        "method": "POST",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"title\": \"Full Stack Developer\",\n    \"requirements\": \"Node.js, React\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/api/AI/GenerateJobDescription"
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Assessments",
+            "item": [
+                {
+                    "name": "Get Assessments",
+                    "request": {
+                        "method": "GET",
+                        "url": {
+                            "raw": "{{baseUrl}}/api/Assessments/GetAssessments?pageSize=10&pageNumber=1"
+                        }
+                    }
+                },
+                {
+                    "name": "Create Assessment",
+                    "request": {
+                        "method": "POST",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"title\": \"New Assessment\",\n    \"description\": \"Test\",\n    \"jobId\": \"\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/api/Assessments/CreateAssessment"
+                        }
+                    }
+                },
+                {
+                    "name": "Generate AI Questions",
+                    "request": {
+                        "method": "POST",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"jobTitle\": \"Intern\",\n    \"assessmentType\": \"General\",\n    \"numberOfQuestions\": 3\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/api/Assessments/GenerateAIQuestions"
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Candidates",
+            "item": [
+                {
+                    "name": "Get Candidates",
+                    "request": {
+                        "method": "GET",
+                        "url": {
+                            "raw": "{{baseUrl}}/api/Candidates/GetCandidates?pageSize=10&pageNumber=1"
+                        }
+                    }
+                },
+                {
+                    "name": "Get Candidate Details",
+                    "request": {
+                        "method": "GET",
+                        "url": {
+                            "raw": "{{baseUrl}}/api/Candidates/:id/details"
+                        },
+                        "variable": [
+                            {
+                                "key": "id",
+                                "value": ""
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Companies",
+            "item": [
+                {
+                    "name": "Get All Companies",
+                    "request": {
+                        "method": "GET",
+                        "url": {
+                            "raw": "{{baseUrl}}/api/Companies/GetAll"
+                        }
+                    }
+                },
+                {
+                    "name": "Get Company Users",
+                    "request": {
+                        "method": "GET",
+                        "url": {
+                            "raw": "{{baseUrl}}/api/Companies/users"
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Interviews",
+            "item": [
+                {
+                    "name": "Get My Interviews",
+                    "request": {
+                        "method": "GET",
+                        "url": {
+                            "raw": "{{baseUrl}}/api/Interviews/GetMyInterviews"
+                        }
+                    }
+                },
+                {
+                    "name": "Start Interview",
+                    "request": {
+                        "method": "POST",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"interviewId\": \"\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/api/Interviews/StartInterview"
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "SignalR Hubs",
+            "item": [
+                {
+                    "name": "VideoStream Hub (WSS)",
+                    "request": {
+                        "method": "GET",
+                        "url": {
+                            "raw": "wss://localhost:7022/videoStreamHub?access_token={{jwt_token}}",
+                            "protocol": "wss",
+                            "host": [
+                                "localhost"
+                            ],
+                            "port": "7022",
+                            "path": [
+                                "videoStreamHub"
+                            ],
+                            "query": [
+                                {
+                                    "key": "access_token",
+                                    "value": "{{jwt_token}}"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "InterviewAnalytics Hub (WSS)",
+                    "request": {
+                        "method": "GET",
+                        "url": {
+                            "raw": "wss://localhost:7022/interviewAnalyticsHub?access_token={{jwt_token}}",
+                            "protocol": "wss",
+                            "host": [
+                                "localhost"
+                            ],
+                            "port": "7022",
+                            "path": [
+                                "interviewAnalyticsHub"
+                            ],
+                            "query": [
+                                {
+                                    "key": "access_token",
+                                    "value": "{{jwt_token}}"
+                                }
+                            ]
+                        }
+                    }
+                }
+            ]
+        }
+    ],
+    "auth": {
+        "type": "bearer",
+        "bearer": [
+            {
+                "key": "token",
+                "value": "{{jwt_token}}",
+                "type": "string"
+            }
+        ]
+    },
+    "variable": [
+        {
+            "key": "baseUrl",
+            "value": "https://localhost:7022",
+            "type": "string"
+        },
+        {
+            "key": "jwt_token",
+            "value": "",
+            "type": "string"
+        }
+    ]
+}
