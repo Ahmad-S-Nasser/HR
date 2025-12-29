@@ -6,40 +6,49 @@ export class VideoSignalRService {
 
     constructor(interviewId: string) {
         this.interviewId = interviewId;
-    }
 
-    async connect(): Promise<void> {
         const token = localStorage.getItem('authToken');
-        if (!token) {
-            throw new Error('No authentication token found');
-        }
-
         const apiUrl = import.meta.env.VITE_API_URL || 'https://localhost:7022';
 
         this.connection = new signalR.HubConnectionBuilder()
             .withUrl(`${apiUrl}/videoStreamHub`, {
-                accessTokenFactory: () => token
+                accessTokenFactory: () => token || '',
             })
-            // Temporarily disable auto-reconnect to debug the connection issue
-            // .withAutomaticReconnect()
+            .withAutomaticReconnect({
+                nextRetryDelayInMilliseconds: retryContext => {
+                    if (retryContext.elapsedMilliseconds < 60000) {
+                        return 2000;
+                    }
+                    return null;
+                }
+            })
             .configureLogging(signalR.LogLevel.Information)
             .build();
 
-        this.connection.onreconnecting(() => {
-            console.log('🔄 SignalR reconnecting...');
+        this.connection.onreconnecting((error) => {
+            console.log('🔄 SignalR reconnecting due to:', error);
         });
 
-        this.connection.onreconnected(() => {
-            console.log('✅ SignalR reconnected');
+        this.connection.onreconnected((connectionId) => {
+            console.log('✅ SignalR reconnected. New ID:', connectionId);
         });
 
-        this.connection.onclose(() => {
-            console.log('🔌 SignalR connection closed');
+        this.connection.onclose((error) => {
+            console.log('🔌 SignalR connection closed:', error);
         });
+    }
+
+    async connect(): Promise<void> {
+        if (!this.connection) return;
 
         console.log('🚀 Connecting to VideoStream SignalR hub...');
-        await this.connection.start();
-        console.log('✅ Connected to VideoStream SignalR hub');
+        try {
+            await this.connection.start();
+            console.log('✅ Connected to VideoStream SignalR hub. State:', this.connection.state);
+        } catch (err) {
+            console.error('❌ SignalR connection failed:', err);
+            throw err;
+        }
     }
 
     async sendFrame(frameBlob: Blob): Promise<void> {
@@ -67,10 +76,14 @@ export class VideoSignalRService {
 
     onFrameAck(callback: () => void): void {
         this.connection?.on('FrameAck', callback);
+        this.connection?.on('frameAck', callback);
+        this.connection?.on('frameack', callback);
     }
 
     onFrameError(callback: (error: string) => void): void {
         this.connection?.on('FrameError', callback);
+        this.connection?.on('frameError', callback);
+        this.connection?.on('frameerror', callback);
     }
 
     async disconnect(): Promise<void> {
