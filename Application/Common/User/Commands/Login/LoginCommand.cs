@@ -126,7 +126,7 @@ namespace Application.Common.User.Commands.Login
             catch (Exception ex)
             {
                 _logger.LogError(ex.Message, ex);
-                return new LoginCommandResult() { IsSuccess = false, ErrorCode = ErrorCode.Error };
+                return new LoginCommandResult() { IsSuccess = false, ErrorCode = ErrorCode.Error, Errors = {ex.ToString() } };
             }
         }
 

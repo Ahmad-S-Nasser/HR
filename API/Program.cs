@@ -12,8 +12,6 @@ builder.Services.AddSignalR(options =>
     options.EnableDetailedErrors = true;
 }).AddMessagePackProtocol();  
 builder.Services.AddHttpClient();
-builder.Services.AddHttpClient<RankStatusBackgroundService>()
-    .SetHandlerLifetime(TimeSpan.FromMinutes(5)); // optional
 builder.Services.AddHostedService<RankStatusBackgroundService>();
 builder.Services.AddHttpContextAccessor();
 

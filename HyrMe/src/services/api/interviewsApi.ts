@@ -14,7 +14,7 @@ import {
 } from './types';
 
 // API Base URL
-const API_BASE_URL = 'https://localhost:7022';
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'https://localhost:7022';
 
 // Create axios instance for interviews
 const apiClient = axios.create({

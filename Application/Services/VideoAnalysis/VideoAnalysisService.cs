@@ -63,7 +63,7 @@ public class VideoAnalysisService : IVideoAnalysisService
         catch (HttpRequestException ex)
         {
             _logger.LogError(ex, "HTTP error communicating with AI server");
-            throw new ApplicationException("Failed to communicate with AI analysis server", ex);
+            throw new ApplicationException($"Failed to communicate with AI analysis server {_httpClient.BaseAddress}", ex);
         }
         catch (JsonException ex)
         {

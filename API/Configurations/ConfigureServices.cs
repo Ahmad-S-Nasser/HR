@@ -60,10 +60,9 @@ public static class ConfigureServices
 
         //~ Add application services from a custom method
         services.AddApplicationServices(configuration);
-        services.AddHttpClient<IVideoAnalysisService, VideoAnalysisService>(client =>
+        services.AddHttpClient<IVideoAnalysisService, VideoAnalysisService>((sp, client) =>
         {
-            // Get configuration (will be set from appsettings.json)
-            var config = services.BuildServiceProvider().GetRequiredService<IConfiguration>();
+            var config = sp.GetRequiredService<IConfiguration>();
             var baseUrl = config["VideoAnalysis:PythonAIBaseUrl"] ?? "http://localhost:8000";
             var timeoutSeconds = int.Parse(config["VideoAnalysis:TimeoutSeconds"] ?? "30");
 
@@ -84,7 +83,15 @@ public static class ConfigureServices
             });
             options.AddPolicy("AllowLocalOrigin", builder =>
             {
-                builder.WithOrigins("http://localhost:8080", "http://localhost:5173", "https://localhost:7022", "http://20.106.234.220", "https://20.106.234.220", "https://20.106.234.220:4200", "http://20.106.234.220:4200")
+                builder.WithOrigins(
+                           "http://hiremeai-001-site1.qtempurl.com", 
+                           "https://hiremeai-001-site1.qtempurl.com",
+                           "http://hiremeai-001-site1.qtempurl.com:8080", 
+                           "https://hiremeai-001-site1.qtempurl.com:8080",
+                           "http://localhost:8080", 
+                           "http://localhost:5173", 
+                           "https://localhost:7022"
+                       )
                        .AllowAnyHeader()
                        .AllowAnyMethod()
                        .AllowCredentials();
