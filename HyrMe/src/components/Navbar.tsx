@@ -59,7 +59,7 @@ const Navbar: React.FC = () => {
             onClick={() => navigate('/')}
           >
             <img
-              src="/lovable-uploads/00fdb391-732a-47d0-b1aa-cf4f4ec6c384.png"
+              src="/lovable-upload/00fdb391-732a-47d0-b1aa-cf4f4ec6c384.png"
               alt="Hyrme Logo"
               className="h-8 w-8"
             />
@@ -84,7 +84,7 @@ const Navbar: React.FC = () => {
                 {item.badge && (
                   <Badge
                     variant="destructive"
-                    className="absolute -top-1 -right-1 h-5 w-5 p-0 text-xs"
+                    className="absolute -top-2 -right-2 h-5 w-5 flex items-center justify-center p-0 text-[10px]"
                   >
                     {item.badge}
                   </Badge>
@@ -95,13 +95,15 @@ const Navbar: React.FC = () => {
 
           {/* User Actions */}
           <div className="flex items-center gap-3">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => handleProtectedNavigation('/admin')}
-            >
-              Company Portal
-            </Button>
+            {(!isAuthenticated || !useAuth().hasRole('Candidate')) && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => handleProtectedNavigation('/admin')}
+              >
+                Company Portal
+              </Button>
+            )}
 
             {isAuthenticated ? (
               <>

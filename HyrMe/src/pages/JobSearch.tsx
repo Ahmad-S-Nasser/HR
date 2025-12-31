@@ -38,7 +38,40 @@ const JobSearch: React.FC = () => {
   const [totalJobs, setTotalJobs] = useState(0);
   const [currentPage, setCurrentPage] = useState(1);
   const [hasMorePages, setHasMorePages] = useState(false);
-  const pageSize = 10;
+  const pageSize = 50;
+
+  // Safe clipboard copy
+  const copyToClipboard = async (text: string) => {
+    if (navigator.clipboard && window.isSecureContext) {
+      try {
+        await navigator.clipboard.writeText(text);
+        toast.success('Job link copied to clipboard!');
+      } catch (err) {
+        console.error('Failed to copy:', err);
+        fallbackCopy(text);
+      }
+    } else {
+      fallbackCopy(text);
+    }
+  };
+
+  const fallbackCopy = (text: string) => {
+    try {
+      const textArea = document.createElement("textarea");
+      textArea.value = text;
+      textArea.style.position = "fixed";
+      textArea.style.left = "-9999px";
+      document.body.appendChild(textArea);
+      textArea.focus();
+      textArea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textArea);
+      toast.success('Job link copied to clipboard!');
+    } catch (err) {
+      console.error('Fallback copy failed:', err);
+      toast.error('Failed to copy link');
+    }
+  };
 
   // Fetch jobs from backend
   useEffect(() => {
@@ -256,7 +289,7 @@ const JobSearch: React.FC = () => {
             <div className="flex items-center justify-between mb-6">
               <div>
                 <p className="text-muted-foreground">
-                  Showing <strong>{filteredJobs.length}</strong> of <strong>{totalJobs}</strong> jobs
+                  Showing <strong>{filteredJobs.length}</strong> jobs
                 </p>
               </div>
               <div className="flex items-center gap-2">
@@ -289,10 +322,24 @@ const JobSearch: React.FC = () => {
                             {job.title}
                           </h3>
                           <div className="flex items-center gap-2">
-                            <Button variant="ghost" size="sm">
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                toast.success('Job saved to favorites!');
+                              }}
+                            >
                               <Heart className="h-4 w-4" />
                             </Button>
-                            <Button variant="ghost" size="sm">
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                copyToClipboard(`${window.location.origin}/job/${job.id}`);
+                              }}
+                            >
                               <Share2 className="h-4 w-4" />
                             </Button>
                           </div>

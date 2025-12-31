@@ -7,13 +7,13 @@ import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { 
-  Settings, 
-  Palette, 
-  Bell, 
-  FileText, 
-  Key, 
-  Shield, 
+import {
+  Settings,
+  Palette,
+  Bell,
+  FileText,
+  Key,
+  Shield,
   Upload,
   Eye,
   Smartphone,
@@ -24,7 +24,7 @@ const SystemSettings: React.FC = () => {
   const [brandingSettings, setBrandingSettings] = useState({
     primaryColor: '#7F00FF',
     secondaryColor: '#00C2FF',
-    logoUrl: '/lovable-uploads/00fdb391-732a-47d0-b1aa-cf4f4ec6c384.png',
+    logoUrl: '/lovable-upload/00fdb391-732a-47d0-b1aa-cf4f4ec6c384.png',
     companyName: 'TechCorp Industries'
   });
 
@@ -124,7 +124,7 @@ const SystemSettings: React.FC = () => {
                     />
                   </div>
                 </div>
-                
+
                 <div className="space-y-2">
                   <Label htmlFor="secondary-color">Secondary Color</Label>
                   <div className="flex items-center gap-3">
@@ -158,10 +158,10 @@ const SystemSettings: React.FC = () => {
                   <Label>Company Logo</Label>
                   <div className="flex items-center gap-4">
                     <div className="w-16 h-16 bg-muted rounded-lg flex items-center justify-center">
-                      <img 
-                        src={brandingSettings.logoUrl} 
-                        alt="Company Logo" 
-                        className="w-12 h-12"
+                      <img
+                        src="/lovable-upload/00fdb391-732a-47d0-b1aa-cf4f4ec6c384.png"
+                        alt="System Logo"
+                        className="h-16 w-16 rounded-lg object-contain bg-muted p-2 border"
                       />
                     </div>
                     <div className="flex-1 space-y-2">
@@ -312,11 +312,11 @@ const SystemSettings: React.FC = () => {
                       onCheckedChange={(checked) => handleVacancyDefaultChange('autoPublish', checked)}
                     />
                   </div>
-                  
+
                   <div className="space-y-2">
                     <Label htmlFor="default-duration">Default Duration (days)</Label>
-                    <Select 
-                      value={vacancyDefaults.defaultDuration} 
+                    <Select
+                      value={vacancyDefaults.defaultDuration}
                       onValueChange={(value) => handleVacancyDefaultChange('defaultDuration', value)}
                     >
                       <SelectTrigger>
@@ -405,11 +405,10 @@ const SystemSettings: React.FC = () => {
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className={`px-2 py-1 text-xs rounded-full ${
-                      api.status === 'Active' 
-                        ? 'bg-success/10 text-success' 
-                        : 'bg-muted text-muted-foreground'
-                    }`}>
+                    <span className={`px-2 py-1 text-xs rounded-full ${api.status === 'Active'
+                      ? 'bg-success/10 text-success'
+                      : 'bg-muted text-muted-foreground'
+                      }`}>
                       {api.status}
                     </span>
                     <Button variant="ghost" size="sm">
@@ -418,7 +417,7 @@ const SystemSettings: React.FC = () => {
                   </div>
                 </div>
               ))}
-              
+
               <Button variant="outline" className="w-full">
                 <Key className="h-4 w-4 mr-2" />
                 Add New Integration
@@ -443,8 +442,8 @@ const SystemSettings: React.FC = () => {
                 <div className="space-y-4">
                   <div className="space-y-2">
                     <Label htmlFor="data-retention">Data Retention Period (months)</Label>
-                    <Select 
-                      value={privacySettings.dataRetention} 
+                    <Select
+                      value={privacySettings.dataRetention}
                       onValueChange={(value) => setPrivacySettings(prev => ({ ...prev, dataRetention: value }))}
                     >
                       <SelectTrigger>

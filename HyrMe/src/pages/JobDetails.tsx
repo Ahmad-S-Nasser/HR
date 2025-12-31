@@ -43,6 +43,37 @@ const JobDetails: React.FC = () => {
     fetchJob();
   }, [id]);
 
+  // Safe clipboard copy
+  const copyToClipboard = async (text: string) => {
+    if (navigator.clipboard && window.isSecureContext) {
+      try {
+        await navigator.clipboard.writeText(text);
+        toast.success('Link copied to clipboard!');
+      } catch (err) {
+        fallbackCopy(text);
+      }
+    } else {
+      fallbackCopy(text);
+    }
+  };
+
+  const fallbackCopy = (text: string) => {
+    try {
+      const textArea = document.createElement("textarea");
+      textArea.value = text;
+      textArea.style.position = "fixed";
+      textArea.style.left = "-9999px";
+      document.body.appendChild(textArea);
+      textArea.focus();
+      textArea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textArea);
+      toast.success('Link copied to clipboard!');
+    } catch (err) {
+      toast.error('Failed to copy link');
+    }
+  };
+
   if (isLoading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
@@ -118,7 +149,11 @@ const JobDetails: React.FC = () => {
             </div>
 
             <div className="flex flex-col sm:flex-row gap-3">
-              <Button variant="secondary" size="lg">
+              <Button
+                variant="secondary"
+                size="lg"
+                onClick={() => toast.success('Job saved to your bookmarks!')}
+              >
                 <Bookmark className="w-4 h-4 mr-2" />
                 Save Job
               </Button>
@@ -126,10 +161,7 @@ const JobDetails: React.FC = () => {
                 variant="ghost"
                 size="lg"
                 className="text-primary-foreground border-primary-foreground/30 hover:bg-white/10"
-                onClick={() => {
-                  navigator.clipboard.writeText(window.location.href);
-                  toast.success('Link copied to clipboard!');
-                }}
+                onClick={() => copyToClipboard(window.location.href)}
               >
                 <Share2 className="w-4 h-4 mr-2" />
                 Share

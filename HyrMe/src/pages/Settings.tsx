@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -12,6 +13,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { User, Bell, Shield, Globe, Briefcase, Trash2, Download, HelpCircle, AlertTriangle, Lock, Smartphone } from 'lucide-react';
 
 const Settings: React.FC = () => {
+  const navigate = useNavigate();
   const [notifications, setNotifications] = useState({
     assessments: true,
     interviews: true,
@@ -40,11 +42,11 @@ const Settings: React.FC = () => {
     <div className="min-h-screen bg-background">
       {/* SEO Meta Tags */}
       <title>Account Settings | Manage Your Preferences and Privacy</title>
-      <meta 
-        name="description" 
-        content="Manage your account settings, notification preferences, privacy controls, and application preferences." 
+      <meta
+        name="description"
+        content="Manage your account settings, notification preferences, privacy controls, and application preferences."
       />
-      
+
       {/* Header */}
       <header className="bg-gradient-hero border-b border-border/50">
         <div className="max-w-7xl mx-auto px-6 py-12">
@@ -100,9 +102,9 @@ const Settings: React.FC = () => {
                     <Input id="lastName" defaultValue="Doe" />
                   </div>
                 </div>
-                
+
                 <Separator />
-                
+
                 <div className="space-y-4">
                   <h3 className="text-lg font-semibold">Security</h3>
                   <div className="space-y-4">
@@ -110,7 +112,7 @@ const Settings: React.FC = () => {
                       <Lock className="w-4 h-4 mr-2" />
                       Change Password
                     </Button>
-                    
+
                     <div className="flex items-center justify-between p-4 border rounded-lg">
                       <div className="space-y-1">
                         <p className="font-medium">Two-Factor Authentication</p>
@@ -118,7 +120,7 @@ const Settings: React.FC = () => {
                       </div>
                       <Switch />
                     </div>
-                    
+
                     <div className="space-y-2">
                       <p className="font-medium">Active Sessions</p>
                       <div className="space-y-2">
@@ -167,9 +169,9 @@ const Settings: React.FC = () => {
                           <p className="font-medium">{item.label}</p>
                           <p className="text-sm text-muted-foreground">{item.description}</p>
                         </div>
-                        <Switch 
+                        <Switch
                           checked={notifications[item.key as keyof typeof notifications]}
-                          onCheckedChange={(checked) => 
+                          onCheckedChange={(checked) =>
                             setNotifications(prev => ({ ...prev, [item.key]: checked }))
                           }
                         />
@@ -177,9 +179,9 @@ const Settings: React.FC = () => {
                     ))}
                   </div>
                 </div>
-                
+
                 <Separator />
-                
+
                 <div className="space-y-4">
                   <h3 className="text-lg font-semibold">Delivery Methods</h3>
                   <div className="space-y-4">
@@ -193,9 +195,9 @@ const Settings: React.FC = () => {
                           <p className="font-medium">{item.label}</p>
                           <p className="text-sm text-muted-foreground">{item.description}</p>
                         </div>
-                        <Switch 
+                        <Switch
                           checked={notifications[item.key as keyof typeof notifications]}
-                          onCheckedChange={(checked) => 
+                          onCheckedChange={(checked) =>
                             setNotifications(prev => ({ ...prev, [item.key]: checked }))
                           }
                         />
@@ -221,20 +223,20 @@ const Settings: React.FC = () => {
                   <h3 className="text-lg font-semibold">Data Sharing Preferences</h3>
                   <div className="space-y-4">
                     {[
-                      { 
-                        key: 'profileVisible', 
-                        label: 'Allow recruiters to view profile', 
-                        description: 'Make your profile visible to recruiters and hiring managers' 
+                      {
+                        key: 'profileVisible',
+                        label: 'Allow recruiters to view profile',
+                        description: 'Make your profile visible to recruiters and hiring managers'
                       },
-                      { 
-                        key: 'shareWithThirdParty', 
-                        label: 'Share CV with third-party platforms', 
-                        description: 'Allow your CV to be shared with partner job platforms' 
+                      {
+                        key: 'shareWithThirdParty',
+                        label: 'Share CV with third-party platforms',
+                        description: 'Allow your CV to be shared with partner job platforms'
                       },
-                      { 
-                        key: 'allowRecruiterContact', 
-                        label: 'Allow direct recruiter contact', 
-                        description: 'Let recruiters contact you directly about opportunities' 
+                      {
+                        key: 'allowRecruiterContact',
+                        label: 'Allow direct recruiter contact',
+                        description: 'Let recruiters contact you directly about opportunities'
                       }
                     ].map((item) => (
                       <div key={item.key} className="flex items-center justify-between p-4 border rounded-lg">
@@ -242,9 +244,9 @@ const Settings: React.FC = () => {
                           <p className="font-medium">{item.label}</p>
                           <p className="text-sm text-muted-foreground">{item.description}</p>
                         </div>
-                        <Switch 
+                        <Switch
                           checked={privacy[item.key as keyof typeof privacy]}
-                          onCheckedChange={(checked) => 
+                          onCheckedChange={(checked) =>
                             setPrivacy(prev => ({ ...prev, [item.key]: checked }))
                           }
                         />
@@ -281,7 +283,7 @@ const Settings: React.FC = () => {
                       </SelectContent>
                     </Select>
                   </div>
-                  
+
                   <div className="space-y-2">
                     <Label htmlFor="timezone">Time Zone</Label>
                     <Select defaultValue={preferences.timezone}>
@@ -332,7 +334,7 @@ const Settings: React.FC = () => {
                       ))}
                     </div>
                   </div>
-                  
+
                   <div className="space-y-2">
                     <Label>Preferred Departments</Label>
                     <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
@@ -351,7 +353,7 @@ const Settings: React.FC = () => {
                       ))}
                     </div>
                   </div>
-                  
+
                   <div className="space-y-2">
                     <Label>Salary Expectations (USD)</Label>
                     <div className="grid grid-cols-2 gap-4">
@@ -381,14 +383,14 @@ const Settings: React.FC = () => {
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  <Button variant="outline" className="w-full justify-start">
+                  <Button variant="outline" className="w-full justify-start" onClick={() => navigate('/help')}>
                     <HelpCircle className="w-4 h-4 mr-2" />
                     Help Center
                   </Button>
-                  <Button variant="outline" className="w-full justify-start">
+                  <Button variant="outline" className="w-full justify-start" onClick={() => navigate('/help?tab=contact')}>
                     Contact Support
                   </Button>
-                  <Button variant="outline" className="w-full justify-start">
+                  <Button variant="outline" className="w-full justify-start" onClick={() => navigate('/help?tab=faq')}>
                     Frequently Asked Questions
                   </Button>
                   <Button variant="outline" className="w-full justify-start">
@@ -411,11 +413,11 @@ const Settings: React.FC = () => {
                       These actions are permanent and cannot be undone.
                     </AlertDescription>
                   </Alert>
-                  
+
                   <Button variant="outline" className="w-full justify-start">
                     Deactivate Account
                   </Button>
-                  
+
                   <Button variant="destructive" className="w-full justify-start">
                     <Trash2 className="w-4 h-4 mr-2" />
                     Delete My Account

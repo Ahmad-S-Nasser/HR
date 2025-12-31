@@ -17,6 +17,8 @@ import Assessment from "./pages/Assessment";
 import Interview from "./pages/Interview";
 import Settings from "./pages/Settings";
 import NotFound from "./pages/NotFound";
+import HelpCenter from "./pages/HelpCenter";
+import Legal from "./pages/Legal";
 import AdminLayout from "./components/AdminLayout";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import AllVacancies from "./pages/admin/AllVacancies";
@@ -70,6 +72,8 @@ const App = () => (
             <Route path="/jobs" element={<JobSearch />} />
             <Route path="/job/:id" element={<JobDetails />} />
             <Route path="/careers/:id" element={<JobDetails />} /> {/* Public vacancy link */}
+            <Route path="/help" element={<HelpCenter />} />
+            <Route path="/legal" element={<Legal />} />
 
             {/* Protected Applicant Routes */}
             <Route element={<ProtectedRoute />}>

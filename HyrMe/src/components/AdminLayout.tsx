@@ -105,11 +105,11 @@ const AdminLayout: React.FC = () => {
             <div className="flex items-center justify-between px-6 h-full">
               <div className="flex items-center gap-4">
                 <SidebarTrigger />
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-3 px-2">
                   <img
-                    src="/lovable-uploads/00fdb391-732a-47d0-b1aa-cf4f4ec6c384.png"
+                    src="/lovable-upload/00fdb391-732a-47d0-b1aa-cf4f4ec6c384.png"
                     alt="Hyrme Logo"
-                    className="h-6 w-6"
+                    className="h-8 w-8"
                   />
                   <span className="font-bold text-xl text-foreground">Hyrme Company Portal</span>
                 </div>
@@ -167,8 +167,8 @@ const AdminSidebar: React.FC<AdminSidebarProps> = ({ items, isActive, navigate }
                   <SidebarMenuButton
                     onClick={() => navigate(item.url)}
                     className={`${isActive(item.url)
-                        ? 'bg-primary text-primary-foreground font-medium'
-                        : 'hover:bg-muted/50'
+                      ? 'bg-primary text-primary-foreground font-medium'
+                      : 'hover:bg-muted/50'
                       } transition-colors`}
                   >
                     <item.icon className="h-4 w-4 mr-2" />
