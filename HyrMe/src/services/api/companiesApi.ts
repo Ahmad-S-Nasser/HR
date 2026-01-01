@@ -60,8 +60,9 @@ export const companiesApi = {
         return response.data;
     },
 
-    getCompanyUsers: async (): Promise<BaseQueryResult<any>> => {
-        const response = await apiClient.get<BaseQueryResult<any>>('api/Companies/users');
+    getCompanyUsers: async (role?: string): Promise<BaseQueryResult<any>> => {
+        const url = role ? `api/Companies/users?role=${role}` : 'api/Companies/users';
+        const response = await apiClient.get<BaseQueryResult<any>>(url);
         return response.data;
     },
 

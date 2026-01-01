@@ -56,9 +56,9 @@ public class CompaniesController : ControllerBase
     }
 
     [HttpGet("users")]
-    public async Task<ActionResult<BaseQueryResult<List<CompanyUserDto>>>> GetCompanyUsers()
+    public async Task<ActionResult<BaseQueryResult<List<CompanyUserDto>>>> GetCompanyUsers([FromQuery] GetCompanyUsersQuery query)
     {
-        return await _mediator.Send(new GetCompanyUsersQuery());
+        return await _mediator.Send(query);
     }
 
     [HttpPost("users/invite")]

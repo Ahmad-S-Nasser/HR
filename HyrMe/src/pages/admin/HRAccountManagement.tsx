@@ -32,7 +32,7 @@ const HRAccountManagement: React.FC = () => {
   const fetchUsers = async () => {
     try {
       setLoading(true);
-      const result = await import('@/services/api/companiesApi').then(m => m.companiesApi.getCompanyUsers());
+      const result = await import('@/services/api/companiesApi').then(m => m.companiesApi.getCompanyUsers('HR'));
       if (result && result.isSuccess && Array.isArray(result.data)) {
         setHrAccounts(result.data.map((u: any) => ({
           id: u.id,
