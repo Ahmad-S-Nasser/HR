@@ -81,7 +81,7 @@ const Navbar: React.FC = () => {
               >
                 <item.icon className="h-4 w-4 mr-2" />
                 {item.label}
-                {item.badge && (
+                {item.badge && isAuthenticated && (
                   <Badge
                     variant="destructive"
                     className="absolute -top-2 -right-2 h-5 w-5 flex items-center justify-center p-0 text-[10px]"
@@ -151,7 +151,7 @@ const Navbar: React.FC = () => {
             >
               <div className="relative">
                 <item.icon className="h-4 w-4" />
-                {item.badge && (
+                {item.badge && isAuthenticated && (
                   <Badge
                     variant="destructive"
                     className="absolute -top-1 -right-1 h-4 w-4 p-0 text-xs"

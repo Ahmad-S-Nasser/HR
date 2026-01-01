@@ -44,7 +44,11 @@ const AdminDashboard: React.FC = () => {
               <p className="text-muted-foreground mt-2">Here's what's happening in your recruitment pipeline today.</p>
             </div>
             <div className="flex items-center gap-3">
-              <Button variant="outline" size="sm">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => navigate('/notifications')}
+              >
                 <Bell className="h-4 w-4 mr-2" />
                 Notifications
               </Button>
@@ -58,7 +62,7 @@ const AdminDashboard: React.FC = () => {
 
         {/* Main Dashboard Widgets */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-          
+
           {/* Vacancy Overview */}
           <Card className="hover:shadow-md transition-shadow">
             <CardHeader>
@@ -81,8 +85,8 @@ const AdminDashboard: React.FC = () => {
                   <span className="text-sm text-muted-foreground">Pending</span>
                   <Badge variant="secondary">{mockData.vacancies.pending}</Badge>
                 </div>
-                <Button 
-                  variant="outline" 
+                <Button
+                  variant="outline"
                   className="w-full mt-4"
                   onClick={() => navigate('/admin/vacancies')}
                 >
@@ -113,8 +117,8 @@ const AdminDashboard: React.FC = () => {
                     <span className="text-sm text-success">Active</span>
                   </div>
                 </div>
-                <Button 
-                  variant="outline" 
+                <Button
+                  variant="outline"
                   className="w-full mt-4"
                   onClick={() => navigate('/admin/cvs')}
                 >
@@ -140,8 +144,8 @@ const AdminDashboard: React.FC = () => {
                     <Badge variant="outline">{action.count}</Badge>
                   </div>
                 ))}
-                <Button 
-                  variant="outline" 
+                <Button
+                  variant="outline"
                   className="w-full mt-4"
                   onClick={() => navigate('/admin/decisions')}
                 >

@@ -19,6 +19,36 @@ const AllVacancies: React.FC = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const copyToClipboard = async (text: string) => {
+    if (navigator.clipboard && window.isSecureContext) {
+      try {
+        await navigator.clipboard.writeText(text);
+        toast.success('Vacancy link copied to clipboard!');
+      } catch (err) {
+        fallbackCopy(text);
+      }
+    } else {
+      fallbackCopy(text);
+    }
+  };
+
+  const fallbackCopy = (text: string) => {
+    try {
+      const textArea = document.createElement("textarea");
+      textArea.value = text;
+      textArea.style.position = "fixed";
+      textArea.style.left = "-9999px";
+      document.body.appendChild(textArea);
+      textArea.focus();
+      textArea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textArea);
+      toast.success('Vacancy link copied to clipboard!');
+    } catch (err) {
+      toast.error('Failed to copy link');
+    }
+  };
+
   // Fetch vacancies from API
   useEffect(() => {
     const fetchVacancies = async () => {
@@ -240,7 +270,11 @@ const AllVacancies: React.FC = () => {
                       Edit
                     </Button>
                     {vacancy.status === JobStatus.Published && (
-                      <Button variant="outline" size="sm">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => copyToClipboard(`${window.location.origin}/careers/${vacancy.id}`)}
+                      >
                         <Share className="h-4 w-4 mr-1" />
                         Share
                       </Button>
