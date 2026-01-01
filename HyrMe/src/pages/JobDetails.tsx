@@ -165,18 +165,24 @@ const JobDetails: React.FC = () => {
               </div>
 
               <div className="flex flex-wrap items-center gap-4 text-primary-foreground/80">
-                <div className="flex items-center gap-2">
-                  <MapPin className="w-4 h-4" />
-                  <span>{job.location || 'Remote'}</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Calendar className="w-4 h-4" />
-                  <span>Posted {new Date(job.createdDate).toLocaleDateString()}</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Clock className="w-4 h-4" />
-                  <span>{getTypeName(job.jobType)}</span>
-                </div>
+                {job.location && (
+                  <div className="flex items-center gap-2">
+                    <MapPin className="w-4 h-4" />
+                    <span>{job.location}</span>
+                  </div>
+                )}
+                {job.createdDate && (
+                  <div className="flex items-center gap-2">
+                    <Calendar className="w-4 h-4" />
+                    <span>Posted {new Date(job.createdDate).toLocaleDateString()}</span>
+                  </div>
+                )}
+                {getTypeName(job.jobType) && (
+                  <div className="flex items-center gap-2">
+                    <Clock className="w-4 h-4" />
+                    <span>{getTypeName(job.jobType)}</span>
+                  </div>
+                )}
               </div>
 
               <div className="flex flex-col sm:flex-row gap-3">
@@ -222,24 +228,30 @@ const JobDetails: React.FC = () => {
       {/* Job Overview */}
       <section className="max-w-7xl mx-auto px-6 py-8">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-          <Card className="text-center">
-            <CardContent className="p-4">
-              <p className="text-sm text-muted-foreground mb-1">Employment Type</p>
-              <Badge variant="secondary">{job.jobType ? JobType[job.jobType] : 'Full-time'}</Badge>
-            </CardContent>
-          </Card>
-          <Card className="text-center">
-            <CardContent className="p-4">
-              <p className="text-sm text-muted-foreground mb-1">Experience</p>
-              <Badge variant="secondary">{job.experienceRange || 'Any'}</Badge>
-            </CardContent>
-          </Card>
-          <Card className="text-center">
-            <CardContent className="p-4">
-              <p className="text-sm text-muted-foreground mb-1">Company Location</p>
-              <Badge variant="outline">{job.location || 'Remote'}</Badge>
-            </CardContent>
-          </Card>
+          {getTypeName(job.jobType) && (
+            <Card className="text-center">
+              <CardContent className="p-4">
+                <p className="text-sm text-muted-foreground mb-1">Employment Type</p>
+                <Badge variant="secondary">{getTypeName(job.jobType)}</Badge>
+              </CardContent>
+            </Card>
+          )}
+          {job.experienceRange && (
+            <Card className="text-center">
+              <CardContent className="p-4">
+                <p className="text-sm text-muted-foreground mb-1">Experience</p>
+                <Badge variant="secondary">{job.experienceRange}</Badge>
+              </CardContent>
+            </Card>
+          )}
+          {job.location && (
+            <Card className="text-center">
+              <CardContent className="p-4">
+                <p className="text-sm text-muted-foreground mb-1">Company Location</p>
+                <Badge variant="outline">{job.location}</Badge>
+              </CardContent>
+            </Card>
+          )}
           <Card className="text-center">
             <CardContent className="p-4">
               <p className="text-sm text-muted-foreground mb-1">Status</p>
@@ -443,6 +455,9 @@ const JobDetails: React.FC = () => {
 };
 
 const getTypeName = (type: any) => {
+  if (type === null || type === undefined || String(type) === 'undefined' || String(type) === 'null' || String(type) === '0') {
+    return null;
+  }
   switch (String(type)) {
     case '1': return 'Full-time';
     case '2': return 'Part-time';
