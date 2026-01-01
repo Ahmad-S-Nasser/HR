@@ -97,8 +97,8 @@ namespace Application.AI.Commands.GenerateJobDescription
         {
             try
             {
-                //request.JdInput.Email = "t-hajar.alshafai@zewailcity.edu.eg";
-                request.JdInput.Email = "hr@hxl.global";
+                request.JdInput.Email = "t-hajar.alshafai@zewailcity.edu.eg";
+                //request.JdInput.Email = "hr@hxl.global";
                 var payload = new { jd_input = request.JdInput };
                 var response = await _httpClient.PostAsJsonAsync("/jd-only", payload, cancellationToken);
 
