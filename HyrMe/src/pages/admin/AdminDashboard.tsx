@@ -90,15 +90,15 @@ const AdminDashboard: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
 
           {/* Vacancy Overview */}
-          <Card className="hover:shadow-md transition-shadow">
+          <Card className="hover:shadow-md transition-shadow flex flex-col">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <FileText className="h-5 w-5 text-primary" />
                 Vacancy Overview
               </CardTitle>
             </CardHeader>
-            <CardContent>
-              <div className="space-y-3">
+            <CardContent className="flex-1 flex flex-col">
+              <div className="flex-1 space-y-3">
                 <div className="flex justify-between items-center">
                   <span className="text-sm text-muted-foreground">Total Vacancies</span>
                   <span className="text-2xl font-bold text-foreground">{dashboardData.vacancies.total}</span>
@@ -111,27 +111,27 @@ const AdminDashboard: React.FC = () => {
                   <span className="text-sm text-muted-foreground">Pending</span>
                   <Badge variant="secondary">{dashboardData.vacancies.pending}</Badge>
                 </div>
-                <Button
-                  variant="outline"
-                  className="w-full mt-4"
-                  onClick={() => navigate('/admin/vacancies')}
-                >
-                  View All Vacancies
-                </Button>
               </div>
+              <Button
+                variant="outline"
+                className="w-full mt-4"
+                onClick={() => navigate('/admin/vacancies')}
+              >
+                View All Vacancies
+              </Button>
             </CardContent>
           </Card>
 
           {/* CV Inbox Monitor */}
-          <Card className="hover:shadow-md transition-shadow">
+          <Card className="hover:shadow-md transition-shadow flex flex-col">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Users className="h-5 w-5 text-secondary" />
                 CV Inbox Monitor
               </CardTitle>
             </CardHeader>
-            <CardContent>
-              <div className="space-y-3">
+            <CardContent className="flex-1 flex flex-col">
+              <div className="flex-1 space-y-3">
                 <div className="flex justify-between items-center">
                   <span className="text-sm text-muted-foreground">New CVs Today</span>
                   <span className="text-2xl font-bold text-secondary">{dashboardData.cvs.newToday}</span>
@@ -143,41 +143,41 @@ const AdminDashboard: React.FC = () => {
                     <span className="text-sm text-success">Active</span>
                   </div>
                 </div>
-                <Button
-                  variant="outline"
-                  className="w-full mt-4"
-                  onClick={() => navigate('/admin/candidates')}
-                >
-                  Manage CVs
-                </Button>
               </div>
+              <Button
+                variant="outline"
+                className="w-full mt-4"
+                onClick={() => navigate('/admin/candidates')}
+              >
+                Manage CVs
+              </Button>
             </CardContent>
           </Card>
 
           {/* Pending Actions */}
-          <Card className="hover:shadow-md transition-shadow">
+          <Card className="hover:shadow-md transition-shadow flex flex-col">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Clock className="h-5 w-5 text-warning" />
                 Pending Actions
               </CardTitle>
             </CardHeader>
-            <CardContent>
-              <div className="space-y-3">
+            <CardContent className="flex-1 flex flex-col">
+              <div className="flex-1 space-y-3">
                 {dashboardData.pendingActions.map((action: any, index: number) => (
                   <div key={index} className="flex justify-between items-center">
                     <span className="text-sm text-muted-foreground">{action.label}</span>
                     <Badge variant="outline">{action.count}</Badge>
                   </div>
                 ))}
-                <Button
-                  variant="outline"
-                  className="w-full mt-4"
-                  onClick={() => navigate('/admin/candidates')}
-                >
-                  Decision Center
-                </Button>
               </div>
+              <Button
+                variant="outline"
+                className="w-full mt-4"
+                onClick={() => navigate('/admin/candidates')}
+              >
+                Decision Center
+              </Button>
             </CardContent>
           </Card>
 

@@ -14,6 +14,7 @@ public class ApplicationUser : IdentityUser
     public string Name { get; set; }
     
     public bool IsActive { get; set; } = true;
+    public bool IsDeleted { get; set; } = false;
 
     public Guid? CompanyId { get; set; }
     

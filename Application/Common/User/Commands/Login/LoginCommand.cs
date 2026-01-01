@@ -80,6 +80,16 @@ namespace Application.Common.User.Commands.Login
                 );
                 if (User == null) return new LoginCommandResult() { IsSuccess = false, ErrorCode = ErrorCode.UserNotFound };
 
+                if (!User.IsActive || User.IsDeleted)
+                {
+                    return new LoginCommandResult()
+                    {
+                        IsSuccess = false,
+                        ErrorCode = ErrorCode.InvalidLogin,
+                        Errors = { "User account is deactivated or deleted." }
+                    };
+                }
+
                 var result = await _signInManager.CheckPasswordSignInAsync(User, request.Password, lockoutOnFailure: true);
                 if (result.Succeeded)
                 {

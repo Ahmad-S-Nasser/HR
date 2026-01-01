@@ -11,6 +11,16 @@ import { Separator } from '@/components/ui/separator';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { User, Bell, Shield, Globe, Briefcase, Trash2, Download, HelpCircle, AlertTriangle, Lock, Smartphone, Loader2, CheckCircle, ChevronLeft } from 'lucide-react';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { authApi } from '@/services/api/authApi';
 import { useToast } from '@/components/ui/use-toast';
 import { useAuth } from '@/context/AuthContext';
@@ -18,9 +28,11 @@ import { useAuth } from '@/context/AuthContext';
 const Settings: React.FC = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
-  const { user: authUser, refreshUser } = useAuth();
+  const { user: authUser, refreshUser, logout } = useAuth();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [showDeactivateDialog, setShowDeactivateDialog] = useState(false);
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [activeTab, setActiveTab] = useState('account');
 
   // Form State
@@ -175,6 +187,94 @@ const Settings: React.FC = () => {
       console.error("Logout all error:", error);
     }
   };
+
+  const handleExportData = async () => {
+    try {
+      const response = await authApi.exportUserData();
+      if (response.isSuccess && response.jsonData) {
+        const data = JSON.parse(response.jsonData);
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `user_data_${profileData.email}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        toast({
+          title: "Success",
+          description: "Your data has been exported successfully.",
+        });
+      } else {
+        toast({
+          title: "Export Failed",
+          description: response.errors?.[0] || "Could not export data.",
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      console.error("Error exporting data:", error);
+      toast({
+        title: "Error",
+        description: "An unexpected error occurred during export.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleDeactivate = async () => {
+    try {
+      const response = await authApi.deactivateAccount();
+      if (response.isSuccess) {
+        toast({
+          title: "Account Deactivated",
+          description: "Your account has been deactivated. You will be logged out.",
+        });
+        setTimeout(() => logout(), 2000);
+      } else {
+        toast({
+          title: "Deactivation Failed",
+          description: response.errors?.[0] || "Could not deactivate account.",
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      console.error("Error deactivating account:", error);
+      toast({
+        title: "Error",
+        description: "An unexpected error occurred.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleDelete = async () => {
+    try {
+      const response = await authApi.deleteAccount(profileData.id);
+      if (response.isSuccess) {
+        toast({
+          title: "Account Deleted",
+          description: "Your account has been deleted. You will be logged out.",
+        });
+        setTimeout(() => logout(), 2000);
+      } else {
+        toast({
+          title: "Delete Failed",
+          description: response.errors?.[0] || "Could not delete account.",
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      console.error("Error deleting account:", error);
+      toast({
+        title: "Error",
+        description: "An unexpected error occurred.",
+        variant: "destructive",
+      });
+    }
+  };
+
 
   if (loading) {
     return (
@@ -572,7 +672,7 @@ const Settings: React.FC = () => {
                   <Button variant="outline" className="w-full justify-start" onClick={() => navigate('/help?tab=faq')}>
                     Frequently Asked Questions
                   </Button>
-                  <Button variant="outline" className="w-full justify-start">
+                  <Button variant="outline" className="w-full justify-start" onClick={handleExportData}>
                     <Download className="w-4 h-4 mr-2" />
                     Download My Data
                   </Button>
@@ -593,11 +693,11 @@ const Settings: React.FC = () => {
                     </AlertDescription>
                   </Alert>
 
-                  <Button variant="outline" className="w-full justify-start">
+                  <Button variant="outline" className="w-full justify-start" onClick={() => setShowDeactivateDialog(true)}>
                     Deactivate Account
                   </Button>
 
-                  <Button variant="destructive" className="w-full justify-start">
+                  <Button variant="destructive" className="w-full justify-start" onClick={() => setShowDeleteDialog(true)}>
                     <Trash2 className="w-4 h-4 mr-2" />
                     Delete My Account
                   </Button>
@@ -606,6 +706,41 @@ const Settings: React.FC = () => {
             </div>
           </TabsContent>
         </Tabs>
+
+        {/* Dialogs */}
+        <AlertDialog open={showDeactivateDialog} onOpenChange={setShowDeactivateDialog}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+              <AlertDialogDescription>
+                This will deactivate your account. You will not be able to log in until an administrator reactivates it.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogAction onClick={handleDeactivate} className="bg-warning hover:bg-warning/90">
+                Deactivate
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+
+        <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+              <AlertDialogDescription>
+                This action cannot be undone. This will permanently soft-delete your account and remove access to all your data.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogAction onClick={handleDelete} className="bg-destructive hover:bg-destructive/90 text-destructive-foreground">
+                Delete Account
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
 
         {/* Save Changes */}
         <div className="flex justify-end pt-6 border-t border-border/50">

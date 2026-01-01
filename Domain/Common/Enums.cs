@@ -71,6 +71,7 @@ namespace Domain.Common
         RankProcessNotFound,
         InvalidNoExperienceRange,
         ValidationError,
+        InvalidAction,
     }
 
 

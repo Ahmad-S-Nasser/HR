@@ -40,6 +40,24 @@ export const authApi = {
     logoutAllDevices: async (userId: string): Promise<{ isSuccess: boolean; errors?: string[] }> => {
         const response = await apiClient.post('api/Users/LogoutAllDevices', { id: userId });
         return response.data;
+    },
+
+    // Deactivate account
+    deactivateAccount: async (): Promise<{ isSuccess: boolean; errors?: string[] }> => {
+        const response = await apiClient.post('api/Users/DeactivateUser', {});
+        return response.data;
+    },
+
+    // Delete account
+    deleteAccount: async (userId: string): Promise<{ isSuccess: boolean; errors?: string[] }> => {
+        const response = await apiClient.delete(`api/Users/DeleteUser`, { params: { userId } });
+        return response.data;
+    },
+
+    // Export user data
+    exportUserData: async (): Promise<{ isSuccess: boolean; jsonData?: string; errors?: string[] }> => {
+        const response = await apiClient.get('api/Users/ExportUserData');
+        return response.data;
     }
 };
 

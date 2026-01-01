@@ -5,6 +5,9 @@ using Application.Common.User.Commands.Logout;
 using Application.Common.User.Commands.Register;
 using Application.Common.User.Commands.UpdateUser;
 using Application.Common.User.Queries.GetUserInfo;
+using Application.Common.User.Commands.DeactivateUser;
+using Application.Common.User.Commands.DeleteUser;
+using Application.Common.User.Queries.ExportUserData;
 using Application.Utilities.Models;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -72,5 +75,23 @@ public class UsersController : ControllerBase
     public async Task<ActionResult<LogoutAllDevicesCommandResult>> LogoutAllDevices([FromBody] LogoutAllDevicesCommand command)
     {
         return await _mediator.Send(command);
+    }
+
+    [HttpPost("DeactivateUser")]
+    public async Task<ActionResult<DeactivateUserCommandResult>> DeactivateUser([FromBody] DeactivateUserCommand command)
+    {
+        return await _mediator.Send(command);
+    }
+
+    [HttpDelete("DeleteUser")]
+    public async Task<ActionResult<DeleteUserCommandResult>> DeleteUser([FromQuery] string userId)
+    {
+        return await _mediator.Send(new DeleteUserCommand { UserId = userId });
+    }
+
+    [HttpGet("ExportUserData")]
+    public async Task<ActionResult<ExportUserDataQueryResult>> ExportUserData()
+    {
+        return await _mediator.Send(new ExportUserDataQuery());
     }
 }
