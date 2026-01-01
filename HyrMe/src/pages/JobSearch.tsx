@@ -84,10 +84,10 @@ const JobSearch: React.FC = () => {
 
         const filters = [];
         if (filterLocation !== 'all') {
-          filters.push({ propertyName: 'Location', values: [filterLocation], type: 1, operator: 2 });
+          filters.push({ propertyName: 'Location', values: [filterLocation], type: 4, operator: 2 });
         }
         if (filterDepartment !== 'all') {
-          filters.push({ propertyName: 'Department', values: [filterDepartment], type: 1, operator: 2 });
+          filters.push({ propertyName: 'Department', values: [filterDepartment], type: 4, operator: 2 });
         }
         if (filterType !== 'all') {
           const typeValues: Record<string, string> = { 'full-time': '1', 'part-time': '2', 'contract': '3', 'internship': '4', 'freelance': '5' };
@@ -149,10 +149,10 @@ const JobSearch: React.FC = () => {
 
       const filters = [];
       if (filterLocation !== 'all') {
-        filters.push({ propertyName: 'Location', values: [filterLocation], type: 1, operator: 2 });
+        filters.push({ propertyName: 'Location', values: [filterLocation], type: 4, operator: 2 });
       }
       if (filterDepartment !== 'all') {
-        filters.push({ propertyName: 'Department', values: [filterDepartment], type: 1, operator: 2 });
+        filters.push({ propertyName: 'Department', values: [filterDepartment], type: 4, operator: 2 });
       }
       if (filterType !== 'all') {
         const typeValues: Record<string, string> = { 'full-time': '1', 'part-time': '2', 'contract': '3', 'internship': '4', 'freelance': '5' };

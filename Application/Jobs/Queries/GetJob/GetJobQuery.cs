@@ -1,4 +1,5 @@
-﻿using Application.Utilities.Models;
+﻿using Application.Jobs.Queries.GetJob;
+using Application.Utilities.Models;
 using Domain.Models;
 using Infrastructure;
 using MediatR;
@@ -41,6 +42,7 @@ namespace Application.Jobs.Queries.GetJob
         public List<string>? Qualifications { get; set; }
         public string? EmailSubject { get; set; }
         public bool IsApplied { get; set; }
+        public string? Location { get; set; }
     }
 
     // Internal DTO for database query
@@ -62,131 +64,134 @@ namespace Application.Jobs.Queries.GetJob
         public string? ResponsibilitiesJson { get; set; }
         public string? QualificationsJson { get; set; }
         public string? EmailSubject { get; set; }
+        public string? Location { get; set; }
+    }
     }
 
-    public class GetJobQueryHandler : IRequestHandler<GetJobQuery, BaseQueryResult<JobVM>>
+public class GetJobQueryHandler : IRequestHandler<GetJobQuery, BaseQueryResult<JobVM>>
+{
+    private readonly ApplicationDbContext _context;
+    private readonly Application.Services.UserService.IUserService _userService;
+
+    public GetJobQueryHandler(ApplicationDbContext context, Application.Services.UserService.IUserService userService)
     {
-        private readonly ApplicationDbContext _context;
-        private readonly Application.Services.UserService.IUserService _userService;
+        this._context = context;
+        this._userService = userService;
+    }
 
-        public GetJobQueryHandler(ApplicationDbContext context, Application.Services.UserService.IUserService userService)
+    public async Task<BaseQueryResult<JobVM>> Handle(GetJobQuery request, CancellationToken cancellationToken)
+    {
+        try
         {
-            this._context = context;
-            this._userService = userService;
-        }
-
-        public async Task<BaseQueryResult<JobVM>> Handle(GetJobQuery request, CancellationToken cancellationToken)
-        {
-            try
-            {
-                var dbJob = await _context.Job
-                    .Where(j => j.Id == request.Id)
-                    .Select(j => new JobDbDto
-                    {
-                        AdditionalInfo = j.AdditionalInfo,
-                        Department = j.Department,
-                        Director = j.Director,
-                        Email = j.Email,
-                        EndExperienceRange = j.EndExperienceRange,
-                        Id = j.Id,
-                        Price = j.Price,
-                        StartExperienceRange = j.StartExperienceRange,
-                        Title = j.Title,
-                        Status = j.Status,
-                        StatusChangedDate = j.StatusChangedDate,
-                        CreatedDate = j.CreatedDate,
-                        AboutThisJob = j.AboutThisJob,
-                        ResponsibilitiesJson = j.Responsibilities,
-                        QualificationsJson = j.Qualifications,
-                        EmailSubject = j.EmailSubject
-                    })
-                    .FirstOrDefaultAsync(cancellationToken);
-
-                if (dbJob == null)
+            var dbJob = await _context.Job
+                .Where(j => j.Id == request.Id)
+                .Select(j => new JobDbDto
                 {
-                    return new BaseQueryResult<JobVM>
-                    {
-                        IsSuccess = false,
-                        ErrorCode = Domain.Common.ErrorCode.NotFound,
-                        Errors = { "Job Not Found" }
-                    };
-                }
+                    AdditionalInfo = j.AdditionalInfo,
+                    Department = j.Department,
+                    Director = j.Director,
+                    Email = j.Email,
+                    EndExperienceRange = j.EndExperienceRange,
+                    Id = j.Id,
+                    Price = j.Price,
+                    StartExperienceRange = j.StartExperienceRange,
+                    Title = j.Title,
+                    Status = j.Status,
+                    StatusChangedDate = j.StatusChangedDate,
+                    CreatedDate = j.CreatedDate,
+                    AboutThisJob = j.AboutThisJob,
+                    ResponsibilitiesJson = j.Responsibilities,
+                    QualificationsJson = j.Qualifications,
+                    EmailSubject = j.EmailSubject,
+                    Location = j.Location
+                })
+                .FirstOrDefaultAsync(cancellationToken);
 
-                // Check if the current user has applied
-                var user = await _userService.GetCurrentUserAsync();
-                var candidate = user != null
-                    ? await _context.Candidates.FirstOrDefaultAsync(c => c.UserId == user.Id, cancellationToken)
-                    : null;
-
-                bool isApplied = false;
-                if (candidate != null)
-                {
-                    isApplied = await _context.JobApplications
-                        .AnyAsync(ja => ja.CandidateId == candidate.Id && ja.JobId == request.Id, cancellationToken);
-                }
-
-                // Map to JobVM and deserialize JSON fields
-                var job = new JobVM
-                {
-                    Id = dbJob.Id,
-                    Title = dbJob.Title,
-                    StartExperienceRange = dbJob.StartExperienceRange,
-                    EndExperienceRange = dbJob.EndExperienceRange,
-                    Email = dbJob.Email,
-                    Director = dbJob.Director,
-                    Department = dbJob.Department,
-                    AdditionalInfo = dbJob.AdditionalInfo,
-                    Price = dbJob.Price,
-                    Status = dbJob.Status,
-                    StatusChangedDate = dbJob.StatusChangedDate,
-                    CreatedDate = dbJob.CreatedDate,
-                    AboutThisJob = dbJob.AboutThisJob,
-                    Responsibilities = TryDeserializeJsonArray(dbJob.ResponsibilitiesJson),
-                    Qualifications = TryDeserializeJsonArray(dbJob.QualificationsJson),
-                    EmailSubject = dbJob.EmailSubject,
-                    IsApplied = isApplied
-                };
-
-                return new BaseQueryResult<JobVM>
-                {
-                    IsSuccess = true,
-                    Data = job,
-                };
-            }
-            catch (Exception ex)
+            if (dbJob == null)
             {
                 return new BaseQueryResult<JobVM>
                 {
                     IsSuccess = false,
-                    ErrorCode = Domain.Common.ErrorCode.Error,
-                    Errors = { ex.Message }
+                    ErrorCode = Domain.Common.ErrorCode.NotFound,
+                    Errors = { "Job Not Found" }
                 };
             }
+
+            // Check if the current user has applied
+            var user = await _userService.GetCurrentUserAsync();
+            var candidate = user != null
+                ? await _context.Candidates.FirstOrDefaultAsync(c => c.UserId == user.Id, cancellationToken)
+                : null;
+
+            bool isApplied = false;
+            if (candidate != null)
+            {
+                isApplied = await _context.JobApplications
+                    .AnyAsync(ja => ja.CandidateId == candidate.Id && ja.JobId == request.Id, cancellationToken);
+            }
+
+            // Map to JobVM and deserialize JSON fields
+            var job = new JobVM
+            {
+                Id = dbJob.Id,
+                Title = dbJob.Title,
+                StartExperienceRange = dbJob.StartExperienceRange,
+                EndExperienceRange = dbJob.EndExperienceRange,
+                Email = dbJob.Email,
+                Director = dbJob.Director,
+                Department = dbJob.Department,
+                AdditionalInfo = dbJob.AdditionalInfo,
+                Price = dbJob.Price,
+                Status = dbJob.Status,
+                StatusChangedDate = dbJob.StatusChangedDate,
+                CreatedDate = dbJob.CreatedDate,
+                AboutThisJob = dbJob.AboutThisJob,
+                Responsibilities = TryDeserializeJsonArray(dbJob.ResponsibilitiesJson),
+                Qualifications = TryDeserializeJsonArray(dbJob.QualificationsJson),
+                EmailSubject = dbJob.EmailSubject,
+                IsApplied = isApplied,
+                Location = dbJob.Location
+            };
+
+            return new BaseQueryResult<JobVM>
+            {
+                IsSuccess = true,
+                Data = job,
+            };
+        }
+        catch (Exception ex)
+        {
+            return new BaseQueryResult<JobVM>
+            {
+                IsSuccess = false,
+                ErrorCode = Domain.Common.ErrorCode.Error,
+                Errors = { ex.Message }
+            };
+        }
+    }
+
+    // Helper method to safely deserialize JSON arrays, handling non-JSON text
+    private static List<string>? TryDeserializeJsonArray(string? json)
+    {
+        if (string.IsNullOrEmpty(json))
+            return null;
+
+        // Check if it looks like a JSON array
+        var trimmed = json.Trim();
+        if (!trimmed.StartsWith("["))
+        {
+            // Not JSON - return as single item list if it has content
+            return new List<string> { json };
         }
 
-        // Helper method to safely deserialize JSON arrays, handling non-JSON text
-        private static List<string>? TryDeserializeJsonArray(string? json)
+        try
         {
-            if (string.IsNullOrEmpty(json))
-                return null;
-
-            // Check if it looks like a JSON array
-            var trimmed = json.Trim();
-            if (!trimmed.StartsWith("["))
-            {
-                // Not JSON - return as single item list if it has content
-                return new List<string> { json };
-            }
-
-            try
-            {
-                return JsonSerializer.Deserialize<List<string>>(json);
-            }
-            catch
-            {
-                // If deserialization fails, return as single item
-                return new List<string> { json };
-            }
+            return JsonSerializer.Deserialize<List<string>>(json);
+        }
+        catch
+        {
+            // If deserialization fails, return as single item
+            return new List<string> { json };
         }
     }
 }

@@ -6,12 +6,14 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Plus, Search, Filter, Eye, Edit, Archive, Share, Loader2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
 import { jobsApi, JobListVM, JobStatus } from '@/services/api';
 import { toast } from 'sonner';
-import { log } from 'console';
 
 const AllVacancies: React.FC = () => {
   const navigate = useNavigate();
+  const { user, hasRole } = useAuth();
+  const isManagement = hasRole('Admin') || hasRole('HR');
   const [searchTerm, setSearchTerm] = useState('');
   const [filterStatus, setFilterStatus] = useState('all');
   const [filterDepartment, setFilterDepartment] = useState('all');
@@ -144,13 +146,15 @@ const AllVacancies: React.FC = () => {
               <h1 className="text-3xl font-bold text-foreground">All Vacancies</h1>
               <p className="text-muted-foreground mt-2">Manage your job postings and track applications</p>
             </div>
-            <Button
-              onClick={() => navigate('/admin/vacancies/create')}
-              className="bg-gradient-primary"
-            >
-              <Plus className="h-4 w-4 mr-2" />
-              Create New Vacancy
-            </Button>
+            {isManagement && (
+              <Button
+                onClick={() => navigate('/admin/vacancies/create')}
+                className="bg-gradient-primary"
+              >
+                <Plus className="h-4 w-4 mr-2" />
+                Create New Vacancy
+              </Button>
+            )}
           </div>
 
           {/* Filters & Search */}
@@ -301,13 +305,15 @@ const AllVacancies: React.FC = () => {
             <div className="text-muted-foreground mb-4">
               No vacancies found matching your criteria.
             </div>
-            <Button
-              onClick={() => navigate('/admin/vacancies/create')}
-              className="bg-gradient-primary"
-            >
-              <Plus className="h-4 w-4 mr-2" />
-              Create Your First Vacancy
-            </Button>
+            {isManagement && (
+              <Button
+                onClick={() => navigate('/admin/vacancies/create')}
+                className="bg-gradient-primary"
+              >
+                <Plus className="h-4 w-4 mr-2" />
+                Create Your First Vacancy
+              </Button>
+            )}
           </div>
         )}
       </main>

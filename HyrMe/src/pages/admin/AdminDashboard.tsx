@@ -4,9 +4,12 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Bell, Plus, Users, FileText, Clock, CheckCircle } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
 
 const AdminDashboard: React.FC = () => {
   const navigate = useNavigate();
+  const { user, hasRole } = useAuth();
+  const isManagement = hasRole('Admin') || hasRole('HR');
 
   const mockData = {
     vacancies: {
@@ -52,10 +55,12 @@ const AdminDashboard: React.FC = () => {
                 <Bell className="h-4 w-4 mr-2" />
                 Notifications
               </Button>
-              <Button onClick={() => navigate('/admin/vacancies/create')} className="bg-gradient-primary">
-                <Plus className="h-4 w-4 mr-2" />
-                Create Vacancy
-              </Button>
+              {isManagement && (
+                <Button onClick={() => navigate('/admin/vacancies/create')} className="bg-gradient-primary">
+                  <Plus className="h-4 w-4 mr-2" />
+                  Create Vacancy
+                </Button>
+              )}
             </div>
           </div>
         </header>

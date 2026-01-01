@@ -19,7 +19,8 @@ import { toast } from 'sonner';
 const Navbar: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { isAuthenticated, logout } = useAuth();
+  const { isAuthenticated, logout, hasRole } = useAuth();
+  const isCandidate = hasRole('Candidate');
 
   const isActive = (path: string) => {
     if (path === '/') return location.pathname === '/';
@@ -95,7 +96,7 @@ const Navbar: React.FC = () => {
 
           {/* User Actions */}
           <div className="flex items-center gap-3">
-            {(!isAuthenticated || !useAuth().hasRole('Candidate')) && (
+            {(!isAuthenticated || !isCandidate) && (
               <Button
                 variant="outline"
                 size="sm"

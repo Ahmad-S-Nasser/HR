@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -7,6 +7,7 @@ import { Separator } from '@/components/ui/separator';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ArrowLeft, MapPin, Calendar, Building, Users, Bookmark, Share2, Clock, Loader2, AlertCircle } from 'lucide-react';
 import { jobsApi, JobVM, JobType, applicationsApi } from '@/services/api';
+import { useAuth } from '@/context/AuthContext';
 import { toast } from 'sonner';
 import { CheckCircle2 } from 'lucide-react';
 
@@ -14,6 +15,8 @@ import { CheckCircle2 } from 'lucide-react';
 const JobDetails: React.FC = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
+  const { isAuthenticated } = useAuth();
   const [job, setJob] = useState<JobVM | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -48,6 +51,11 @@ const JobDetails: React.FC = () => {
   }, [id]);
 
   const handleApply = async () => {
+    if (!isAuthenticated) {
+      toast.info("Please login to apply for this job.");
+      navigate('/login', { state: { from: location.pathname } });
+      return;
+    }
     if (!id || !job) return;
 
     try {
