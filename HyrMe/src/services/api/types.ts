@@ -240,6 +240,7 @@ export interface UserInfo {
     sub: string; // username
     jti: string; // user id
     email: string;
+    name: string;
     roles: string | string[];
     exp: number;
     iss: string;

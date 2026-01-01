@@ -155,6 +155,7 @@ namespace Application.Common.User.Commands.Login
                 new Claim(JwtRegisteredClaimNames.Sub,user.UserName),
                 new Claim(JwtRegisteredClaimNames.Jti,user.Id),
                 new Claim(JwtRegisteredClaimNames.Email,user.Email),
+                new Claim("name", user.Name),
                 new Claim("uss",user.SecurityStamp)
             }
             .Union(userClaims)

@@ -8,8 +8,8 @@ interface WelcomeHeaderProps {
 const WelcomeHeader: React.FC<WelcomeHeaderProps> = ({ applicantName }) => {
   const { user } = useAuth();
 
-  // Use prop if provided (legacy support), otherwise use auth user, otherwise generic
-  const displayName = applicantName || user?.sub || user?.email?.split('@')[0] || "to Hyrme";
+  // Use prop if provided (legacy support), otherwise use auth user's name, otherwise generic
+  const displayName = applicantName || user?.name || user?.sub || user?.email?.split('@')[0] || "to Hyrme";
   const isGeneric = !applicantName && !user;
 
   return (
