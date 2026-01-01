@@ -17,6 +17,8 @@ namespace Application.Jobs.Queries.GetJobs
 {
     public record GetJobsQuery : BasePaginatedQuery, IRequest<BaseQueryResult<BasePaginatedList<JobListVM>>>
     {
+        public bool? PublishedOnly { get; set; }
+        public bool? ExcludeApplied { get; set; }
     }
 
     public record JobListVM
@@ -41,6 +43,10 @@ namespace Application.Jobs.Queries.GetJobs
         public string? AboutThisJob { get; set; }
         public List<string>? Responsibilities { get; set; }
         public List<string>? Qualifications { get; set; }
+        public JobType JobType { get; set; }
+        public string? Location { get; set; }
+        public bool IsApplied { get; set; }
+        public string? ApplicationStatus { get; set; }
     }
 
     // Internal DTO for database query
@@ -61,15 +67,19 @@ namespace Application.Jobs.Queries.GetJobs
         public string? AboutThisJob { get; set; }
         public string? ResponsibilitiesJson { get; set; }
         public string? QualificationsJson { get; set; }
+        public JobType JobType { get; set; }
+        public string? Location { get; set; }
     }
 
     public class GetJobsQueryHandler : IRequestHandler<GetJobsQuery, BaseQueryResult<BasePaginatedList<JobListVM>>>
     {
         private readonly ApplicationDbContext _context;
+        private readonly Application.Services.UserService.IUserService _userService;
 
-        public GetJobsQueryHandler(ApplicationDbContext context)
+        public GetJobsQueryHandler(ApplicationDbContext context, Application.Services.UserService.IUserService userService)
         {
             this._context = context;
+            this._userService = userService;
         }
 
         public async Task<BaseQueryResult<BasePaginatedList<JobListVM>>> Handle(GetJobsQuery request, CancellationToken cancellationToken)
@@ -77,7 +87,7 @@ namespace Application.Jobs.Queries.GetJobs
             try
             {
                 // First get the paginated data from DB
-                var dbJobs = await _context.Job
+                var dbJobs =  _context.Job
                     .Search(request.SearchTerm)
                     .Select(j => new JobListDbDto
                     {
@@ -95,14 +105,41 @@ namespace Application.Jobs.Queries.GetJobs
                         CreatedDate = j.CreatedDate,
                         AboutThisJob = j.AboutThisJob,
                         ResponsibilitiesJson = j.Responsibilities,
-                        QualificationsJson = j.Qualifications
+                        QualificationsJson = j.Qualifications,
+                        JobType = j.JobType,
+                        Location = j.Location
                     })
-                    .Filter(request.Filters)
+                    .Filter(request.Filters);
+
+                if (request.PublishedOnly == true)
+                {
+                    dbJobs = dbJobs.Where(j => j.Status == JobStatus.Published);
+                }
+
+                var user = await _userService.GetCurrentUserAsync();
+                var candidate = user != null
+                    ? await _context.Candidates.FirstOrDefaultAsync(c => c.UserId == user.Id, cancellationToken)
+                    : null;
+
+                if (request.ExcludeApplied == true && candidate != null)
+                {
+                    dbJobs = dbJobs.Where(j => !_context.JobApplications
+                        .Any(ja => ja.CandidateId == candidate.Id && ja.JobId == j.Id));
+                }
+
+                var paginatedDbJobs = await dbJobs
                     .Sort(request.Sorts)
                     .ToPaginatedListAsync(request.PageNumber, request.PageSize);
 
+                // Get applied job status for the current user to populate IsApplied and ApplicationStatus flags
+                var appliedJobs = candidate != null
+                    ? await _context.JobApplications
+                        .Where(ja => ja.CandidateId == candidate.Id)
+                        .ToDictionaryAsync(ja => ja.JobId, ja => ja.Status.ToString(), cancellationToken)
+                    : new Dictionary<Guid, string>();
+
                 // Map to JobListVM with JSON deserialization
-                var mappedItems = dbJobs.Items.Select(dbJob => new JobListVM
+                var mappedItems = paginatedDbJobs.Items.Select(dbJob => new JobListVM
                 {
                     Id = dbJob.Id,
                     Title = dbJob.Title,
@@ -118,13 +155,17 @@ namespace Application.Jobs.Queries.GetJobs
                     CreatedDate = dbJob.CreatedDate,
                     AboutThisJob = dbJob.AboutThisJob,
                     Responsibilities = TryDeserializeJsonArray(dbJob.ResponsibilitiesJson),
-                    Qualifications = TryDeserializeJsonArray(dbJob.QualificationsJson)
+                    Qualifications = TryDeserializeJsonArray(dbJob.QualificationsJson),
+                    JobType = dbJob.JobType,
+                    Location = dbJob.Location,
+                    IsApplied = appliedJobs.ContainsKey(dbJob.Id),
+                    ApplicationStatus = appliedJobs.GetValueOrDefault(dbJob.Id)
                 }).ToList();
 
                 var jobs = new BasePaginatedList<JobListVM>(
                     mappedItems, 
-                    dbJobs.TotalCount, 
-                    dbJobs.PageNumber, 
+                    paginatedDbJobs.TotalCount, 
+                    paginatedDbJobs.PageNumber, 
                     request.PageSize);
               
                 return new BaseQueryResult<BasePaginatedList<JobListVM>>

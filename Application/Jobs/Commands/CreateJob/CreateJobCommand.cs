@@ -48,6 +48,7 @@ namespace Application.Jobs.Commands.CreateJob
         public string? AboutThisJob { get; set; }
         public List<string>? Responsibilities { get; set; }
         public List<string>? Qualifications { get; set; }
+        public JobType JobType { get; set; } = JobType.FullTime;
     }
 
     public class CreateJobCommandHandler : IRequestHandler<CreateJobCommand, CreateJobCommandResult>
@@ -134,7 +135,8 @@ namespace Application.Jobs.Commands.CreateJob
                     Price = request.Price,
                     StartExperienceRange = request.StartExperienceRange,
                     Status = JobStatus.Created,
-                    EmailSubject = $"{request.Title.ToLower().Replace(" ", "-")}"
+                    EmailSubject = $"{request.Title.ToLower().Replace(" ", "-")}",
+                    JobType = request.JobType
                 };
 
                 // If structured description is provided, use it directly

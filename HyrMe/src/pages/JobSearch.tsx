@@ -38,6 +38,7 @@ const JobSearch: React.FC = () => {
   const [totalJobs, setTotalJobs] = useState(0);
   const [currentPage, setCurrentPage] = useState(1);
   const [hasMorePages, setHasMorePages] = useState(false);
+  const [sortBy, setSortBy] = useState('newest');
   const pageSize = 50;
 
   // Safe clipboard copy
@@ -80,22 +81,46 @@ const JobSearch: React.FC = () => {
         setIsLoading(true);
         setError(null);
         setCurrentPage(1);
+
+        const filters = [];
+        if (filterLocation !== 'all') {
+          filters.push({ propertyName: 'Location', values: [filterLocation], type: 1, operator: 2 });
+        }
+        if (filterDepartment !== 'all') {
+          filters.push({ propertyName: 'Department', values: [filterDepartment], type: 1, operator: 2 });
+        }
+        if (filterType !== 'all') {
+          const typeValues: Record<string, string> = { 'full-time': '1', 'part-time': '2', 'contract': '3', 'internship': '4', 'freelance': '5' };
+          filters.push({ propertyName: 'JobType', values: [typeValues[filterType]], type: 1, operator: 2 });
+        }
+        if (filterExperience !== 'all') {
+          if (filterExperience === 'entry') {
+            filters.push({ propertyName: 'StartExperienceRange', values: ['2'], type: 6, operator: 2 });
+          } else if (filterExperience === 'mid') {
+            filters.push({ propertyName: 'StartExperienceRange', values: ['3', '5'], type: 3, operator: 1 });
+          } else if (filterExperience === 'senior') {
+            filters.push({ propertyName: 'StartExperienceRange', values: ['5'], type: 7, operator: 2 });
+          }
+        }
+
+        const sorts = [];
+        if (sortBy === 'newest') sorts.push({ propertyName: 'CreatedDate', direction: 2 });
+        else if (sortBy === 'oldest') sorts.push({ propertyName: 'CreatedDate', direction: 1 });
+        else if (sortBy === 'salary-high') sorts.push({ propertyName: 'Price', direction: 2 });
+        else if (sortBy === 'salary-low') sorts.push({ propertyName: 'Price', direction: 1 });
+
         const result = await jobsApi.getJobs({
           pageNumber: 1,
           pageSize: pageSize,
           searchTerm: searchTerm || undefined,
+          publishedOnly: true,
+          excludeApplied: false,
+          filters: filters.length > 0 ? filters : undefined,
+          sorts: sorts.length > 0 ? sorts : undefined,
         });
 
         if (result.isSuccess && result.data) {
-          console.log('Backend returned:', result.data.items.length, 'jobs');
-          console.log('Total count from backend:', result.data.totalCount);
-          console.log('All jobs:', result.data.items);
-
-          // Only show published jobs to public users
-          const publishedJobs = result.data.items.filter(job => job.status === JobStatus.Published);
-          console.log('Published jobs:', publishedJobs.length, publishedJobs);
-
-          setJobs(publishedJobs);
+          setJobs(result.data.items);
           setTotalJobs(result.data.totalCount);
           setHasMorePages(result.data.hasNextPage);
         } else {
@@ -112,7 +137,7 @@ const JobSearch: React.FC = () => {
     };
 
     fetchJobs();
-  }, [searchTerm]);
+  }, [searchTerm, filterLocation, filterDepartment, filterType, filterExperience, sortBy]);
 
   // Load more jobs
   const loadMoreJobs = async () => {
@@ -121,15 +146,46 @@ const JobSearch: React.FC = () => {
     try {
       setIsLoadingMore(true);
       const nextPage = currentPage + 1;
+
+      const filters = [];
+      if (filterLocation !== 'all') {
+        filters.push({ propertyName: 'Location', values: [filterLocation], type: 1, operator: 2 });
+      }
+      if (filterDepartment !== 'all') {
+        filters.push({ propertyName: 'Department', values: [filterDepartment], type: 1, operator: 2 });
+      }
+      if (filterType !== 'all') {
+        const typeValues: Record<string, string> = { 'full-time': '1', 'part-time': '2', 'contract': '3', 'internship': '4', 'freelance': '5' };
+        filters.push({ propertyName: 'JobType', values: [typeValues[filterType]], type: 1, operator: 2 });
+      }
+      if (filterExperience !== 'all') {
+        if (filterExperience === 'entry') {
+          filters.push({ propertyName: 'StartExperienceRange', values: ['2'], type: 6, operator: 2 });
+        } else if (filterExperience === 'mid') {
+          filters.push({ propertyName: 'StartExperienceRange', values: ['3', '5'], type: 3, operator: 1 });
+        } else if (filterExperience === 'senior') {
+          filters.push({ propertyName: 'StartExperienceRange', values: ['5'], type: 7, operator: 2 });
+        }
+      }
+
+      const sorts = [];
+      if (sortBy === 'newest') sorts.push({ propertyName: 'CreatedDate', direction: 2 });
+      else if (sortBy === 'oldest') sorts.push({ propertyName: 'CreatedDate', direction: 1 });
+      else if (sortBy === 'salary-high') sorts.push({ propertyName: 'Price', direction: 2 });
+      else if (sortBy === 'salary-low') sorts.push({ propertyName: 'Price', direction: 1 });
+
       const result = await jobsApi.getJobs({
         pageNumber: nextPage,
         pageSize: pageSize,
         searchTerm: searchTerm || undefined,
+        publishedOnly: true,
+        excludeApplied: false,
+        filters: filters.length > 0 ? filters : undefined,
+        sorts: sorts.length > 0 ? sorts : undefined,
       });
 
       if (result.isSuccess && result.data) {
-        const publishedJobs = result.data.items.filter(job => job.status === JobStatus.Published);
-        setJobs(prevJobs => [...prevJobs, ...publishedJobs]);
+        setJobs(prevJobs => [...prevJobs, ...result.data!.items]);
         setCurrentPage(nextPage);
         setHasMorePages(result.data.hasNextPage);
       } else {
@@ -143,27 +199,28 @@ const JobSearch: React.FC = () => {
     }
   };
 
-  const filteredJobs = jobs.filter(job => {
-    const matchesDepartment = filterDepartment === 'all' || job.department?.toLowerCase() === filterDepartment;
-    const matchesExperience = filterExperience === 'all' ||
-      (filterExperience === 'entry' && job.startExperienceRange <= 2) ||
-      (filterExperience === 'mid' && job.startExperienceRange >= 3 && job.startExperienceRange <= 5) ||
-      (filterExperience === 'senior' && job.startExperienceRange > 5);
-
-    return matchesDepartment && matchesExperience;
-  });
-
-  console.log('Filter values:', { filterDepartment, filterExperience });
-  console.log('Jobs before filtering:', jobs.length);
-  console.log('Jobs after filtering:', filteredJobs.length);
-
-  const getTypeColor = (type: string) => {
-    switch (type.toLowerCase()) {
+  const getTypeColor = (type: any) => {
+    const typeStr = typeof type === 'number' ? type.toString() : String(type).toLowerCase();
+    switch (typeStr) {
+      case '1':
       case 'full-time': return 'bg-primary text-primary-foreground';
+      case '2':
       case 'part-time': return 'bg-secondary text-secondary-foreground';
+      case '3':
       case 'contract': return 'bg-warning text-warning-foreground';
       case 'remote': return 'bg-success text-success-foreground';
       default: return 'bg-muted text-muted-foreground';
+    }
+  };
+
+  const getTypeName = (type: any) => {
+    switch (String(type)) {
+      case '1': return 'Full-time';
+      case '2': return 'Part-time';
+      case '3': return 'Contract';
+      case '4': return 'Internship';
+      case '5': return 'Freelance';
+      default: return String(type);
     }
   };
 
@@ -289,12 +346,12 @@ const JobSearch: React.FC = () => {
             <div className="flex items-center justify-between mb-6">
               <div>
                 <p className="text-muted-foreground">
-                  Showing <strong>{filteredJobs.length}</strong> jobs
+                  Showing <strong>{jobs.length}</strong> jobs
                 </p>
               </div>
               <div className="flex items-center gap-2">
                 <span className="text-sm text-muted-foreground">Sort by:</span>
-                <Select defaultValue="newest">
+                <Select value={sortBy} onValueChange={setSortBy}>
                   <SelectTrigger className="w-[140px]">
                     <SelectValue />
                   </SelectTrigger>
@@ -309,7 +366,7 @@ const JobSearch: React.FC = () => {
             </div>
 
             <div className="space-y-6">
-              {filteredJobs.map((job) => (
+              {jobs.map((job) => (
                 <Card key={job.id} className="hover:shadow-md transition-shadow cursor-pointer">
                   <CardContent className="p-6">
                     <div className="flex items-start justify-between mb-4">
@@ -352,6 +409,12 @@ const JobSearch: React.FC = () => {
                               {job.department}
                             </span>
                           )}
+                          {job.location && (
+                            <span className="flex items-center gap-1">
+                              <MapPin className="h-4 w-4" />
+                              {job.location}
+                            </span>
+                          )}
                           {job.createdDate && (
                             <span className="flex items-center gap-1">
                               <Calendar className="h-4 w-4" />
@@ -365,8 +428,8 @@ const JobSearch: React.FC = () => {
                         </p>
 
                         <div className="flex flex-wrap gap-2 mb-4">
-                          <Badge className="bg-primary text-primary-foreground">
-                            Full-time
+                          <Badge className={getTypeColor(job.jobType)}>
+                            {getTypeName(job.jobType)}
                           </Badge>
                           <Badge variant="outline">
                             {job.experienceRange || `${job.startExperienceRange}-${job.endExperienceRange} years`}
@@ -412,12 +475,18 @@ const JobSearch: React.FC = () => {
                               <Eye className="h-4 w-4 mr-2" />
                               View Details
                             </Button>
-                            <Button
-                              className="bg-gradient-primary"
-                              onClick={() => navigate(`/job/${job.id}`)}
-                            >
-                              Apply Now
-                            </Button>
+                            {job.isApplied ? (
+                              <div className="flex items-center gap-2 px-4 py-2 bg-success/20 text-success-foreground rounded-lg border border-success/30">
+                                <span className="font-semibold">{job.applicationStatus || 'Applied'}</span>
+                              </div>
+                            ) : (
+                              <Button
+                                className="bg-gradient-primary"
+                                onClick={() => navigate(`/job/${job.id}`)}
+                              >
+                                Apply Now
+                              </Button>
+                            )}
                           </div>
                         </div>
                       </div>
@@ -427,7 +496,7 @@ const JobSearch: React.FC = () => {
               ))}
             </div>
 
-            {filteredJobs.length === 0 && (
+            {jobs.length === 0 && (
               <div className="text-center py-12">
                 <div className="text-muted-foreground mb-4">
                   No jobs found matching your criteria.
@@ -451,7 +520,7 @@ const JobSearch: React.FC = () => {
             )}
 
             {/* Load More */}
-            {filteredJobs.length > 0 && hasMorePages && (
+            {jobs.length > 0 && hasMorePages && (
               <div className="text-center mt-12">
                 <Button
                   variant="outline"

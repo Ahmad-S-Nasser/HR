@@ -40,14 +40,14 @@ namespace API.Controllers
 
         [HttpGet("MyAnalysis")]
         [Authorize]
-        public async Task<ActionResult<BaseQueryResult<BasePaginatedList<MyCandidateAnalysisDto>>>> GetMyAnalysis([FromQuery] Guid? jobId, [FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 10)
+        public async Task<ActionResult<BaseQueryResult<BasePaginatedList<MyCandidateAnalysisDto>>>> GetMyAnalysis([FromQuery] Guid? jobId, [FromQuery] bool? excludeApplied, [FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 10)
         {
             // Get current user ID
             var user = await _userService.GetCurrentUserAsync();
            
 
             
-            var query = new GetMyCandidateAnalysisQuery(jobId, user.Id)
+            var query = new GetMyCandidateAnalysisQuery(jobId, user.Id, excludeApplied)
             {
                 PageNumber = pageNumber,
                 PageSize = pageSize

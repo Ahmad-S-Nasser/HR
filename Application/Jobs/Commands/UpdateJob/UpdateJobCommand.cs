@@ -44,6 +44,7 @@ namespace Application.Jobs.Commands.UpdateJob
         public string? AboutThisJob { get; set; }
         public List<string>? Responsibilities { get; set; }
         public List<string>? Qualifications { get; set; }
+        public JobType JobType { get; set; }
     }
 
     public class UpdateJobCommandHandler : IRequestHandler<UpdateJobCommand, UpdateJobCommandResult>
@@ -129,7 +130,9 @@ namespace Application.Jobs.Commands.UpdateJob
                 job.EndExperienceRange = request.EndExperienceRange;
                 job.Email = request.Email;
                 job.Price = request.Price;
+                job.Price = request.Price;
                 job.StartExperienceRange = request.StartExperienceRange;
+                job.JobType = request.JobType;
 
                 // Update structured job description if provided
                 if (request.AboutThisJob != null)

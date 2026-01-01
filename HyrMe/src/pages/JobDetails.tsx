@@ -6,8 +6,10 @@ import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ArrowLeft, MapPin, Calendar, Building, Users, Bookmark, Share2, Clock, Loader2, AlertCircle } from 'lucide-react';
-import { jobsApi, JobVM } from '@/services/api';
+import { jobsApi, JobVM, JobType, applicationsApi } from '@/services/api';
 import { toast } from 'sonner';
+import { CheckCircle2 } from 'lucide-react';
+
 
 const JobDetails: React.FC = () => {
   const { id } = useParams();
@@ -15,6 +17,8 @@ const JobDetails: React.FC = () => {
   const [job, setJob] = useState<JobVM | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [isApplying, setIsApplying] = useState(false);
+
 
   useEffect(() => {
     const fetchJob = async () => {
@@ -43,7 +47,27 @@ const JobDetails: React.FC = () => {
     fetchJob();
   }, [id]);
 
-  // Safe clipboard copy
+  const handleApply = async () => {
+    if (!id || !job) return;
+
+    try {
+      setIsApplying(true);
+      const result = await applicationsApi.applyJob({ jobId: id });
+      if (result.isSuccess) {
+        toast.success('Your application has been submitted successfully!');
+        // Update local state
+        setJob({ ...job, isApplied: true });
+      } else {
+        toast.error(result.errors?.join(', ') || 'Failed to submit application');
+      }
+    } catch (err) {
+      console.error('Apply error:', err);
+      toast.error('An error occurred while submitting your application');
+    } finally {
+      setIsApplying(false);
+    }
+  };
+
   const copyToClipboard = async (text: string) => {
     if (navigator.clipboard && window.isSecureContext) {
       try {
@@ -135,7 +159,7 @@ const JobDetails: React.FC = () => {
               <div className="flex flex-wrap items-center gap-4 text-primary-foreground/80">
                 <div className="flex items-center gap-2">
                   <MapPin className="w-4 h-4" />
-                  <span>{job.department}</span>
+                  <span>{job.location || 'Remote'}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Calendar className="w-4 h-4" />
@@ -143,32 +167,45 @@ const JobDetails: React.FC = () => {
                 </div>
                 <div className="flex items-center gap-2">
                   <Clock className="w-4 h-4" />
-                  <span>Full-time</span>
+                  <span>{getTypeName(job.jobType)}</span>
                 </div>
               </div>
-            </div>
 
-            <div className="flex flex-col sm:flex-row gap-3">
-              <Button
-                variant="secondary"
-                size="lg"
-                onClick={() => toast.success('Job saved to your bookmarks!')}
-              >
-                <Bookmark className="w-4 h-4 mr-2" />
-                Save Job
-              </Button>
-              <Button
-                variant="ghost"
-                size="lg"
-                className="text-primary-foreground border-primary-foreground/30 hover:bg-white/10"
-                onClick={() => copyToClipboard(window.location.href)}
-              >
-                <Share2 className="w-4 h-4 mr-2" />
-                Share
-              </Button>
-              <Button size="lg" className="bg-primary-foreground text-primary hover:bg-primary-foreground/90">
-                Apply Now
-              </Button>
+              <div className="flex flex-col sm:flex-row gap-3">
+                <Button
+                  variant="secondary"
+                  size="lg"
+                  onClick={() => toast.success('Job saved to your bookmarks!')}
+                >
+                  <Bookmark className="w-4 h-4 mr-2" />
+                  Save Job
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="lg"
+                  className="text-primary-foreground border-primary-foreground/30 hover:bg-white/10"
+                  onClick={() => copyToClipboard(window.location.href)}
+                >
+                  <Share2 className="w-4 h-4 mr-2" />
+                  Share
+                </Button>
+                {job.isApplied ? (
+                  <div className="flex items-center gap-2 px-4 py-2 bg-success/20 text-success-foreground rounded-lg border border-success/30">
+                    <CheckCircle2 className="w-5 h-5" />
+                    <span className="font-semibold">Applied</span>
+                  </div>
+                ) : (
+                  <Button
+                    size="lg"
+                    className="bg-primary-foreground text-primary hover:bg-primary-foreground/90"
+                    disabled={isApplying}
+                    onClick={handleApply}
+                  >
+                    {isApplying ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
+                    {isApplying ? 'Applying...' : 'Apply Now'}
+                  </Button>
+                )}
+              </div>
             </div>
           </div>
         </div>
@@ -180,7 +217,7 @@ const JobDetails: React.FC = () => {
           <Card className="text-center">
             <CardContent className="p-4">
               <p className="text-sm text-muted-foreground mb-1">Employment Type</p>
-              <Badge variant="secondary">Full-time</Badge>
+              <Badge variant="secondary">{job.jobType ? JobType[job.jobType] : 'Full-time'}</Badge>
             </CardContent>
           </Card>
           <Card className="text-center">
@@ -191,8 +228,8 @@ const JobDetails: React.FC = () => {
           </Card>
           <Card className="text-center">
             <CardContent className="p-4">
-              <p className="text-sm text-muted-foreground mb-1">Department</p>
-              <Badge variant="outline">{job.department}</Badge>
+              <p className="text-sm text-muted-foreground mb-1">Company Location</p>
+              <Badge variant="outline">{job.location || 'Remote'}</Badge>
             </CardContent>
           </Card>
           <Card className="text-center">
@@ -371,9 +408,23 @@ const JobDetails: React.FC = () => {
 
         {/* Action Buttons */}
         <div className="flex flex-col sm:flex-row gap-4 justify-center mt-12">
-          <Button size="lg" className="flex-1 sm:flex-initial">
-            Apply for This Position
-          </Button>
+          {!job.isApplied && (
+            <Button
+              size="lg"
+              className="flex-1 sm:flex-initial"
+              disabled={isApplying}
+              onClick={handleApply}
+            >
+              {isApplying ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
+              {isApplying ? 'Applying...' : 'Apply for This Position'}
+            </Button>
+          )}
+          {job.isApplied && (
+            <div className="flex items-center gap-2 px-6 py-3 bg-success/20 text-success-foreground rounded-lg border border-success/30">
+              <CheckCircle2 className="w-6 h-6" />
+              <span className="text-lg font-semibold">You have applied for this position</span>
+            </div>
+          )}
           <Button variant="outline" size="lg" onClick={() => navigate('/jobs')}>
             Back to Job Listings
           </Button>
@@ -381,6 +432,17 @@ const JobDetails: React.FC = () => {
       </section>
     </div >
   );
+};
+
+const getTypeName = (type: any) => {
+  switch (String(type)) {
+    case '1': return 'Full-time';
+    case '2': return 'Part-time';
+    case '3': return 'Contract';
+    case '4': return 'Internship';
+    case '5': return 'Freelance';
+    default: return String(type);
+  }
 };
 
 export default JobDetails;

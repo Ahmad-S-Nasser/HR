@@ -40,6 +40,7 @@ namespace Application.Jobs.Queries.GetJob
         public List<string>? Responsibilities { get; set; }
         public List<string>? Qualifications { get; set; }
         public string? EmailSubject { get; set; }
+        public bool IsApplied { get; set; }
     }
 
     // Internal DTO for database query
@@ -66,10 +67,12 @@ namespace Application.Jobs.Queries.GetJob
     public class GetJobQueryHandler : IRequestHandler<GetJobQuery, BaseQueryResult<JobVM>>
     {
         private readonly ApplicationDbContext _context;
+        private readonly Application.Services.UserService.IUserService _userService;
 
-        public GetJobQueryHandler(ApplicationDbContext context)
+        public GetJobQueryHandler(ApplicationDbContext context, Application.Services.UserService.IUserService userService)
         {
             this._context = context;
+            this._userService = userService;
         }
 
         public async Task<BaseQueryResult<JobVM>> Handle(GetJobQuery request, CancellationToken cancellationToken)
@@ -109,6 +112,19 @@ namespace Application.Jobs.Queries.GetJob
                     };
                 }
 
+                // Check if the current user has applied
+                var user = await _userService.GetCurrentUserAsync();
+                var candidate = user != null
+                    ? await _context.Candidates.FirstOrDefaultAsync(c => c.UserId == user.Id, cancellationToken)
+                    : null;
+
+                bool isApplied = false;
+                if (candidate != null)
+                {
+                    isApplied = await _context.JobApplications
+                        .AnyAsync(ja => ja.CandidateId == candidate.Id && ja.JobId == request.Id, cancellationToken);
+                }
+
                 // Map to JobVM and deserialize JSON fields
                 var job = new JobVM
                 {
@@ -127,7 +143,8 @@ namespace Application.Jobs.Queries.GetJob
                     AboutThisJob = dbJob.AboutThisJob,
                     Responsibilities = TryDeserializeJsonArray(dbJob.ResponsibilitiesJson),
                     Qualifications = TryDeserializeJsonArray(dbJob.QualificationsJson),
-                    EmailSubject = dbJob.EmailSubject
+                    EmailSubject = dbJob.EmailSubject,
+                    IsApplied = isApplied
                 };
 
                 return new BaseQueryResult<JobVM>

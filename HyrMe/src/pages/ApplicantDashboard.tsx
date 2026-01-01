@@ -18,7 +18,7 @@ import {
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import Navbar from '@/components/Navbar';
-import { candidatesApi, interviewsApi, jobsApi } from '@/services/api';
+import { candidatesApi, interviewsApi, jobsApi, applicationsApi } from '@/services/api';
 
 const ApplicantDashboard: React.FC = () => {
   const navigate = useNavigate();
@@ -129,7 +129,10 @@ const ApplicantDashboard: React.FC = () => {
     const fetchData = async () => {
       try {
         // Fetch Recommendations (Analysis > 50%)
-        const analysisResult = await candidatesApi.getMyAnalysis({});
+        const analysisResult = await candidatesApi.getMyAnalysis({
+          pageSize: 10,
+          excludeApplied: true
+        });
         if (analysisResult.isSuccess && analysisResult.data) {
           const highMatchJobs = analysisResult.data.items
             .filter(item => item.rating > 50)
@@ -173,14 +176,25 @@ const ApplicantDashboard: React.FC = () => {
             appliedDate: item.scheduledDate, // Using scheduled date as proxy for activity
             nextStep: `${item.round} Round on ${new Date(item.scheduledDate).toLocaleDateString()}`
           }));
-
           setRecentApplications(prev => {
-            // Combine and deduplicate if necessary, or just prioritize interviews
-            // Ideally we merge lists. For now, we concat.
             const combined = [...prev, ...interviewApps];
-            // Sort by date desc (assuming simple string sort works for ISO dates, or use new Date)
             return combined.sort((a, b) => new Date(b.appliedDate).getTime() - new Date(a.appliedDate).getTime()).slice(0, 5);
           });
+        }
+
+        // Fetch Real Applications
+        const applicationsResult = await applicationsApi.getMyApplications({ pageSize: 5 });
+        if (applicationsResult.isSuccess && applicationsResult.data) {
+          const apps = applicationsResult.data.items.map(app => ({
+            id: `app-${app.id}`,
+            jobId: app.jobId,
+            jobTitle: app.jobTitle,
+            company: app.companyName,
+            status: app.status,
+            appliedDate: app.appliedDate,
+            nextStep: app.nextStep || 'Awaiting Update'
+          }));
+          setRecentApplications(apps);
         }
 
       } catch (err) {
@@ -190,7 +204,11 @@ const ApplicantDashboard: React.FC = () => {
         // Fallback: Fetch real recent jobs so buttons work
         try {
           // GetJobsRequest doesn't support 'status' directly as a property.
-          const jobsResult = await jobsApi.getJobs({ pageSize: 20 });
+          const jobsResult = await jobsApi.getJobs({
+            pageSize: 20,
+            publishedOnly: true,
+            excludeApplied: true
+          });
 
           if (jobsResult.isSuccess && jobsResult.data) {
             // Filter for Published jobs ONLY, to match JobSearch page

@@ -32,6 +32,14 @@ export enum JobStatus {
     Archived = "Archived"
 }
 
+export enum JobType {
+    FullTime = 1,
+    PartTime = 2,
+    Contract = 3,
+    Internship = 4,
+    Freelance = 5
+}
+
 // Job DTO from GetJobQuery
 export interface JobVM {
     id: string;
@@ -51,6 +59,9 @@ export interface JobVM {
     responsibilities?: string[];
     qualifications?: string[];
     emailSubject?: string;
+    jobType?: JobType;
+    location?: string;
+    isApplied?: boolean;
 }
 
 // Job List DTO from GetJobsQuery
@@ -71,13 +82,52 @@ export interface JobListVM {
     aboutThisJob?: string;
     responsibilities?: string[];
     qualifications?: string[];
+    jobType?: JobType;
+    location?: string;
+    isApplied?: boolean;
+    applicationStatus?: string;
 }
 
 // Paginated Query
 export interface BasePaginatedQuery {
     pageNumber?: number;
     pageSize?: number;
+    filters?: FilteredQuery[];
+    sorts?: SortedQuery[];
     searchTerm?: string;
+}
+
+export interface FilteredQuery {
+    propertyName?: string;
+    values: string[];
+    type: FilterType;
+    operator: FilterOperator;
+}
+
+export interface SortedQuery {
+    propertyName: string;
+    direction: SortDirection;
+}
+
+export enum FilterType {
+    Equals = 1,
+    NotEquals,
+    Range,
+    Contains,
+    LessThan,
+    LessThanOrEqual,
+    GreaterThan,
+    GreaterThanOrEqual
+}
+
+export enum FilterOperator {
+    And = 1,
+    Or
+}
+
+export enum SortDirection {
+    ASC = 1,
+    DESC = 2
 }
 
 // Paginated List
@@ -130,6 +180,7 @@ export interface CreateJobRequest {
     aboutThisJob?: string;
     responsibilities?: string[];
     qualifications?: string[];
+    jobType?: JobType;
 }
 
 export interface UpdateJobRequest {
@@ -146,6 +197,7 @@ export interface UpdateJobRequest {
     aboutThisJob?: string;
     responsibilities?: string[];
     qualifications?: string[];
+    jobType?: JobType;
 }
 
 export interface ChangeJobStatusRequest {
@@ -153,24 +205,9 @@ export interface ChangeJobStatusRequest {
     status: JobStatus;
 }
 
-export interface GetJobsRequest {
-    pageNumber?: number;
-    pageSize?: number;
-    searchTerm?: string;
-    filters?: FilteredQuery[];
-    sorts?: SortedQuery[];
-}
-
-export interface FilteredQuery {
-    propertyName: string;
-    values: string[];
-    type: number;
-    operator: number;
-}
-
-export interface SortedQuery {
-    propertyName: string;
-    direction: 'ASC' | 'DESC';
+export interface GetJobsRequest extends BasePaginatedQuery {
+    publishedOnly?: boolean;
+    excludeApplied?: boolean;
 }
 
 // Auth Types
@@ -474,6 +511,7 @@ export interface MyCandidateAnalysisDto {
 
 export interface GetMyAnalysisRequest extends BasePaginatedQuery {
     jobId?: string;
+    excludeApplied?: boolean;
 }
 
 // Interview Types
@@ -622,3 +660,24 @@ export interface GenerateInterviewQuestionsRequest {
 export interface GenerateInterviewQuestionsCommandResult extends BaseCommandResult {
     questions?: InterviewQuestionDto[];
 }
+
+// Job Application Types
+export interface CreateApplicationRequest {
+    jobId: string;
+    coverLetter?: string;
+}
+
+export interface CreateApplicationResult extends BaseCommandResult {
+    id?: string;
+}
+
+export interface MyApplicationVM {
+    id: string;
+    jobId: string;
+    jobTitle: string;
+    companyName: string;
+    appliedDate: string;
+    status: string;
+    nextStep?: string;
+}
+

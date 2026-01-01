@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Application.Candidates.Queries
 {
-    public record GetMyCandidateAnalysisQuery(Guid? JobId, string? UserId) : BasePaginatedQuery, IRequest<BaseQueryResult<BasePaginatedList<MyCandidateAnalysisDto>>>;
+    public record GetMyCandidateAnalysisQuery(Guid? JobId, string? UserId, bool? ExcludeApplied = false) : BasePaginatedQuery, IRequest<BaseQueryResult<BasePaginatedList<MyCandidateAnalysisDto>>>;
 
     public record MyCandidateAnalysisDto
     {
@@ -72,6 +72,12 @@ namespace Application.Candidates.Queries
                 if (request.JobId.HasValue)
                 {
                     query = query.Where(c => c.RankResult.JobId == request.JobId);
+                }
+
+                if (request.ExcludeApplied == true)
+                {
+                    query = query.Where(c => !_context.JobApplications
+                        .Any(ja => ja.CandidateId == c.Id && ja.JobId == (c.RankResult.JobId ?? Guid.Empty)));
                 }
 
                 var candidates = await query
