@@ -4,6 +4,7 @@ using Application.Common.User.Commands.Login;
 using Application.Common.User.Commands.Logout;
 using Application.Common.User.Commands.Register;
 using Application.Common.User.Commands.UpdateUser;
+using Application.Common.User.Queries.GetUserInfo;
 using Application.Utilities.Models;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -57,6 +58,18 @@ public class UsersController : ControllerBase
 
     [HttpPut("UpdateUser")]
     public async Task<ActionResult<UpdateUserCommandResult>> UpdateUser([FromBody] UpdateUserCommand command)
+    {
+        return await _mediator.Send(command);
+    }
+
+    [HttpGet("GetUserInfo")]
+    public async Task<ActionResult<GetUserInfoQueryResult>> GetUserInfo([FromQuery] GetUserInfoQuery query)
+    {
+        return await _mediator.Send(query);
+    }
+
+    [HttpPost("LogoutAllDevices")]
+    public async Task<ActionResult<LogoutAllDevicesCommandResult>> LogoutAllDevices([FromBody] LogoutAllDevicesCommand command)
     {
         return await _mediator.Send(command);
     }

@@ -24,7 +24,6 @@ namespace Application.Common.User.Queries.GetUserInfo
     }
     public class GetUserInfoQuery : IRequest<GetUserInfoQueryResult>
     {
-        [Required]
         public string? Id { get; set; }
     }
     public class UserInfo
@@ -34,7 +33,28 @@ namespace Application.Common.User.Queries.GetUserInfo
         public string PhoneNumber { get; set; }
         public string Email { get; set; }
         public List<string> Roles { get; set; } = new List<string>();
+        
+        // Notification Preferences
+        public bool AssessmentsNotificationsEnabled { get; set; }
+        public bool InterviewsNotificationsEnabled { get; set; }
+        public bool JobSuggestionsNotificationsEnabled { get; set; }
+        public bool ApplicationUpdatesNotificationsEnabled { get; set; }
+        public bool EmailNotificationsEnabled { get; set; }
+        public bool SmsNotificationsEnabled { get; set; }
+        public bool InAppNotificationsEnabled { get; set; }
+        
+        // Privacy Settings
+        public bool ProfileVisible { get; set; }
+        public bool ShareWithThirdParty { get; set; }
+        public bool AllowRecruiterContact { get; set; }
 
+        // Preferences
+        public string Language { get; set; }
+        public string Timezone { get; set; }
+        public string PreferredJobTypes { get; set; }
+        public string PreferredDepartments { get; set; }
+        public decimal? MinSalary { get; set; }
+        public decimal? MaxSalary { get; set; }
     }
     public sealed class GetUserHandler : IRequestHandler<GetUserInfoQuery, GetUserInfoQueryResult>
     {
@@ -55,7 +75,21 @@ namespace Application.Common.User.Queries.GetUserInfo
         {
             try
             {
-                var userId = request.Id ?? _httpContext.HttpContext.User.FindFirstValue(JwtRegisteredClaimNames.Jti);
+                var userId = request.Id ?? 
+                             _httpContext.HttpContext.User.FindFirstValue(JwtRegisteredClaimNames.Jti) ??
+                             _httpContext.HttpContext.User.FindFirstValue(ClaimTypes.NameIdentifier);
+                
+                if (string.IsNullOrEmpty(userId))
+                {
+                    return new GetUserInfoQueryResult
+                    {
+                        ErrorCode = Domain.Common.ErrorCode.AccessDenied,
+                        IsSuccess = false,
+                        Errors = { "User ID not found in token." }
+                    };
+                }
+
+                var user = await _userManager.FindByIdAsync(userId);
                 //var user = await _dbContext.Users.Select(x => new UserInfo()
                 //    {
                 //        Id = x.Id,
@@ -68,7 +102,7 @@ namespace Application.Common.User.Queries.GetUserInfo
                 
                 
                 
-                var user = await _dbContext.Users.FirstOrDefaultAsync(u => u.Id == userId);
+                //var user = await _dbContext.Users.FirstOrDefaultAsync(u => u.Id == userId);
 
                 if (user == null)
                 {
@@ -87,6 +121,22 @@ namespace Application.Common.User.Queries.GetUserInfo
                     Id = user.Id,
                     PhoneNumber = user.PhoneNumber,
                     Roles = roles.ToList(),
+                    AssessmentsNotificationsEnabled = user.AssessmentsNotificationsEnabled,
+                    InterviewsNotificationsEnabled = user.InterviewsNotificationsEnabled,
+                    JobSuggestionsNotificationsEnabled = user.JobSuggestionsNotificationsEnabled,
+                    ApplicationUpdatesNotificationsEnabled = user.ApplicationUpdatesNotificationsEnabled,
+                    EmailNotificationsEnabled = user.EmailNotificationsEnabled,
+                    SmsNotificationsEnabled = user.SmsNotificationsEnabled,
+                    InAppNotificationsEnabled = user.InAppNotificationsEnabled,
+                    ProfileVisible = user.ProfileVisible,
+                    ShareWithThirdParty = user.ShareWithThirdParty,
+                    AllowRecruiterContact = user.AllowRecruiterContact,
+                    Language = user.Language,
+                    Timezone = user.Timezone,
+                    PreferredJobTypes = user.PreferredJobTypes,
+                    PreferredDepartments = user.PreferredDepartments,
+                    MinSalary = user.MinSalary,
+                    MaxSalary = user.MaxSalary,
                 };
                 return new GetUserInfoQueryResult
                 {

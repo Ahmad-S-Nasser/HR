@@ -1,0 +1,17 @@
+  Determining projects to restore...
+D:\Sources\AI\Domain\Domain.csproj : warning NU1903: Package 'System.Linq.Dynamic.Core' 1.4.3 has a known high severity vulnerability, https://github.com/advisories/GHSA-4cv2-4hjh-77rx [D:\Sources\AI\ai.sln]
+  All projects are up-to-date for restore.
+D:\Sources\AI\Domain\Domain.csproj : warning NU1903: Package 'System.Linq.Dynamic.Core' 1.4.3 has a known high severity vulnerability, https://github.com/advisories/GHSA-4cv2-4hjh-77rx
+  Domain -> D:\Sources\AI\Domain\bin\Debug\net8.0\Domain.dll
+  Infrastructure -> D:\Sources\AI\Infrastructure\bin\Debug\net8.0\Infrastructure.dll
+  Application -> D:\Sources\AI\Application\bin\Debug\net8.0\Application.dll
+  API -> D:\Sources\AI\API\bin\Debug\net8.0\API.dll
+
+Build succeeded.
+
+D:\Sources\AI\Domain\Domain.csproj : warning NU1903: Package 'System.Linq.Dynamic.Core' 1.4.3 has a known high severity vulnerability, https://github.com/advisories/GHSA-4cv2-4hjh-77rx [D:\Sources\AI\ai.sln]
+D:\Sources\AI\Domain\Domain.csproj : warning NU1903: Package 'System.Linq.Dynamic.Core' 1.4.3 has a known high severity vulnerability, https://github.com/advisories/GHSA-4cv2-4hjh-77rx
+    2 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:02.20

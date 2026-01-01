@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -17,33 +17,45 @@ import {
   Upload,
   Eye,
   Smartphone,
-  Globe
+  Globe,
+  Loader2,
+  CheckCircle,
+  RotateCcw,
+  Save
 } from 'lucide-react';
+import { settingsApi } from '@/services/api/settingsApi';
+import { useToast } from '@/components/ui/use-toast';
+import { SystemSetting } from '@/services/api/types';
 
 const SystemSettings: React.FC = () => {
-  const [brandingSettings, setBrandingSettings] = useState({
+  const { toast } = useToast();
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [resetting, setResetting] = useState(false);
+
+  const [settings, setSettings] = useState<SystemSetting>({
     primaryColor: '#7F00FF',
     secondaryColor: '#00C2FF',
     logoUrl: '/lovable-upload/00fdb391-732a-47d0-b1aa-cf4f4ec6c384.png',
-    companyName: 'TechCorp Industries'
-  });
-
-  const [notificationSettings, setNotificationSettings] = useState({
-    emailNotifications: true,
-    smsNotifications: false,
-    inAppNotifications: true,
-    weeklyReports: true,
-    applicationAlerts: true,
-    systemUpdates: false
-  });
-
-  const [vacancyDefaults, setVacancyDefaults] = useState({
-    autoPublish: false,
-    defaultDuration: '30',
+    companyName: 'TechCorp Industries',
+    emailNotificationsEnabled: true,
+    smsNotificationsEnabled: false,
+    inAppNotificationsEnabled: true,
+    weeklyReportsEnabled: true,
+    applicationAlertsEnabled: true,
+    systemUpdatesEnabled: false,
+    autoPublishVacancies: false,
+    defaultVacancyDuration: 30,
+    maxApplicationsPerJob: 100,
     requireAssessment: true,
     allowRemoteWork: true,
-    autoArchive: true,
-    maxApplications: '100'
+    autoArchiveExpired: true,
+    dataRetentionPeriod: 24,
+    anonymizeData: true,
+    shareAnalytics: false,
+    allowDataExport: true,
+    gdprCompliance: true,
+    auditLogging: true
   });
 
   const [apiKeys, setApiKeys] = useState([
@@ -52,30 +64,116 @@ const SystemSettings: React.FC = () => {
     { id: '3', name: 'Analytics API', key: 'aa_***********7d8e', status: 'Inactive', lastUsed: '2024-02-15' }
   ]);
 
-  const [privacySettings, setPrivacySettings] = useState({
-    dataRetention: '24',
-    anonymizeData: true,
-    shareAnalytics: false,
-    allowDataExport: true,
-    gdprCompliance: true,
-    auditLogging: true
-  });
+  useEffect(() => {
+    fetchSettings();
+  }, []);
 
-  const handleBrandingChange = (field: string, value: string) => {
-    setBrandingSettings(prev => ({ ...prev, [field]: value }));
+  const fetchSettings = async () => {
+    try {
+      const response = await settingsApi.getSystemSettings();
+      if (response.isSuccess && response.data) {
+        setSettings(response.data);
+      }
+    } catch (error) {
+      console.error("Error fetching system settings:", error);
+      toast({
+        title: "Error",
+        description: "Failed to load system settings.",
+        variant: "destructive"
+      });
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const handleNotificationToggle = (field: string, value: boolean) => {
-    setNotificationSettings(prev => ({ ...prev, [field]: value }));
+  const handleChange = (field: keyof SystemSetting, value: any) => {
+    setSettings(prev => ({ ...prev, [field]: value }));
   };
 
-  const handleVacancyDefaultChange = (field: string, value: string | boolean) => {
-    setVacancyDefaults(prev => ({ ...prev, [field]: value }));
+  const handleSave = async () => {
+    setSaving(true);
+    try {
+      const response = await settingsApi.updateSystemSettings(settings);
+      if (response.isSuccess) {
+        toast({
+          title: "Settings Saved",
+          description: "System settings have been updated successfully.",
+        });
+      } else {
+        toast({
+          title: "Save Failed",
+          description: response.errors?.[0] || "Could not save changes.",
+          variant: "destructive"
+        });
+      }
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "An unexpected error occurred while saving.",
+        variant: "destructive"
+      });
+    } finally {
+      setSaving(false);
+    }
   };
 
-  const handlePrivacyToggle = (field: string, value: boolean) => {
-    setPrivacySettings(prev => ({ ...prev, [field]: value }));
+  const handleReset = async () => {
+    if (!confirm("Are you sure you want to reset all settings to defaults?")) return;
+
+    setResetting(true);
+    try {
+      // For reset, we just send default values (newly initialized object without ID)
+      const defaultSettings: SystemSetting = {
+        primaryColor: '#7F00FF',
+        secondaryColor: '#00C2FF',
+        logoUrl: '',
+        companyName: 'HyrMe AI',
+        emailNotificationsEnabled: true,
+        smsNotificationsEnabled: false,
+        inAppNotificationsEnabled: true,
+        weeklyReportsEnabled: true,
+        applicationAlertsEnabled: true,
+        systemUpdatesEnabled: false,
+        autoPublishVacancies: false,
+        defaultVacancyDuration: 30,
+        maxApplicationsPerJob: 100,
+        requireAssessment: true,
+        allowRemoteWork: true,
+        autoArchiveExpired: true,
+        dataRetentionPeriod: 24,
+        anonymizeData: true,
+        shareAnalytics: false,
+        allowDataExport: true,
+        gdprCompliance: true,
+        auditLogging: true
+      };
+
+      const response = await settingsApi.updateSystemSettings(defaultSettings);
+      if (response.isSuccess) {
+        setSettings(defaultSettings);
+        toast({
+          title: "Settings Reset",
+          description: "All settings have been restored to defaults.",
+        });
+      }
+    } catch (error) {
+      toast({
+        title: "Reset Failed",
+        description: "Could not reset settings.",
+        variant: "destructive"
+      });
+    } finally {
+      setResetting(false);
+    }
   };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-[400px]">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   return (
     <div className="p-6 space-y-6">
@@ -113,13 +211,13 @@ const SystemSettings: React.FC = () => {
                     <Input
                       id="primary-color"
                       type="color"
-                      value={brandingSettings.primaryColor}
-                      onChange={(e) => handleBrandingChange('primaryColor', e.target.value)}
+                      value={settings.primaryColor}
+                      onChange={(e) => handleChange('primaryColor', e.target.value)}
                       className="w-16 h-10"
                     />
                     <Input
-                      value={brandingSettings.primaryColor}
-                      onChange={(e) => handleBrandingChange('primaryColor', e.target.value)}
+                      value={settings.primaryColor}
+                      onChange={(e) => handleChange('primaryColor', e.target.value)}
                       className="flex-1"
                     />
                   </div>
@@ -131,13 +229,13 @@ const SystemSettings: React.FC = () => {
                     <Input
                       id="secondary-color"
                       type="color"
-                      value={brandingSettings.secondaryColor}
-                      onChange={(e) => handleBrandingChange('secondaryColor', e.target.value)}
+                      value={settings.secondaryColor}
+                      onChange={(e) => handleChange('secondaryColor', e.target.value)}
                       className="w-16 h-10"
                     />
                     <Input
-                      value={brandingSettings.secondaryColor}
-                      onChange={(e) => handleBrandingChange('secondaryColor', e.target.value)}
+                      value={settings.secondaryColor}
+                      onChange={(e) => handleChange('secondaryColor', e.target.value)}
                       className="flex-1"
                     />
                   </div>
@@ -180,8 +278,8 @@ const SystemSettings: React.FC = () => {
                   <Label htmlFor="company-name">Display Name</Label>
                   <Input
                     id="company-name"
-                    value={brandingSettings.companyName}
-                    onChange={(e) => handleBrandingChange('companyName', e.target.value)}
+                    value={settings.companyName}
+                    onChange={(e) => handleChange('companyName', e.target.value)}
                   />
                 </div>
               </CardContent>
@@ -215,8 +313,8 @@ const SystemSettings: React.FC = () => {
                       </div>
                       <Switch
                         id="email-notifications"
-                        checked={notificationSettings.emailNotifications}
-                        onCheckedChange={(checked) => handleNotificationToggle('emailNotifications', checked)}
+                        checked={settings.emailNotificationsEnabled}
+                        onCheckedChange={(checked) => handleChange('emailNotificationsEnabled', checked)}
                       />
                     </div>
                     <div className="flex items-center justify-between">
@@ -226,8 +324,8 @@ const SystemSettings: React.FC = () => {
                       </div>
                       <Switch
                         id="sms-notifications"
-                        checked={notificationSettings.smsNotifications}
-                        onCheckedChange={(checked) => handleNotificationToggle('smsNotifications', checked)}
+                        checked={settings.smsNotificationsEnabled}
+                        onCheckedChange={(checked) => handleChange('smsNotificationsEnabled', checked)}
                       />
                     </div>
                     <div className="flex items-center justify-between">
@@ -237,8 +335,8 @@ const SystemSettings: React.FC = () => {
                       </div>
                       <Switch
                         id="inapp-notifications"
-                        checked={notificationSettings.inAppNotifications}
-                        onCheckedChange={(checked) => handleNotificationToggle('inAppNotifications', checked)}
+                        checked={settings.inAppNotificationsEnabled}
+                        onCheckedChange={(checked) => handleChange('inAppNotificationsEnabled', checked)}
                       />
                     </div>
                   </div>
@@ -254,8 +352,8 @@ const SystemSettings: React.FC = () => {
                       </div>
                       <Switch
                         id="weekly-reports"
-                        checked={notificationSettings.weeklyReports}
-                        onCheckedChange={(checked) => handleNotificationToggle('weeklyReports', checked)}
+                        checked={settings.weeklyReportsEnabled}
+                        onCheckedChange={(checked) => handleChange('weeklyReportsEnabled', checked)}
                       />
                     </div>
                     <div className="flex items-center justify-between">
@@ -265,8 +363,8 @@ const SystemSettings: React.FC = () => {
                       </div>
                       <Switch
                         id="application-alerts"
-                        checked={notificationSettings.applicationAlerts}
-                        onCheckedChange={(checked) => handleNotificationToggle('applicationAlerts', checked)}
+                        checked={settings.applicationAlertsEnabled}
+                        onCheckedChange={(checked) => handleChange('applicationAlertsEnabled', checked)}
                       />
                     </div>
                     <div className="flex items-center justify-between">
@@ -276,8 +374,8 @@ const SystemSettings: React.FC = () => {
                       </div>
                       <Switch
                         id="system-updates"
-                        checked={notificationSettings.systemUpdates}
-                        onCheckedChange={(checked) => handleNotificationToggle('systemUpdates', checked)}
+                        checked={settings.systemUpdatesEnabled}
+                        onCheckedChange={(checked) => handleChange('systemUpdatesEnabled', checked)}
                       />
                     </div>
                   </div>
@@ -308,16 +406,16 @@ const SystemSettings: React.FC = () => {
                     </div>
                     <Switch
                       id="auto-publish"
-                      checked={vacancyDefaults.autoPublish}
-                      onCheckedChange={(checked) => handleVacancyDefaultChange('autoPublish', checked)}
+                      checked={settings.autoPublishVacancies}
+                      onCheckedChange={(checked) => handleChange('autoPublishVacancies', checked)}
                     />
                   </div>
 
                   <div className="space-y-2">
                     <Label htmlFor="default-duration">Default Duration (days)</Label>
                     <Select
-                      value={vacancyDefaults.defaultDuration}
-                      onValueChange={(value) => handleVacancyDefaultChange('defaultDuration', value)}
+                      value={settings.defaultVacancyDuration.toString()}
+                      onValueChange={(value) => handleChange('defaultVacancyDuration', parseInt(value))}
                     >
                       <SelectTrigger>
                         <SelectValue />
@@ -335,8 +433,9 @@ const SystemSettings: React.FC = () => {
                     <Label htmlFor="max-applications">Max Applications</Label>
                     <Input
                       id="max-applications"
-                      value={vacancyDefaults.maxApplications}
-                      onChange={(e) => handleVacancyDefaultChange('maxApplications', e.target.value)}
+                      type="number"
+                      value={settings.maxApplicationsPerJob}
+                      onChange={(e) => handleChange('maxApplicationsPerJob', parseInt(e.target.value))}
                       placeholder="Enter maximum number"
                     />
                   </div>
@@ -350,8 +449,8 @@ const SystemSettings: React.FC = () => {
                     </div>
                     <Switch
                       id="require-assessment"
-                      checked={vacancyDefaults.requireAssessment}
-                      onCheckedChange={(checked) => handleVacancyDefaultChange('requireAssessment', checked)}
+                      checked={settings.requireAssessment}
+                      onCheckedChange={(checked) => handleChange('requireAssessment', checked)}
                     />
                   </div>
 
@@ -362,8 +461,8 @@ const SystemSettings: React.FC = () => {
                     </div>
                     <Switch
                       id="allow-remote"
-                      checked={vacancyDefaults.allowRemoteWork}
-                      onCheckedChange={(checked) => handleVacancyDefaultChange('allowRemoteWork', checked)}
+                      checked={settings.allowRemoteWork}
+                      onCheckedChange={(checked) => handleChange('allowRemoteWork', checked)}
                     />
                   </div>
 
@@ -374,8 +473,8 @@ const SystemSettings: React.FC = () => {
                     </div>
                     <Switch
                       id="auto-archive"
-                      checked={vacancyDefaults.autoArchive}
-                      onCheckedChange={(checked) => handleVacancyDefaultChange('autoArchive', checked)}
+                      checked={settings.autoArchiveExpired}
+                      onCheckedChange={(checked) => handleChange('autoArchiveExpired', checked)}
                     />
                   </div>
                 </div>
@@ -443,8 +542,8 @@ const SystemSettings: React.FC = () => {
                   <div className="space-y-2">
                     <Label htmlFor="data-retention">Data Retention Period (months)</Label>
                     <Select
-                      value={privacySettings.dataRetention}
-                      onValueChange={(value) => setPrivacySettings(prev => ({ ...prev, dataRetention: value }))}
+                      value={settings.dataRetentionPeriod.toString()}
+                      onValueChange={(value) => handleChange('dataRetentionPeriod', parseInt(value))}
                     >
                       <SelectTrigger>
                         <SelectValue />
@@ -465,8 +564,8 @@ const SystemSettings: React.FC = () => {
                     </div>
                     <Switch
                       id="anonymize-data"
-                      checked={privacySettings.anonymizeData}
-                      onCheckedChange={(checked) => handlePrivacyToggle('anonymizeData', checked)}
+                      checked={settings.anonymizeData}
+                      onCheckedChange={(checked) => handleChange('anonymizeData', checked)}
                     />
                   </div>
 
@@ -477,8 +576,8 @@ const SystemSettings: React.FC = () => {
                     </div>
                     <Switch
                       id="share-analytics"
-                      checked={privacySettings.shareAnalytics}
-                      onCheckedChange={(checked) => handlePrivacyToggle('shareAnalytics', checked)}
+                      checked={settings.shareAnalytics}
+                      onCheckedChange={(checked) => handleChange('shareAnalytics', checked)}
                     />
                   </div>
                 </div>
@@ -491,8 +590,8 @@ const SystemSettings: React.FC = () => {
                     </div>
                     <Switch
                       id="allow-export"
-                      checked={privacySettings.allowDataExport}
-                      onCheckedChange={(checked) => handlePrivacyToggle('allowDataExport', checked)}
+                      checked={settings.allowDataExport}
+                      onCheckedChange={(checked) => handleChange('allowDataExport', checked)}
                     />
                   </div>
 
@@ -503,8 +602,8 @@ const SystemSettings: React.FC = () => {
                     </div>
                     <Switch
                       id="gdpr-compliance"
-                      checked={privacySettings.gdprCompliance}
-                      onCheckedChange={(checked) => handlePrivacyToggle('gdprCompliance', checked)}
+                      checked={settings.gdprCompliance}
+                      onCheckedChange={(checked) => handleChange('gdprCompliance', checked)}
                     />
                   </div>
 
@@ -515,8 +614,8 @@ const SystemSettings: React.FC = () => {
                     </div>
                     <Switch
                       id="audit-logging"
-                      checked={privacySettings.auditLogging}
-                      onCheckedChange={(checked) => handlePrivacyToggle('auditLogging', checked)}
+                      checked={settings.auditLogging}
+                      onCheckedChange={(checked) => handleChange('auditLogging', checked)}
                     />
                   </div>
                 </div>
@@ -528,8 +627,14 @@ const SystemSettings: React.FC = () => {
 
       {/* Save Button */}
       <div className="flex justify-end gap-3">
-        <Button variant="outline">Reset to Defaults</Button>
-        <Button>Save All Settings</Button>
+        <Button variant="outline" onClick={handleReset} disabled={resetting}>
+          {resetting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <RotateCcw className="h-4 w-4 mr-2" />}
+          Reset to Defaults
+        </Button>
+        <Button onClick={handleSave} disabled={saving}>
+          {saving ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Save className="h-4 w-4 mr-2" />}
+          Save All Settings
+        </Button>
       </div>
     </div>
   );

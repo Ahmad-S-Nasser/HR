@@ -1,36 +1,57 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Bell, Plus, Users, FileText, Clock, CheckCircle } from 'lucide-react';
+import { Bell, Plus, Users, FileText, Clock, CheckCircle, Loader2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { aiApi } from '../../services/api/aiApi';
+import { useToast } from '@/components/ui/use-toast';
 
 const AdminDashboard: React.FC = () => {
   const navigate = useNavigate();
   const { user, hasRole } = useAuth();
+  const { toast } = useToast();
   const isManagement = hasRole('Admin') || hasRole('HR');
+  const [loading, setLoading] = useState(true);
+  const [data, setData] = useState<any>(null);
 
-  const mockData = {
-    vacancies: {
-      total: 12,
-      active: 8,
-      pending: 4
-    },
-    cvs: {
-      newToday: 23,
-      monitoring: true
-    },
-    topApplicants: [
-      { id: 1, name: 'Ahmed Hassan', job: 'Frontend Developer', score: 95, status: 'Assessment Completed' },
-      { id: 2, name: 'Sarah Ali', job: 'Backend Developer', score: 92, status: 'Interview Scheduled' },
-      { id: 3, name: 'Mohamed Nasser', job: 'UI/UX Designer', score: 89, status: 'Under Review' }
-    ],
-    pendingActions: [
-      { type: 'assessment', count: 5, label: 'Pending Assessments' },
-      { type: 'interview', count: 3, label: 'Pending Interviews' },
-      { type: 'email', count: 8, label: 'Pending Emails' }
-    ]
+  useEffect(() => {
+    const fetchDashboardData = async () => {
+      try {
+        const response = await aiApi.getDashboard();
+        if (response.isSuccess) {
+          setData(response.dashboard);
+        } else {
+          toast({
+            title: "Error fetching dashboard",
+            description: response.errors?.[0] || "Unknown error",
+            variant: "destructive"
+          });
+        }
+      } catch (error) {
+        console.error("Dashboard fetch error:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchDashboardData();
+  }, [toast]);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  const dashboardData = data || {
+    vacancies: { total: 0, active: 0, pending: 0 },
+    cvs: { newToday: 0, monitoring: true },
+    topCandidates: { items: [] },
+    pendingActions: []
   };
 
   return (
@@ -43,7 +64,7 @@ const AdminDashboard: React.FC = () => {
         <header className="mb-8">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h1 className="text-3xl font-bold text-foreground">Welcome Back, Admin!</h1>
+              <h1 className="text-3xl font-bold text-foreground">Welcome Back, {user?.name || 'Admin'}!</h1>
               <p className="text-muted-foreground mt-2">Here's what's happening in your recruitment pipeline today.</p>
             </div>
             <div className="flex items-center gap-3">
@@ -80,15 +101,15 @@ const AdminDashboard: React.FC = () => {
               <div className="space-y-3">
                 <div className="flex justify-between items-center">
                   <span className="text-sm text-muted-foreground">Total Vacancies</span>
-                  <span className="text-2xl font-bold text-foreground">{mockData.vacancies.total}</span>
+                  <span className="text-2xl font-bold text-foreground">{dashboardData.vacancies.total}</span>
                 </div>
                 <div className="flex justify-between items-center">
                   <span className="text-sm text-muted-foreground">Active</span>
-                  <Badge variant="default">{mockData.vacancies.active}</Badge>
+                  <Badge variant="default">{dashboardData.vacancies.active}</Badge>
                 </div>
                 <div className="flex justify-between items-center">
                   <span className="text-sm text-muted-foreground">Pending</span>
-                  <Badge variant="secondary">{mockData.vacancies.pending}</Badge>
+                  <Badge variant="secondary">{dashboardData.vacancies.pending}</Badge>
                 </div>
                 <Button
                   variant="outline"
@@ -113,7 +134,7 @@ const AdminDashboard: React.FC = () => {
               <div className="space-y-3">
                 <div className="flex justify-between items-center">
                   <span className="text-sm text-muted-foreground">New CVs Today</span>
-                  <span className="text-2xl font-bold text-secondary">{mockData.cvs.newToday}</span>
+                  <span className="text-2xl font-bold text-secondary">{dashboardData.cvs.newToday}</span>
                 </div>
                 <div className="flex justify-between items-center">
                   <span className="text-sm text-muted-foreground">Monitoring Status</span>
@@ -125,7 +146,7 @@ const AdminDashboard: React.FC = () => {
                 <Button
                   variant="outline"
                   className="w-full mt-4"
-                  onClick={() => navigate('/admin/cvs')}
+                  onClick={() => navigate('/admin/candidates')}
                 >
                   Manage CVs
                 </Button>
@@ -143,7 +164,7 @@ const AdminDashboard: React.FC = () => {
             </CardHeader>
             <CardContent>
               <div className="space-y-3">
-                {mockData.pendingActions.map((action, index) => (
+                {dashboardData.pendingActions.map((action: any, index: number) => (
                   <div key={index} className="flex justify-between items-center">
                     <span className="text-sm text-muted-foreground">{action.label}</span>
                     <Badge variant="outline">{action.count}</Badge>
@@ -152,7 +173,7 @@ const AdminDashboard: React.FC = () => {
                 <Button
                   variant="outline"
                   className="w-full mt-4"
-                  onClick={() => navigate('/admin/decisions')}
+                  onClick={() => navigate('/admin/candidates')}
                 >
                   Decision Center
                 </Button>
@@ -170,24 +191,27 @@ const AdminDashboard: React.FC = () => {
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
-              {mockData.topApplicants.map((applicant) => (
+              {dashboardData.topCandidates.items.map((applicant: any) => (
                 <div key={applicant.id} className="flex items-center justify-between p-4 border rounded-lg hover:bg-muted/50 transition-colors">
                   <div className="flex-1">
                     <h4 className="font-semibold text-foreground">{applicant.name}</h4>
-                    <p className="text-sm text-muted-foreground">{applicant.job}</p>
+                    <p className="text-sm text-muted-foreground">{applicant.jobTitle}</p>
                   </div>
                   <div className="flex items-center gap-4">
                     <div className="text-center">
-                      <div className="text-lg font-bold text-primary">{applicant.score}%</div>
+                      <div className="text-lg font-bold text-primary">{applicant.score}</div>
                       <div className="text-xs text-muted-foreground">Score</div>
                     </div>
                     <Badge variant="outline">{applicant.status}</Badge>
-                    <Button variant="outline" size="sm">
+                    <Button variant="outline" size="sm" onClick={() => navigate(`/admin/candidates/${applicant.id}`)}>
                       View Details
                     </Button>
                   </div>
                 </div>
               ))}
+              {dashboardData.topCandidates.items.length === 0 && (
+                <p className="text-center text-muted-foreground py-8">No applicants found.</p>
+              )}
             </div>
           </CardContent>
         </Card>

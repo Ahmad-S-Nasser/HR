@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -10,18 +10,35 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Separator } from '@/components/ui/separator';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { User, Bell, Shield, Globe, Briefcase, Trash2, Download, HelpCircle, AlertTriangle, Lock, Smartphone } from 'lucide-react';
+import { User, Bell, Shield, Globe, Briefcase, Trash2, Download, HelpCircle, AlertTriangle, Lock, Smartphone, Loader2, CheckCircle, ChevronLeft } from 'lucide-react';
+import { authApi } from '@/services/api/authApi';
+import { useToast } from '@/components/ui/use-toast';
+import { useAuth } from '@/context/AuthContext';
 
 const Settings: React.FC = () => {
   const navigate = useNavigate();
+  const { toast } = useToast();
+  const { user: authUser, refreshUser } = useAuth();
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [activeTab, setActiveTab] = useState('account');
+
+  // Form State
+  const [profileData, setProfileData] = useState({
+    id: '',
+    name: '',
+    email: '',
+    phoneNumber: '',
+  });
+
   const [notifications, setNotifications] = useState({
-    assessments: true,
-    interviews: true,
-    jobSuggestions: false,
-    applicationUpdates: true,
-    emailNotifications: true,
-    smsNotifications: false,
-    inAppNotifications: true
+    assessmentsNotificationsEnabled: true,
+    interviewsNotificationsEnabled: true,
+    jobSuggestionsNotificationsEnabled: false,
+    applicationUpdatesNotificationsEnabled: true,
+    emailNotificationsEnabled: true,
+    smsNotificationsEnabled: false,
+    inAppNotificationsEnabled: true
   });
 
   const [privacy, setPrivacy] = useState({
@@ -38,33 +55,169 @@ const Settings: React.FC = () => {
     salaryRange: { min: 80000, max: 150000 }
   });
 
+  useEffect(() => {
+    const fetchUserData = async () => {
+      try {
+        const response = await authApi.getUserInfo();
+        const success = response.isSuccess ?? (response as any).IsSuccess;
+        const ui = response.userInfo ?? (response as any).UserInfo;
+
+        if (success && ui) {
+          setProfileData({
+            id: ui.id || ui.Id || '',
+            name: ui.name || ui.Name || '',
+            email: ui.email || ui.Email || '',
+            phoneNumber: ui.phoneNumber || ui.PhoneNumber || '',
+          });
+          setNotifications({
+            assessmentsNotificationsEnabled: ui.assessmentsNotificationsEnabled ?? ui.AssessmentsNotificationsEnabled ?? true,
+            interviewsNotificationsEnabled: ui.interviewsNotificationsEnabled ?? ui.InterviewsNotificationsEnabled ?? true,
+            jobSuggestionsNotificationsEnabled: ui.jobSuggestionsNotificationsEnabled ?? ui.JobSuggestionsNotificationsEnabled ?? false,
+            applicationUpdatesNotificationsEnabled: ui.applicationUpdatesNotificationsEnabled ?? ui.ApplicationUpdatesNotificationsEnabled ?? true,
+            emailNotificationsEnabled: ui.emailNotificationsEnabled ?? ui.EmailNotificationsEnabled ?? true,
+            smsNotificationsEnabled: ui.smsNotificationsEnabled ?? ui.SmsNotificationsEnabled ?? false,
+            inAppNotificationsEnabled: ui.inAppNotificationsEnabled ?? ui.InAppNotificationsEnabled ?? true,
+          });
+          setPrivacy({
+            profileVisible: ui.profileVisible ?? ui.ProfileVisible ?? true,
+            shareWithThirdParty: ui.shareWithThirdParty ?? ui.ShareWithThirdParty ?? false,
+            allowRecruiterContact: ui.allowRecruiterContact ?? ui.AllowRecruiterContact ?? true,
+          });
+          setPreferences({
+            language: ui.language || ui.Language || 'en',
+            timezone: ui.timezone || ui.Timezone || 'UTC',
+            jobTypes: (ui.preferredJobTypes || ui.PreferredJobTypes || '').split(',').filter(Boolean),
+            preferredDepartments: (ui.preferredDepartments || ui.PreferredDepartments || '').split(',').filter(Boolean),
+            salaryRange: {
+              min: ui.minSalary || ui.MinSalary || 0,
+              max: ui.maxSalary || ui.MaxSalary || 100000
+            }
+          });
+        } else {
+          toast({
+            title: "Data Error",
+            description: "Could not load user profile. Please check your connection.",
+            variant: "destructive",
+          });
+        }
+      } catch (error) {
+        console.error("Error fetching user data:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchUserData();
+  }, []);
+
+  const handleSave = async () => {
+    if (!profileData.name.trim()) {
+      toast({
+        title: "Validation Error",
+        description: "Full Name is required.",
+        variant: "destructive",
+      });
+      setSaving(false);
+      return;
+    }
+
+    try {
+      const updateData = {
+        id: profileData.id,
+        name: profileData.name,
+        email: profileData.email,
+        phoneNumber: profileData.phoneNumber,
+        ...notifications,
+        ...privacy,
+        language: preferences.language,
+        timezone: preferences.timezone,
+        preferredJobTypes: preferences.jobTypes.join(','),
+        preferredDepartments: preferences.preferredDepartments.join(','),
+        minSalary: preferences.salaryRange.min,
+        maxSalary: preferences.salaryRange.max,
+      };
+      const response = await authApi.updateProfile(updateData);
+      if (response.isSuccess) {
+        toast({
+          title: "Settings updated",
+          description: "Your changes have been saved successfully.",
+        });
+        if (refreshUser) refreshUser();
+      } else {
+        toast({
+          title: "Update failed",
+          description: response.errors?.[0] || "Could not save changes.",
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "An unexpected error occurred.",
+        variant: "destructive",
+      });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleLogoutAll = async () => {
+    if (!profileData.id) return;
+    try {
+      const response = await authApi.logoutAllDevices(profileData.id);
+      if (response.isSuccess) {
+        toast({
+          title: "Sessions cleared",
+          description: "You have been logged out from all other devices.",
+        });
+      }
+    } catch (error) {
+      console.error("Logout all error:", error);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-background">
-      {/* SEO Meta Tags */}
       <title>Account Settings | Manage Your Preferences and Privacy</title>
       <meta
         name="description"
         content="Manage your account settings, notification preferences, privacy controls, and application preferences."
       />
 
-      {/* Header */}
       <header className="bg-gradient-hero border-b border-border/50">
         <div className="max-w-7xl mx-auto px-6 py-12">
-          <div className="flex items-center gap-4">
-            <div className="w-12 h-12 rounded-2xl bg-primary-foreground/20 flex items-center justify-center">
-              <User className="w-6 h-6 text-primary-foreground" />
-            </div>
-            <div>
-              <h1 className="text-3xl font-bold text-primary-foreground">Settings</h1>
-              <p className="text-lg text-primary-foreground/80">Manage your account and preferences</p>
+          <div className="flex flex-col gap-6">
+            <Button
+              variant="ghost"
+              className="w-fit text-primary-foreground/80 hover:text-primary-foreground hover:bg-primary-foreground/10 h-8 px-2 -ml-2"
+              onClick={() => navigate(-1)}
+            >
+              <ChevronLeft className="w-4 h-4 mr-1" />
+              Back
+            </Button>
+            <div className="flex items-center gap-4">
+              <div className="w-12 h-12 rounded-2xl bg-primary-foreground/20 flex items-center justify-center">
+                <User className="w-6 h-6 text-primary-foreground" />
+              </div>
+              <div>
+                <h1 className="text-3xl font-bold text-primary-foreground">Settings</h1>
+                <p className="text-lg text-primary-foreground/80">Manage your account and preferences</p>
+              </div>
             </div>
           </div>
         </div>
       </header>
 
-      {/* Settings Content */}
       <section className="max-w-7xl mx-auto px-6 py-8">
-        <Tabs defaultValue="account" className="space-y-6">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
           <TabsList className="grid w-full grid-cols-6">
             <TabsTrigger value="account">Account</TabsTrigger>
             <TabsTrigger value="notifications">Notifications</TabsTrigger>
@@ -87,19 +240,29 @@ const Settings: React.FC = () => {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-2">
                     <Label htmlFor="email">Email Address</Label>
-                    <Input id="email" type="email" defaultValue="john.doe@example.com" />
+                    <Input
+                      id="email"
+                      type="email"
+                      value={profileData.email}
+                      onChange={(e) => setProfileData({ ...profileData, email: e.target.value })}
+                    />
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="phone">Phone Number</Label>
-                    <Input id="phone" type="tel" defaultValue="+1 (555) 123-4567" />
+                    <Input
+                      id="phone"
+                      type="tel"
+                      value={profileData.phoneNumber}
+                      onChange={(e) => setProfileData({ ...profileData, phoneNumber: e.target.value })}
+                    />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="firstName">First Name</Label>
-                    <Input id="firstName" defaultValue="John" />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="lastName">Last Name</Label>
-                    <Input id="lastName" defaultValue="Doe" />
+                    <Label htmlFor="name">Full Name</Label>
+                    <Input
+                      id="name"
+                      value={profileData.name}
+                      onChange={(e) => setProfileData({ ...profileData, name: e.target.value })}
+                    />
                   </div>
                 </div>
 
@@ -116,7 +279,7 @@ const Settings: React.FC = () => {
                     <div className="flex items-center justify-between p-4 border rounded-lg">
                       <div className="space-y-1">
                         <p className="font-medium">Two-Factor Authentication</p>
-                        <p className="text-sm text-muted-foreground">Add an extra layer of security to your account</p>
+                        <p className="text-sm text-muted-foreground">Add an extra layer of security to your account (Demo Mode)</p>
                       </div>
                       <Switch />
                     </div>
@@ -129,13 +292,13 @@ const Settings: React.FC = () => {
                             <Smartphone className="w-4 h-4 text-muted-foreground" />
                             <div>
                               <p className="text-sm font-medium">Current Device</p>
-                              <p className="text-xs text-muted-foreground">Chrome on Windows • New York, US</p>
+                              <p className="text-xs text-muted-foreground">Session actively managed via auth tokens.</p>
                             </div>
                           </div>
                           <Badge variant="secondary">Active</Badge>
                         </div>
                       </div>
-                      <Button variant="destructive" size="sm">
+                      <Button variant="destructive" size="sm" onClick={handleLogoutAll}>
                         Logout from All Devices
                       </Button>
                     </div>
@@ -159,10 +322,10 @@ const Settings: React.FC = () => {
                   <h3 className="text-lg font-semibold">Notification Types</h3>
                   <div className="space-y-4">
                     {[
-                      { key: 'assessments', label: 'Assessment Invitations', description: 'Get notified when you receive new assessment invitations' },
-                      { key: 'interviews', label: 'Interview Updates', description: 'Notifications about interview scheduling and changes' },
-                      { key: 'jobSuggestions', label: 'Job Suggestions', description: 'Receive personalized job recommendations' },
-                      { key: 'applicationUpdates', label: 'Application Status Changes', description: 'Updates on your job application status' }
+                      { key: 'assessmentsNotificationsEnabled', label: 'Assessment Invitations', description: 'Get notified when you receive new assessment invitations' },
+                      { key: 'interviewsNotificationsEnabled', label: 'Interview Updates', description: 'Notifications about interview scheduling and changes' },
+                      { key: 'jobSuggestionsNotificationsEnabled', label: 'Job Suggestions', description: 'Receive personalized job recommendations' },
+                      { key: 'applicationUpdatesNotificationsEnabled', label: 'Application Status Changes', description: 'Updates on your job application status' }
                     ].map((item) => (
                       <div key={item.key} className="flex items-center justify-between p-4 border rounded-lg">
                         <div className="space-y-1">
@@ -186,9 +349,9 @@ const Settings: React.FC = () => {
                   <h3 className="text-lg font-semibold">Delivery Methods</h3>
                   <div className="space-y-4">
                     {[
-                      { key: 'emailNotifications', label: 'Email Notifications', description: 'Receive notifications via email' },
-                      { key: 'smsNotifications', label: 'SMS Notifications', description: 'Get text message alerts for urgent updates' },
-                      { key: 'inAppNotifications', label: 'In-App Notifications', description: 'Show notifications within the application' }
+                      { key: 'emailNotificationsEnabled', label: 'Email Notifications', description: 'Receive notifications via email' },
+                      { key: 'smsNotificationsEnabled', label: 'SMS Notifications', description: 'Get text message alerts for urgent updates' },
+                      { key: 'inAppNotificationsEnabled', label: 'In-App Notifications', description: 'Show notifications within the application' }
                     ].map((item) => (
                       <div key={item.key} className="flex items-center justify-between p-4 border rounded-lg">
                         <div className="space-y-1">
@@ -271,7 +434,7 @@ const Settings: React.FC = () => {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-2">
                     <Label htmlFor="language">Preferred Language</Label>
-                    <Select defaultValue={preferences.language}>
+                    <Select value={preferences.language} onValueChange={(val) => setPreferences({ ...preferences, language: val })}>
                       <SelectTrigger>
                         <SelectValue />
                       </SelectTrigger>
@@ -286,7 +449,7 @@ const Settings: React.FC = () => {
 
                   <div className="space-y-2">
                     <Label htmlFor="timezone">Time Zone</Label>
-                    <Select defaultValue={preferences.timezone}>
+                    <Select value={preferences.timezone} onValueChange={(val) => setPreferences({ ...preferences, timezone: val })}>
                       <SelectTrigger>
                         <SelectValue />
                       </SelectTrigger>
@@ -323,13 +486,16 @@ const Settings: React.FC = () => {
                         <div key={type} className="flex items-center space-x-2">
                           <input
                             type="checkbox"
-                            id={type.toLowerCase().replace('-', '')}
                             className="rounded border-gray-300"
-                            defaultChecked={type === 'Full-time' || type === 'Remote'}
+                            checked={preferences.jobTypes.includes(type.toLowerCase())}
+                            onChange={(e) => {
+                              const types = e.target.checked
+                                ? [...preferences.jobTypes, type.toLowerCase()]
+                                : preferences.jobTypes.filter(t => t !== type.toLowerCase());
+                              setPreferences({ ...preferences, jobTypes: types });
+                            }}
                           />
-                          <Label htmlFor={type.toLowerCase().replace('-', '')} className="text-sm">
-                            {type}
-                          </Label>
+                          <Label className="text-sm">{type}</Label>
                         </div>
                       ))}
                     </div>
@@ -342,13 +508,16 @@ const Settings: React.FC = () => {
                         <div key={dept} className="flex items-center space-x-2">
                           <input
                             type="checkbox"
-                            id={dept.toLowerCase().replace(' ', '')}
                             className="rounded border-gray-300"
-                            defaultChecked={dept === 'Engineering' || dept === 'Product'}
+                            checked={preferences.preferredDepartments.includes(dept.toLowerCase())}
+                            onChange={(e) => {
+                              const depts = e.target.checked
+                                ? [...preferences.preferredDepartments, dept.toLowerCase()]
+                                : preferences.preferredDepartments.filter(d => d !== dept.toLowerCase());
+                              setPreferences({ ...preferences, preferredDepartments: depts });
+                            }}
                           />
-                          <Label htmlFor={dept.toLowerCase().replace(' ', '')} className="text-sm">
-                            {dept}
-                          </Label>
+                          <Label className="text-sm">{dept}</Label>
                         </div>
                       ))}
                     </div>
@@ -359,11 +528,21 @@ const Settings: React.FC = () => {
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-1">
                         <Label htmlFor="minSalary" className="text-sm text-muted-foreground">Minimum</Label>
-                        <Input id="minSalary" type="number" defaultValue="80000" />
+                        <Input
+                          id="minSalary"
+                          type="number"
+                          value={preferences.salaryRange.min}
+                          onChange={(e) => setPreferences({ ...preferences, salaryRange: { ...preferences.salaryRange, min: parseInt(e.target.value) } })}
+                        />
                       </div>
                       <div className="space-y-1">
                         <Label htmlFor="maxSalary" className="text-sm text-muted-foreground">Maximum</Label>
-                        <Input id="maxSalary" type="number" defaultValue="150000" />
+                        <Input
+                          id="maxSalary"
+                          type="number"
+                          value={preferences.salaryRange.max}
+                          onChange={(e) => setPreferences({ ...preferences, salaryRange: { ...preferences.salaryRange, max: parseInt(e.target.value) } })}
+                        />
                       </div>
                     </div>
                   </div>
@@ -431,8 +610,11 @@ const Settings: React.FC = () => {
         {/* Save Changes */}
         <div className="flex justify-end pt-6 border-t border-border/50">
           <div className="flex gap-3">
-            <Button variant="outline">Cancel</Button>
-            <Button>Save Changes</Button>
+            <Button variant="outline" onClick={() => navigate(-1)}>Cancel</Button>
+            <Button onClick={handleSave} disabled={saving}>
+              {saving ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
+              Save Changes
+            </Button>
           </div>
         </div>
       </section>

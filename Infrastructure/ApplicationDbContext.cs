@@ -144,6 +144,7 @@ public class ApplicationDbContext : ApiAuthorizationDbContext<ApplicationUser>
     public DbSet<InterviewAnalysis> InterviewAnalyses { get; set; }
     public DbSet<InterviewFrameAnalysis> InterviewFrameAnalyses { get; set; }
     public DbSet<JobApplication> JobApplications { get; set; }
+    public DbSet<SystemSetting> SystemSettings { get; set; }
     public DbSet<Company> Companies { get; set; }
 
 

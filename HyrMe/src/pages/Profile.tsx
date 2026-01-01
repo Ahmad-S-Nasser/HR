@@ -9,13 +9,13 @@ import { Progress } from '@/components/ui/progress';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
-import { 
-  User, 
-  Mail, 
-  Phone, 
-  MapPin, 
-  Calendar, 
-  Briefcase, 
+import {
+  User,
+  Mail,
+  Phone,
+  MapPin,
+  Calendar,
+  Briefcase,
   GraduationCap,
   Award,
   Plus,
@@ -25,7 +25,8 @@ import {
   Download,
   Camera,
   CheckCircle,
-  AlertCircle
+  AlertCircle,
+  ChevronLeft
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import Navbar from '@/components/Navbar';
@@ -135,13 +136,21 @@ const Profile: React.FC = () => {
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
-      
+
       <title>My Profile | Hyrme Job Portal</title>
       <meta name="description" content="Manage your professional profile, skills, and career information." />
 
       <main className="max-w-6xl mx-auto px-6 py-8">
         {/* Header */}
         <header className="mb-8">
+          <Button
+            variant="ghost"
+            className="w-fit mb-6 text-muted-foreground hover:text-foreground h-8 px-2 -ml-2"
+            onClick={() => navigate(-1)}
+          >
+            <ChevronLeft className="w-4 h-4 mr-1" />
+            Back
+          </Button>
           <div className="flex items-center justify-between mb-6">
             <div>
               <h1 className="text-3xl font-bold text-foreground">My Profile</h1>
@@ -166,9 +175,9 @@ const Profile: React.FC = () => {
                 <h3 className="text-lg font-semibold">Profile Completion</h3>
                 <span className="text-2xl font-bold text-primary">{Math.round((completedCount / completionItems.length) * 100)}%</span>
               </div>
-              
+
               <Progress value={(completedCount / completionItems.length) * 100} className="mb-4" />
-              
+
               <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
                 {completionItems.map((item, index) => (
                   <div key={index} className="flex items-center gap-2 text-sm">
@@ -340,9 +349,9 @@ const Profile: React.FC = () => {
                       </Button>
                     </div>
                   </div>
-                  
+
                   <p className="text-muted-foreground mb-4">{exp.description}</p>
-                  
+
                   <div className="flex flex-wrap gap-2">
                     {exp.skills.map((skill, index) => (
                       <Badge key={index} variant="secondary">
@@ -437,7 +446,7 @@ const Profile: React.FC = () => {
                       </div>
                     </div>
                     <div className="w-full bg-muted rounded-full h-2">
-                      <div 
+                      <div
                         className={`h-2 rounded-full transition-all ${getSkillColor(skill.level)}`}
                         style={{ width: `${skill.level}%` }}
                       />

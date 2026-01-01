@@ -26,4 +26,12 @@ export const aiApi = {
         const response = await apiClient.get(`api/AI/GetRankStatus/${jobId}`);
         return response.data;
     },
+
+    /**
+     * Get Admin Dashboard data
+     */
+    getDashboard: async (): Promise<{ isSuccess: boolean; dashboard?: any; errors?: string[] }> => {
+        const response = await apiClient.get('api/Dashboard/GetDashboard');
+        return response.data;
+    },
 };

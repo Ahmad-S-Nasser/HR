@@ -236,15 +236,142 @@ export interface RegisterCommandResult extends BaseCommandResult {
     token?: string;
 }
 
+export interface GetDashboardQueryResult extends BaseCommandResult {
+    dashboard: GetDashboardVM;
+}
+
+export interface GetDashboardVM {
+    totals: TotalChartVM[];
+    topCandidates: BasePaginatedList<TopCandidatesVM>;
+    jobTitles: JobTitleChartVM[];
+    vacancies: VacancyStatsVM;
+    cvs: CvStatsVM;
+    pendingActions: PendingActionVM[];
+}
+
+export interface TotalChartVM {
+    verGood: number;
+    good: number;
+    medium: number;
+    low: number;
+}
+
+export interface TopCandidatesVM {
+    id: string;
+    name: string;
+    jobTitle: string;
+    score: string;
+    status: string;
+}
+
+export interface JobTitleChartVM {
+    jobTitle: string;
+    percentage: number;
+    count: number;
+}
+
+export interface VacancyStatsVM {
+    total: number;
+    active: number;
+    pending: number;
+}
+
+export interface CvStatsVM {
+    newToday: number;
+    monitoring: boolean;
+}
+
+export interface PendingActionVM {
+    type: string;
+    count: number;
+    label: string;
+}
+
 export interface UserInfo {
+    id: string;
     sub: string; // username
     jti: string; // user id
     email: string;
     name: string;
-    roles: string | string[];
+    phoneNumber?: string;
+    roles: string[];
+    assessmentsNotificationsEnabled?: boolean;
+    interviewsNotificationsEnabled?: boolean;
+    jobSuggestionsNotificationsEnabled?: boolean;
+    applicationUpdatesNotificationsEnabled?: boolean;
+    emailNotificationsEnabled?: boolean;
+    smsNotificationsEnabled?: boolean;
+    inAppNotificationsEnabled?: boolean;
+    profileVisible?: boolean;
+    shareWithThirdParty?: boolean;
+    allowRecruiterContact?: boolean;
+    language?: string;
+    timezone?: string;
+    preferredJobTypes?: string;
+    preferredDepartments?: string;
+    minSalary?: number;
+    maxSalary?: number;
     exp: number;
     iss: string;
     aud: string;
+}
+
+export interface GetUserInfoQueryResult extends BaseCommandResult {
+    userInfo: UserInfo;
+}
+
+export interface UpdateUserRequest {
+    id: string;
+    name: string;
+    email?: string;
+    phoneNumber?: string;
+    roles?: string[];
+    assessmentsNotificationsEnabled?: boolean;
+    interviewsNotificationsEnabled?: boolean;
+    jobSuggestionsNotificationsEnabled?: boolean;
+    applicationUpdatesNotificationsEnabled?: boolean;
+    emailNotificationsEnabled?: boolean;
+    smsNotificationsEnabled?: boolean;
+    inAppNotificationsEnabled?: boolean;
+    profileVisible?: boolean;
+    shareWithThirdParty?: boolean;
+    allowRecruiterContact?: boolean;
+    language?: string;
+    timezone?: string;
+    preferredJobTypes?: string;
+    preferredDepartments?: string;
+    minSalary?: number;
+    maxSalary?: number;
+}
+
+export interface SystemSetting {
+    id?: string;
+    primaryColor: string;
+    secondaryColor: string;
+    logoUrl: string;
+    companyName: string;
+    emailNotificationsEnabled: boolean;
+    smsNotificationsEnabled: boolean;
+    inAppNotificationsEnabled: boolean;
+    weeklyReportsEnabled: boolean;
+    applicationAlertsEnabled: boolean;
+    systemUpdatesEnabled: boolean;
+    autoPublishVacancies: boolean;
+    defaultVacancyDuration: number;
+    maxApplicationsPerJob: number;
+    requireAssessment: boolean;
+    allowRemoteWork: boolean;
+    autoArchiveExpired: boolean;
+    dataRetentionPeriod: number;
+    anonymizeData: boolean;
+    shareAnalytics: boolean;
+    allowDataExport: boolean;
+    gdprCompliance: boolean;
+    auditLogging: boolean;
+}
+
+export interface GetSystemSettingsResult extends BaseCommandResult {
+    data?: SystemSetting;
 }
 
 // AI Generation Types

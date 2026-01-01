@@ -30,6 +30,15 @@ namespace Infrastructure.Migrations
                     b.Property<int>("AccessFailedCount")
                         .HasColumnType("int");
 
+                    b.Property<bool>("AllowRecruiterContact")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("ApplicationUpdatesNotificationsEnabled")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("AssessmentsNotificationsEnabled")
+                        .HasColumnType("bit");
+
                     b.Property<Guid?>("CompanyId")
                         .HasColumnType("uniqueidentifier");
 
@@ -48,14 +57,36 @@ namespace Infrastructure.Migrations
                     b.Property<bool>("EmailConfirmed")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("EmailNotificationsEnabled")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("InAppNotificationsEnabled")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("InterviewsNotificationsEnabled")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
+
+                    b.Property<bool>("JobSuggestionsNotificationsEnabled")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Language")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("LockoutEnabled")
                         .HasColumnType("bit");
 
                     b.Property<DateTimeOffset?>("LockoutEnd")
                         .HasColumnType("datetimeoffset");
+
+                    b.Property<decimal?>("MaxSalary")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("MinSalary")
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<DateTime>("ModifiedDate")
                         .HasColumnType("datetime2");
@@ -83,7 +114,28 @@ namespace Infrastructure.Migrations
                     b.Property<bool>("PhoneNumberConfirmed")
                         .HasColumnType("bit");
 
+                    b.Property<string>("PreferredDepartments")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PreferredJobTypes")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("ProfileVisible")
+                        .HasColumnType("bit");
+
                     b.Property<string>("SecurityStamp")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("ShareWithThirdParty")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("SmsNotificationsEnabled")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Timezone")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
@@ -978,6 +1030,103 @@ namespace Infrastructure.Migrations
                     b.ToTable("RankResults");
                 });
 
+            modelBuilder.Entity("Domain.Models.SystemSetting", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("AllowDataExport")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("AllowRemoteWork")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("AnonymizeData")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("ApplicationAlertsEnabled")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("AuditLogging")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("AutoArchiveExpired")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("AutoPublishVacancies")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("CompanyName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CreatedById")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("DataRetentionPeriod")
+                        .HasColumnType("int");
+
+                    b.Property<int>("DefaultVacancyDuration")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("EmailNotificationsEnabled")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("GdprCompliance")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("InAppNotificationsEnabled")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("LogoUrl")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("MaxApplicationsPerJob")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ModifiedById")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("PrimaryColor")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("RequireAssessment")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("SecondaryColor")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("ShareAnalytics")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("SmsNotificationsEnabled")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("SystemUpdatesEnabled")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("WeeklyReportsEnabled")
+                        .HasColumnType("bit");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedById");
+
+                    b.HasIndex("ModifiedById");
+
+                    b.ToTable("SystemSettings");
+                });
+
             modelBuilder.Entity("Domain.Models.TopCandidate", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1672,6 +1821,21 @@ namespace Infrastructure.Migrations
                     b.Navigation("CreatedBy");
 
                     b.Navigation("Job");
+
+                    b.Navigation("ModifiedBy");
+                });
+
+            modelBuilder.Entity("Domain.Models.SystemSetting", b =>
+                {
+                    b.HasOne("Domain.Identity.ApplicationUser", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById");
+
+                    b.HasOne("Domain.Identity.ApplicationUser", "ModifiedBy")
+                        .WithMany()
+                        .HasForeignKey("ModifiedById");
+
+                    b.Navigation("CreatedBy");
 
                     b.Navigation("ModifiedBy");
                 });

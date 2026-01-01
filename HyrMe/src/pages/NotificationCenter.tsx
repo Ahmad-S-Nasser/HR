@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Bell, TestTube, Video, FileText, Settings, Clock, CheckCircle, AlertCircle } from 'lucide-react';
+import { Bell, TestTube, Video, FileText, Settings, Clock, CheckCircle, AlertCircle, ChevronLeft } from 'lucide-react';
 
 interface Notification {
   id: string;
@@ -17,6 +18,7 @@ interface Notification {
 }
 
 const NotificationCenter: React.FC = () => {
+  const navigate = useNavigate();
   const [notifications] = useState<Notification[]>([
     {
       id: '1',
@@ -108,30 +110,40 @@ const NotificationCenter: React.FC = () => {
     <div className="min-h-screen bg-background">
       {/* SEO Meta Tags */}
       <title>Notification Center | Stay Updated on Your Applications</title>
-      <meta 
-        name="description" 
-        content="Keep track of your job applications, interview invitations, and assessment notifications in one place." 
+      <meta
+        name="description"
+        content="Keep track of your job applications, interview invitations, and assessment notifications in one place."
       />
-      
+
       {/* Header */}
       <header className="bg-gradient-hero border-b border-border/50">
         <div className="max-w-7xl mx-auto px-6 py-12">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-primary-foreground/20 flex items-center justify-center">
-                <Bell className="w-6 h-6 text-primary-foreground" />
+          <div className="flex flex-col gap-6">
+            <Button
+              variant="ghost"
+              className="w-fit text-primary-foreground/80 hover:text-primary-foreground hover:bg-primary-foreground/10 h-8 px-2 -ml-2"
+              onClick={() => navigate(-1)}
+            >
+              <ChevronLeft className="w-4 h-4 mr-1" />
+              Back
+            </Button>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-4">
+                <div className="w-12 h-12 rounded-2xl bg-primary-foreground/20 flex items-center justify-center">
+                  <Bell className="w-6 h-6 text-primary-foreground" />
+                </div>
+                <div>
+                  <h1 className="text-3xl font-bold text-primary-foreground">Notifications</h1>
+                  <p className="text-lg text-primary-foreground/80">Stay updated with your application journey</p>
+                </div>
               </div>
-              <div>
-                <h1 className="text-3xl font-bold text-primary-foreground">Notifications</h1>
-                <p className="text-lg text-primary-foreground/80">Stay updated with your application journey</p>
-              </div>
+
+              {unreadCount > 0 && (
+                <Badge variant="destructive" className="text-sm">
+                  {unreadCount} unread
+                </Badge>
+              )}
             </div>
-            
-            {unreadCount > 0 && (
-              <Badge variant="destructive" className="text-sm">
-                {unreadCount} unread
-              </Badge>
-            )}
           </div>
         </div>
       </header>
@@ -147,7 +159,7 @@ const NotificationCenter: React.FC = () => {
               <TabsTrigger value="application">Applications</TabsTrigger>
               <TabsTrigger value="general">General</TabsTrigger>
             </TabsList>
-            
+
             <Button variant="outline" size="sm">
               <Settings className="w-4 h-4 mr-2" />
               Notification Settings
@@ -167,18 +179,17 @@ const NotificationCenter: React.FC = () => {
               </Card>
             ) : (
               filterNotifications('all').map((notification) => (
-                <Card 
-                  key={notification.id} 
-                  className={`cursor-pointer transition-all hover:shadow-md ${
-                    !notification.isRead ? 'border-l-4 border-l-primary bg-primary/5' : ''
-                  }`}
+                <Card
+                  key={notification.id}
+                  className={`cursor-pointer transition-all hover:shadow-md ${!notification.isRead ? 'border-l-4 border-l-primary bg-primary/5' : ''
+                    }`}
                 >
                   <CardContent className="p-6">
                     <div className="flex items-start gap-4">
                       <div className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${getNotificationColor(notification.type)}`}>
                         {getNotificationIcon(notification.type)}
                       </div>
-                      
+
                       <div className="flex-1 min-w-0">
                         <div className="flex items-start justify-between gap-4 mb-2">
                           <h3 className={`font-semibold ${!notification.isRead ? 'text-foreground' : 'text-muted-foreground'}`}>
@@ -193,17 +204,17 @@ const NotificationCenter: React.FC = () => {
                             )}
                           </div>
                         </div>
-                        
+
                         <p className="text-muted-foreground mb-3 line-clamp-2">
                           {notification.description}
                         </p>
-                        
+
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2 text-sm text-muted-foreground">
                             <Clock className="w-4 h-4" />
                             <span>{notification.timestamp}</span>
                           </div>
-                          
+
                           {notification.actionUrl && (
                             <Button size="sm" variant="outline">
                               View Details
@@ -237,18 +248,17 @@ const NotificationCenter: React.FC = () => {
                 </Card>
               ) : (
                 filterNotifications(type).map((notification) => (
-                  <Card 
-                    key={notification.id} 
-                    className={`cursor-pointer transition-all hover:shadow-md ${
-                      !notification.isRead ? 'border-l-4 border-l-primary bg-primary/5' : ''
-                    }`}
+                  <Card
+                    key={notification.id}
+                    className={`cursor-pointer transition-all hover:shadow-md ${!notification.isRead ? 'border-l-4 border-l-primary bg-primary/5' : ''
+                      }`}
                   >
                     <CardContent className="p-6">
                       <div className="flex items-start gap-4">
                         <div className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${getNotificationColor(notification.type)}`}>
                           {getNotificationIcon(notification.type)}
                         </div>
-                        
+
                         <div className="flex-1 min-w-0">
                           <div className="flex items-start justify-between gap-4 mb-2">
                             <h3 className={`font-semibold ${!notification.isRead ? 'text-foreground' : 'text-muted-foreground'}`}>
@@ -263,17 +273,17 @@ const NotificationCenter: React.FC = () => {
                               )}
                             </div>
                           </div>
-                          
+
                           <p className="text-muted-foreground mb-3 line-clamp-2">
                             {notification.description}
                           </p>
-                          
+
                           <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2 text-sm text-muted-foreground">
                               <Clock className="w-4 h-4" />
                               <span>{notification.timestamp}</span>
                             </div>
-                            
+
                             {notification.actionUrl && (
                               <Button size="sm" variant="outline">
                                 View Details
