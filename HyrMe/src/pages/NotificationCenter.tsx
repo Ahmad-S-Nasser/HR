@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Bell, TestTube, Video, FileText, Settings, Clock, CheckCircle, AlertCircle, ChevronLeft } from 'lucide-react';
+import { useAuth } from '@/context/AuthContext';
 
 interface Notification {
   id: string;
@@ -19,6 +20,7 @@ interface Notification {
 
 const NotificationCenter: React.FC = () => {
   const navigate = useNavigate();
+  const { hasRole } = useAuth();
   const [notifications] = useState<Notification[]>([
     {
       id: '1',
@@ -121,11 +123,18 @@ const NotificationCenter: React.FC = () => {
           <div className="flex flex-col gap-6">
             <Button
               variant="ghost"
-              className="w-fit text-primary-foreground/80 hover:text-primary-foreground hover:bg-primary-foreground/10 h-8 px-2 -ml-2"
-              onClick={() => navigate(-1)}
+              className="w-fit text-white hover:bg-white/10 h-10 px-4 -ml-4 font-medium transition-all"
+              onClick={() => {
+                if (window.history.length > 1) {
+                  navigate(-1);
+                } else {
+                  // Fallback to appropriate dashboard
+                  navigate(hasRole('Admin') || hasRole('HR') ? '/admin' : '/dashboard');
+                }
+              }}
             >
-              <ChevronLeft className="w-4 h-4 mr-1" />
-              Back
+              <ChevronLeft className="w-5 h-5 mr-2" />
+              Back to Dashboard
             </Button>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-4">

@@ -103,6 +103,11 @@ const JobSearch: React.FC = () => {
           }
         }
 
+        // ADDED: Filter by Title Contains if searchTerm is present
+        if (searchTerm) {
+          filters.push({ propertyName: 'Title', values: [searchTerm], type: 4, operator: 2 });
+        }
+
         const sorts = [];
         if (sortBy === 'newest') sorts.push({ propertyName: 'CreatedDate', direction: 2 });
         else if (sortBy === 'oldest') sorts.push({ propertyName: 'CreatedDate', direction: 1 });
@@ -112,7 +117,7 @@ const JobSearch: React.FC = () => {
         const result = await jobsApi.getJobs({
           pageNumber: 1,
           pageSize: pageSize,
-          searchTerm: searchTerm || undefined,
+          searchTerm: undefined, // Clear generic search term to rely on filters
           publishedOnly: true,
           excludeApplied: false,
           filters: filters.length > 0 ? filters : undefined,
@@ -168,6 +173,11 @@ const JobSearch: React.FC = () => {
         }
       }
 
+      // ADDED: Filter by Title Contains if searchTerm is present
+      if (searchTerm) {
+        filters.push({ propertyName: 'Title', values: [searchTerm], type: 4, operator: 2 });
+      }
+
       const sorts = [];
       if (sortBy === 'newest') sorts.push({ propertyName: 'CreatedDate', direction: 2 });
       else if (sortBy === 'oldest') sorts.push({ propertyName: 'CreatedDate', direction: 1 });
@@ -177,7 +187,7 @@ const JobSearch: React.FC = () => {
       const result = await jobsApi.getJobs({
         pageNumber: nextPage,
         pageSize: pageSize,
-        searchTerm: searchTerm || undefined,
+        searchTerm: undefined, // Clear generic search term to rely on filters
         publishedOnly: true,
         excludeApplied: false,
         filters: filters.length > 0 ? filters : undefined,

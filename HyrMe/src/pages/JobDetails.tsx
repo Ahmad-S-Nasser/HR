@@ -76,6 +76,28 @@ const JobDetails: React.FC = () => {
     }
   };
 
+  const handleShare = async () => {
+    const url = window.location.href;
+    const shareData = {
+      title: job?.title || 'Job Opportunity',
+      text: `Check out this ${job?.title} position!`,
+      url: url,
+    };
+
+    if (navigator.share) {
+      try {
+        await navigator.share(shareData);
+      } catch (err) {
+        if (err instanceof Error && err.name !== 'AbortError') {
+          console.error('Share failed:', err);
+          copyToClipboard(url);
+        }
+      }
+    } else {
+      copyToClipboard(url);
+    }
+  };
+
   const copyToClipboard = async (text: string) => {
     if (navigator.clipboard && window.isSecureContext) {
       try {
@@ -198,7 +220,7 @@ const JobDetails: React.FC = () => {
                   variant="ghost"
                   size="lg"
                   className="text-primary-foreground border-primary-foreground/30 hover:bg-white/10"
-                  onClick={() => copyToClipboard(window.location.href)}
+                  onClick={handleShare}
                 >
                   <Share2 className="w-4 h-4 mr-2" />
                   Share

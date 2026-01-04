@@ -28,7 +28,7 @@ import { useAuth } from '@/context/AuthContext';
 const Settings: React.FC = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
-  const { user: authUser, refreshUser, logout } = useAuth();
+  const { user: authUser, refreshUser, logout, hasRole } = useAuth();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [showDeactivateDialog, setShowDeactivateDialog] = useState(false);
@@ -297,11 +297,18 @@ const Settings: React.FC = () => {
           <div className="flex flex-col gap-6">
             <Button
               variant="ghost"
-              className="w-fit text-primary-foreground/80 hover:text-primary-foreground hover:bg-primary-foreground/10 h-8 px-2 -ml-2"
-              onClick={() => navigate(-1)}
+              className="w-fit text-white hover:bg-white/10 h-10 px-4 -ml-4 font-medium transition-all"
+              onClick={() => {
+                // If there is history, go back, otherwise go to dashboard
+                if (window.history.length > 1) {
+                  navigate(-1);
+                } else {
+                  navigate(hasRole('Admin') || hasRole('HR') ? '/admin' : '/dashboard');
+                }
+              }}
             >
-              <ChevronLeft className="w-4 h-4 mr-1" />
-              Back
+              <ChevronLeft className="w-5 h-5 mr-2" />
+              Back to Dashboard
             </Button>
             <div className="flex items-center gap-4">
               <div className="w-12 h-12 rounded-2xl bg-primary-foreground/20 flex items-center justify-center">

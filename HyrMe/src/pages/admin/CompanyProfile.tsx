@@ -96,7 +96,29 @@ const CompanyProfile: React.FC = () => {
     document.getElementById('logo-upload')?.click();
   };
 
+  const validateForm = () => {
+    const requiredFields = [
+      { key: 'name', label: 'Company Name' },
+      { key: 'industry', label: 'Industry' },
+      { key: 'size', label: 'Company Size' },
+      { key: 'domain', label: 'Domain' },
+      { key: 'description', label: 'Company Description' },
+      { key: 'website', label: 'Website' },
+      { key: 'address', label: 'Address' }
+    ];
+
+    for (const field of requiredFields) {
+      if (!companyInfo[field.key as keyof typeof companyInfo]) {
+        toast.error(`${field.label} is required.`);
+        return false;
+      }
+    }
+    return true;
+  };
+
   const handleSave = async () => {
+    if (!validateForm()) return;
+
     try {
       setIsSaving(true);
 
@@ -154,7 +176,7 @@ const CompanyProfile: React.FC = () => {
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="company-name">Company Name</Label>
+              <Label htmlFor="company-name">Company Name <span className="text-destructive">*</span></Label>
               <Input
                 id="company-name"
                 value={companyInfo.name}
@@ -163,7 +185,7 @@ const CompanyProfile: React.FC = () => {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="industry">Industry</Label>
+              <Label htmlFor="industry">Industry <span className="text-destructive">*</span></Label>
               <Select value={companyInfo.industry} onValueChange={(value) => handleInputChange('industry', value)}>
                 <SelectTrigger>
                   <SelectValue placeholder="Select Industry" />
@@ -181,7 +203,7 @@ const CompanyProfile: React.FC = () => {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="size">Note: Company Size</Label>
+              <Label htmlFor="size">Company Size <span className="text-destructive">*</span></Label>
               <Select value={companyInfo.size} onValueChange={(value) => handleInputChange('size', value)}>
                 <SelectTrigger>
                   <SelectValue placeholder="Select Size" />
@@ -197,7 +219,7 @@ const CompanyProfile: React.FC = () => {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="domain">Domain</Label>
+              <Label htmlFor="domain">Domain <span className="text-destructive">*</span></Label>
               <Input
                 id="domain"
                 value={companyInfo.domain}
@@ -207,7 +229,7 @@ const CompanyProfile: React.FC = () => {
 
 
             <div className="space-y-2">
-              <Label htmlFor="description">Company Description</Label>
+              <Label htmlFor="description">Company Description <span className="text-destructive">*</span></Label>
               <Textarea
                 id="description"
                 value={companyInfo.description}
@@ -267,7 +289,7 @@ const CompanyProfile: React.FC = () => {
                  Keeping Address and Website corresponding to backend. */}
 
             <div className="space-y-2">
-              <Label htmlFor="website">Website</Label>
+              <Label htmlFor="website">Website <span className="text-destructive">*</span></Label>
               <Input
                 id="website"
                 type="url"
@@ -277,7 +299,7 @@ const CompanyProfile: React.FC = () => {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="address">Address</Label>
+              <Label htmlFor="address">Address <span className="text-destructive">*</span></Label>
               <Textarea
                 id="address"
                 value={companyInfo.address}
