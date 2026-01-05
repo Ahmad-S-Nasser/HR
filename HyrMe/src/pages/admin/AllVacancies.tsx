@@ -9,12 +9,14 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { jobsApi, JobListVM, JobStatus } from '@/services/api';
 import { toast } from 'sonner';
+import { useDebounce } from '@/hooks/useDebounce';
 
 const AllVacancies: React.FC = () => {
   const navigate = useNavigate();
   const { user, hasRole } = useAuth();
   const isManagement = hasRole('Admin') || hasRole('HR');
   const [searchTerm, setSearchTerm] = useState('');
+  const debouncedSearchTerm = useDebounce(searchTerm, 500); // 500ms delay
   const [filterStatus, setFilterStatus] = useState('all');
   const [filterDepartment, setFilterDepartment] = useState('all');
   const [vacancies, setVacancies] = useState<JobListVM[]>([]);
@@ -57,10 +59,17 @@ const AllVacancies: React.FC = () => {
       try {
         setIsLoading(true);
         setError(null);
+        // Create filters for specific property search
+        const filters = [];
+        if (debouncedSearchTerm) {
+          filters.push({ propertyName: 'Title', values: [debouncedSearchTerm], type: 4, operator: 2 });
+        }
+
         const result = await jobsApi.getJobs({
           pageNumber: 1,
           pageSize: 100,
-          searchTerm: searchTerm || undefined,
+          searchTerm: undefined, // Disable generic search
+          filters: filters.length > 0 ? filters : undefined,
         });
 
         if (result.isSuccess && result.data) {
@@ -77,7 +86,7 @@ const AllVacancies: React.FC = () => {
     };
 
     fetchVacancies();
-  }, [searchTerm]);
+  }, [debouncedSearchTerm]);
 
   const getStatusLabel = (status: JobStatus): string => {
     console.log(status);
