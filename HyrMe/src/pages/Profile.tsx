@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -30,10 +30,15 @@ import {
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import Navbar from '@/components/Navbar';
+import { aiApi } from '@/services/api';
+import { useAuth } from '@/context/AuthContext';
 
 const Profile: React.FC = () => {
   const navigate = useNavigate();
-  const [profileCompletion] = useState(75);
+  const { user } = useAuth();
+  const [profileCompletion, setProfileCompletion] = useState(0);
+  const [completionItems, setCompletionItems] = useState<any[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
   const [personalInfo, setPersonalInfo] = useState({
     firstName: 'John',
@@ -108,6 +113,27 @@ const Profile: React.FC = () => {
     }
   ]);
 
+  useEffect(() => {
+    const fetchProfileStats = async () => {
+      try {
+        setIsLoading(true);
+        const result = await aiApi.getApplicantDashboard();
+        if (result.isSuccess && result.dashboard) {
+          setProfileCompletion(result.dashboard.profile.completeness);
+          setCompletionItems(result.dashboard.profile.checklist.map((item: any) => ({
+            label: item.label,
+            completed: item.isCompleted
+          })));
+        }
+      } catch (err) {
+        console.error('Failed to fetch profile stats:', err);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    fetchProfileStats();
+  }, []);
+
   const handlePersonalInfoChange = (field: string, value: string) => {
     setPersonalInfo(prev => ({
       ...prev,
@@ -122,14 +148,6 @@ const Profile: React.FC = () => {
     return 'bg-muted';
   };
 
-  const completionItems = [
-    { label: 'Personal Information', completed: true },
-    { label: 'Work Experience', completed: true },
-    { label: 'Education', completed: true },
-    { label: 'Skills Assessment', completed: false },
-    { label: 'Portfolio Upload', completed: false },
-    { label: 'References', completed: false }
-  ];
 
   const completedCount = completionItems.filter(item => item.completed).length;
 
@@ -173,10 +191,10 @@ const Profile: React.FC = () => {
             <CardContent className="p-6">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-lg font-semibold">Profile Completion</h3>
-                <span className="text-2xl font-bold text-primary">{Math.round((completedCount / completionItems.length) * 100)}%</span>
+                <span className="text-2xl font-bold text-primary">{profileCompletion}%</span>
               </div>
 
-              <Progress value={(completedCount / completionItems.length) * 100} className="mb-4" />
+              <Progress value={profileCompletion} className="mb-4" />
 
               <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
                 {completionItems.map((item, index) => (

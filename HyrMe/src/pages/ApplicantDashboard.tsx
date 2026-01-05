@@ -18,116 +18,34 @@ import {
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import Navbar from '@/components/Navbar';
-import { candidatesApi, interviewsApi, jobsApi, applicationsApi } from '@/services/api';
+import { candidatesApi, interviewsApi, jobsApi, applicationsApi, aiApi } from '@/services/api';
+import { useAuth } from '@/context/AuthContext';
 
 const ApplicantDashboard: React.FC = () => {
   const navigate = useNavigate();
+  const { user } = useAuth();
 
-  const mockData = {
-    profile: {
-      completeness: 85,
-      name: 'John Smith',
-      title: 'Frontend Developer',
-      location: 'Dubai, UAE',
-      email: 'john.smith@email.com',
-      phone: '+971 50 123 4567'
-    },
-    applications: {
-      total: 12,
-      pending: 5,
-      inReview: 4,
-      interviews: 2,
-      rejected: 1
-    },
-    recentApplications: [
-      {
-        id: 1,
-        type: 'interview',
-        originalId: 'mock-1',
-        jobTitle: 'Senior Frontend Developer',
-        company: 'TechCorp Solutions',
-        status: 'Interview Scheduled',
-        appliedDate: '2025-01-10',
-        nextStep: 'Technical Interview on Jan 15, 2025'
-      },
-      {
-        id: 2,
-        jobId: 'mock-2',
-        jobTitle: 'React Developer',
-        company: 'Innovation Labs',
-        status: 'Assessment Pending',
-        appliedDate: '2025-01-08',
-        nextStep: 'Complete technical assessment'
-      },
-      {
-        id: 3,
-        jobId: 'mock-3',
-        jobTitle: 'UI/UX Developer',
-        company: 'Creative Agency',
-        status: 'Under Review',
-        appliedDate: '2025-01-05',
-        nextStep: 'Awaiting HR feedback'
-      }
-    ],
-    recommendations: [
-      {
-        id: 1,
-        jobId: 'mock-rec-1',
-        title: 'Full Stack Developer',
-        company: 'Digital Solutions',
-        match: 95,
-        salary: 'AED 18,000 - 25,000',
-        location: 'Dubai, UAE'
-      },
-      {
-        id: 2,
-        jobId: 'mock-rec-2',
-        title: 'React Native Developer',
-        company: 'Mobile First Co.',
-        match: 88,
-        salary: 'AED 15,000 - 20,000',
-        location: 'Remote'
-      },
-      {
-        id: 3,
-        jobId: 'mock-rec-3',
-        title: 'Frontend Team Lead',
-        company: 'Enterprise Corp',
-        match: 82,
-        salary: 'AED 22,000 - 30,000',
-        location: 'Abu Dhabi, UAE'
-      }
-    ],
-    upcomingEvents: [
-      {
-        id: 1,
-        type: 'Interview',
-        title: 'Technical Interview - TechCorp Solutions',
-        date: '2025-01-15',
-        time: '10:00 AM'
-      },
-      {
-        id: 2,
-        type: 'Assessment',
-        title: 'Complete Assessment - Innovation Labs',
-        date: '2025-01-17',
-        time: 'Due by 6:00 PM'
-      }
-    ],
-    stats: {
-      profileViews: 156,
-      applicationRate: 75,
-      responseRate: 60
-    }
-  };
-
-  // Fetch real recommendations and applications
+  const [isLoading, setIsLoading] = React.useState(true);
+  const [dashboardData, setDashboardData] = React.useState<any>(null);
   const [recommendations, setRecommendations] = React.useState<any[]>([]);
   const [recentApplications, setRecentApplications] = React.useState<any[]>([]);
 
+  // Fetch real recommendations and applications
   React.useEffect(() => {
     const fetchData = async () => {
       try {
+        setIsLoading(true);
+
+        // Fetch Real Dashboard Data (Stats & Completeness)
+        const dashboardResult = await aiApi.getApplicantDashboard();
+        if (dashboardResult.isSuccess && dashboardResult.dashboard) {
+          setDashboardData(dashboardResult.dashboard);
+          // Set recent applications from dashboard if available
+          if (dashboardResult.dashboard.recentApplications?.length > 0) {
+            setRecentApplications(dashboardResult.dashboard.recentApplications);
+          }
+        }
+
         // Fetch Recommendations (Analysis > 50%)
         const analysisResult = await candidatesApi.getMyAnalysis({
           pageSize: 10,
@@ -142,119 +60,33 @@ const ApplicantDashboard: React.FC = () => {
               company: 'Hyrme Company',
               match: item.rating,
               salary: 'Compatible',
-              location: 'Remote'
+              location: 'Remote',
+              jobId: item.jobId
             }));
           setRecommendations(highMatchJobs);
-
-          // Map Analysis to "Under Review" Applications
-          const analysisApps = analysisResult.data.items.map(item => ({
-            id: `app-analysis-${item.id}`,
-            originalId: item.id,
-            type: 'analysis',
-            jobId: item.jobId,
-            jobTitle: item.jobTitle,
-            company: 'Hyrme Company',
-            status: item.matchStatus || 'Under Review',
-            appliedDate: item.analysisDate,
-            nextStep: 'Awaiting HR Feedback'
-          }));
-
-          setRecentApplications(prev => [...prev, ...analysisApps]);
         }
 
-        // Fetch Interviews
-        const interviewsResult = await interviewsApi.getMyInterviews({ pageSize: 5 });
-        if (interviewsResult.isSuccess && interviewsResult.data) {
-          const interviewApps = interviewsResult.data.items.map(item => ({
-            id: `app-interview-${item.id}`,
-            originalId: item.id, // This is the interview ID
-            type: 'interview',
-            jobId: item.id, // Fallback, using interview ID as proxy if needed.
-            jobTitle: item.jobTitle,
-            company: 'Hyrme Company',
-            status: item.status || 'Interview Scheduled',
-            appliedDate: item.scheduledDate, // Using scheduled date as proxy for activity
-            nextStep: `${item.round} Round on ${new Date(item.scheduledDate).toLocaleDateString()}`
-          }));
-          setRecentApplications(prev => {
-            const combined = [...prev, ...interviewApps];
-            return combined.sort((a, b) => new Date(b.appliedDate).getTime() - new Date(a.appliedDate).getTime()).slice(0, 5);
-          });
-        }
-
-        // Fetch Real Applications
-        const applicationsResult = await applicationsApi.getMyApplications({ pageSize: 5 });
-        if (applicationsResult.isSuccess && applicationsResult.data) {
-          const apps = applicationsResult.data.items.map(app => ({
-            id: `app-${app.id}`,
-            jobId: app.jobId,
-            jobTitle: app.jobTitle,
-            company: app.companyName,
-            status: app.status,
-            appliedDate: app.appliedDate,
-            nextStep: app.nextStep || 'Awaiting Update'
-          }));
-          setRecentApplications(apps);
+        // If dashboard didn't have applications, try falling back to specific calls
+        if (!dashboardResult.dashboard?.recentApplications?.length) {
+          const applicationsResult = await applicationsApi.getMyApplications({ pageSize: 5 });
+          if (applicationsResult.isSuccess && applicationsResult.data) {
+            const apps = applicationsResult.data.items.map(app => ({
+              id: `app-${app.id}`,
+              jobId: app.jobId,
+              jobTitle: app.jobTitle,
+              company: app.companyName,
+              status: app.status,
+              appliedDate: app.appliedDate,
+              nextStep: app.nextStep || 'Awaiting Update'
+            }));
+            setRecentApplications(apps);
+          }
         }
 
       } catch (err) {
         console.error('Failed to fetch dashboard data:', err);
-
-        // Fallback: Fetch real recent jobs so buttons work
-        // Fallback: Fetch real recent jobs so buttons work
-        try {
-          // GetJobsRequest doesn't support 'status' directly as a property.
-          const jobsResult = await jobsApi.getJobs({
-            pageSize: 20,
-            publishedOnly: true,
-            excludeApplied: true
-          });
-
-          if (jobsResult.isSuccess && jobsResult.data) {
-            // Filter for Published jobs ONLY, to match JobSearch page
-            const allFallbackJobs = jobsResult.data.items.filter(j => j.status === 'Published');
-
-            // 1. Fallback Recommendations (First 3)
-            const fallbackRecs = allFallbackJobs.slice(0, 3).map(job => ({
-              id: `fallback-rec-${job.id}`,
-              jobId: job.id,
-              title: job.title,
-              company: 'Hyrme Company',
-              match: 85 + Math.floor(Math.random() * 10),
-              salary: 'Competitive',
-              location: 'Remote'
-            }));
-            setRecommendations(fallbackRecs);
-
-            // 2. Fallback Recent Applications (Next 3)
-            const statuses = ['Applied', 'Under Review', 'Interview Scheduled'];
-            // If we have distinct jobs for recent apps, use them. Otherwise reuse the first few.
-            const fallbackAppsSource = allFallbackJobs.length > 3
-              ? allFallbackJobs.slice(3, 6)
-              : allFallbackJobs.slice(0, Math.min(3, allFallbackJobs.length));
-
-            const fallbackApps = fallbackAppsSource.map((job, index) => ({
-              id: `fallback-app-${job.id}`,
-              originalId: `mock-app-${job.id}`,
-              type: 'application',
-              jobId: job.id,
-              jobTitle: job.title,
-              company: 'Hyrme Company',
-              status: statuses[index % statuses.length],
-              appliedDate: new Date().toISOString(),
-              nextStep: 'Awaiting Update'
-            }));
-            setRecentApplications(fallbackApps);
-
-          } else {
-            setRecommendations(mockData.recommendations.filter(r => r.match > 50));
-            setRecentApplications(mockData.recentApplications);
-          }
-        } catch (e) {
-          console.error('Fallback fetch failed', e);
-          setRecommendations(mockData.recommendations.filter(r => r.match > 50));
-          setRecentApplications(mockData.recentApplications);
-        }
+      } finally {
+        setIsLoading(false);
       }
     };
 
@@ -292,7 +124,7 @@ const ApplicantDashboard: React.FC = () => {
         <header className="mb-8">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-3xl font-bold text-foreground">Welcome back, {mockData.profile.name}!</h1>
+              <h1 className="text-3xl font-bold text-foreground">Welcome back, {user?.name || 'Applicant'}!</h1>
               <p className="text-muted-foreground mt-2">Here's an overview of your job search progress</p>
             </div>
             <div className="flex gap-3">
@@ -332,19 +164,19 @@ const ApplicantDashboard: React.FC = () => {
               <CardContent>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
                   <div className="text-center p-4 border rounded-lg">
-                    <div className="text-2xl font-bold text-primary">{mockData.applications.total}</div>
+                    <div className="text-2xl font-bold text-primary">{dashboardData?.applications?.total || 0}</div>
                     <div className="text-sm text-muted-foreground">Total Applications</div>
                   </div>
                   <div className="text-center p-4 border rounded-lg">
-                    <div className="text-2xl font-bold text-warning">{mockData.applications.pending}</div>
+                    <div className="text-2xl font-bold text-warning">{dashboardData?.applications?.pending || 0}</div>
                     <div className="text-sm text-muted-foreground">Pending</div>
                   </div>
                   <div className="text-center p-4 border rounded-lg">
-                    <div className="text-2xl font-bold text-secondary">{mockData.applications.inReview}</div>
+                    <div className="text-2xl font-bold text-secondary">{dashboardData?.applications?.inReview || 0}</div>
                     <div className="text-sm text-muted-foreground">In Review</div>
                   </div>
                   <div className="text-center p-4 border rounded-lg">
-                    <div className="text-2xl font-bold text-success">{mockData.applications.interviews}</div>
+                    <div className="text-2xl font-bold text-success">{dashboardData?.applications?.interviews || 0}</div>
                     <div className="text-sm text-muted-foreground">Interviews</div>
                   </div>
                 </div>
@@ -483,30 +315,26 @@ const ApplicantDashboard: React.FC = () => {
                   <div>
                     <div className="flex justify-between items-center mb-2">
                       <span className="text-sm text-muted-foreground">Profile Strength</span>
-                      <span className="text-sm font-semibold">{mockData.profile.completeness}%</span>
+                      <span className="text-sm font-semibold">{dashboardData?.profile?.completeness || 0}%</span>
                     </div>
-                    <Progress value={mockData.profile.completeness} className="h-2" />
+                    <Progress value={dashboardData?.profile?.completeness || 0} className="h-2" />
                   </div>
 
                   <div className="text-sm text-muted-foreground">
                     <p className="mb-2">Complete your profile to get better job matches:</p>
                     <ul className="space-y-1">
-                      <li className="flex items-center gap-2">
-                        <CheckCircle className="h-3 w-3 text-success" />
-                        <span>Basic Information ✓</span>
-                      </li>
-                      <li className="flex items-center gap-2">
-                        <CheckCircle className="h-3 w-3 text-success" />
-                        <span>Work Experience ✓</span>
-                      </li>
-                      <li className="flex items-center gap-2">
-                        <AlertCircle className="h-3 w-3 text-warning" />
-                        <span>Skills Assessment</span>
-                      </li>
-                      <li className="flex items-center gap-2">
-                        <AlertCircle className="h-3 w-3 text-warning" />
-                        <span>Portfolio Upload</span>
-                      </li>
+                      {dashboardData?.profile?.checklist?.map((item: any, index: number) => (
+                        <li key={index} className="flex items-center gap-2">
+                          {item.isCompleted ? (
+                            <CheckCircle className="h-3 w-3 text-success" />
+                          ) : (
+                            <AlertCircle className={`h-3 w-3 text-${item.severity || 'warning'}`} />
+                          )}
+                          <span>{item.label} {item.isCompleted ? '✓' : ''}</span>
+                        </li>
+                      )) || (
+                          <p>Loading checklist...</p>
+                        )}
                     </ul>
                   </div>
 
@@ -531,23 +359,9 @@ const ApplicantDashboard: React.FC = () => {
               </CardHeader>
               <CardContent>
                 <div className="space-y-3">
-                  {mockData.upcomingEvents.map((event) => (
-                    <div key={event.id} className="p-3 border rounded-lg">
-                      <div className="flex items-center gap-2 mb-2">
-                        <Badge variant="outline">{event.type}</Badge>
-                        <span className="text-xs text-muted-foreground">
-                          {new Date(event.date).toLocaleDateString()} at {event.time}
-                        </span>
-                      </div>
-                      <p className="text-sm font-medium">{event.title}</p>
-                    </div>
-                  ))}
-
-                  {mockData.upcomingEvents.length === 0 && (
-                    <div className="text-center py-4">
-                      <p className="text-sm text-muted-foreground">No upcoming events</p>
-                    </div>
-                  )}
+                  <div className="text-center py-4">
+                    <p className="text-sm text-muted-foreground">Feature coming soon: Sync with your calendar</p>
+                  </div>
                 </div>
 
                 <Button
@@ -572,15 +386,15 @@ const ApplicantDashboard: React.FC = () => {
                 <div className="space-y-4">
                   <div className="flex justify-between items-center">
                     <span className="text-sm text-muted-foreground">Profile Views</span>
-                    <span className="font-semibold text-primary">{mockData.stats.profileViews}</span>
+                    <span className="font-semibold text-primary">0</span>
                   </div>
                   <div className="flex justify-between items-center">
                     <span className="text-sm text-muted-foreground">Application Rate</span>
-                    <span className="font-semibold">{mockData.stats.applicationRate}%</span>
+                    <span className="font-semibold">0%</span>
                   </div>
                   <div className="flex justify-between items-center">
                     <span className="text-sm text-muted-foreground">Response Rate</span>
-                    <span className="font-semibold">{mockData.stats.responseRate}%</span>
+                    <span className="font-semibold">0%</span>
                   </div>
                 </div>
 

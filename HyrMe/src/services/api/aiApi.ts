@@ -34,4 +34,12 @@ export const aiApi = {
         const response = await apiClient.get('api/Dashboard/GetDashboard');
         return response.data;
     },
+
+    /**
+     * Get Applicant Dashboard data
+     */
+    getApplicantDashboard: async (): Promise<{ isSuccess: boolean; dashboard?: any; errors?: string[] }> => {
+        const response = await apiClient.get('api/Dashboard/GetApplicantDashboard');
+        return response.data;
+    },
 };

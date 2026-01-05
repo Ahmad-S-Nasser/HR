@@ -5,3 +5,4 @@ export { default as assessmentsApi } from './assessmentsApi';
 export { candidatesApi } from './candidatesApi';
 export { interviewsApi } from './interviewsApi';
 export * from './applicationsApi';
+export { aiApi } from './aiApi';

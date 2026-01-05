@@ -24,10 +24,12 @@ import {
   Building2,
   LogOut
 } from 'lucide-react';
+import { useAuth } from '@/context/AuthContext';
 
 const AdminLayout: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const { user } = useAuth();
 
   const sidebarItems = [
     {
@@ -116,7 +118,7 @@ const AdminLayout: React.FC = () => {
               </div>
 
               <div className="flex items-center gap-4">
-                <span className="text-sm text-muted-foreground">Welcome, Company Admin</span>
+                <span className="text-sm text-muted-foreground">Welcome, {user?.name || 'Company Admin'}</span>
                 <Button
                   variant="outline"
                   size="sm"

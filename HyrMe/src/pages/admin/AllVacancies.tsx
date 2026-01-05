@@ -10,6 +10,15 @@ import { useAuth } from '../../context/AuthContext';
 import { jobsApi, JobListVM, JobStatus } from '@/services/api';
 import { toast } from 'sonner';
 import { useDebounce } from '@/hooks/useDebounce';
+import {
+  Pagination,
+  PaginationContent,
+  PaginationEllipsis,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from "@/components/ui/pagination";
 
 const AllVacancies: React.FC = () => {
   const navigate = useNavigate();
@@ -22,6 +31,9 @@ const AllVacancies: React.FC = () => {
   const [vacancies, setVacancies] = useState<JobListVM[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const pageSize = 6;
 
   const copyToClipboard = async (text: string) => {
     if (navigator.clipboard && window.isSecureContext) {
@@ -66,14 +78,15 @@ const AllVacancies: React.FC = () => {
         }
 
         const result = await jobsApi.getJobs({
-          pageNumber: 1,
-          pageSize: 100,
+          pageNumber: currentPage,
+          pageSize: pageSize,
           searchTerm: undefined, // Disable generic search
           filters: filters.length > 0 ? filters : undefined,
         });
 
         if (result.isSuccess && result.data) {
           setVacancies(result.data.items);
+          setTotalPages(result.data.totalPages);
         } else {
           setError(result.errors?.join(', ') || 'Failed to load vacancies');
         }
@@ -86,7 +99,7 @@ const AllVacancies: React.FC = () => {
     };
 
     fetchVacancies();
-  }, [debouncedSearchTerm]);
+  }, [debouncedSearchTerm, currentPage]);
 
   const getStatusLabel = (status: JobStatus): string => {
     console.log(status);
@@ -177,7 +190,7 @@ const AllVacancies: React.FC = () => {
                 className="pl-10"
               />
             </div>
-            <Select value={filterStatus} onValueChange={setFilterStatus}>
+            <Select value={filterStatus} onValueChange={(val) => { setFilterStatus(val); setCurrentPage(1); }}>
               <SelectTrigger className="w-full md:w-[180px]">
                 <Filter className="h-4 w-4 mr-2" />
                 <SelectValue placeholder="Filter by status" />
@@ -191,7 +204,7 @@ const AllVacancies: React.FC = () => {
                 <SelectItem value="archived">Archived</SelectItem>
               </SelectContent>
             </Select>
-            <Select value={filterDepartment} onValueChange={setFilterDepartment}>
+            <Select value={filterDepartment} onValueChange={(val) => { setFilterDepartment(val); setCurrentPage(1); }}>
               <SelectTrigger className="w-full md:w-[180px]">
                 <SelectValue placeholder="Filter by department" />
               </SelectTrigger>
@@ -306,6 +319,83 @@ const AllVacancies: React.FC = () => {
                 </CardContent>
               </Card>
             ))}
+          </div>
+        )}
+
+        {/* Pagination */}
+        {!isLoading && !error && vacancies.length > 0 && totalPages > 1 && (
+          <div className="mt-10">
+            <Pagination>
+              <PaginationContent>
+                <PaginationItem>
+                  <PaginationPrevious
+                    href="#"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      if (currentPage > 1) setCurrentPage(currentPage - 1);
+                    }}
+                    className={currentPage === 1 ? "pointer-events-none opacity-50" : "cursor-pointer"}
+                  />
+                </PaginationItem>
+
+                {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => {
+                  // Only show 5 pages or less
+                  if (totalPages > 7) {
+                    if (page === 1 || page === totalPages || (page >= currentPage - 1 && page <= currentPage + 1)) {
+                      return (
+                        <PaginationItem key={page}>
+                          <PaginationLink
+                            href="#"
+                            isActive={currentPage === page}
+                            onClick={(e) => {
+                              e.preventDefault();
+                              setCurrentPage(page);
+                            }}
+                            className="cursor-pointer"
+                          >
+                            {page}
+                          </PaginationLink>
+                        </PaginationItem>
+                      );
+                    } else if (page === currentPage - 2 || page === currentPage + 2) {
+                      return (
+                        <PaginationItem key={page}>
+                          <PaginationEllipsis />
+                        </PaginationItem>
+                      );
+                    }
+                    return null;
+                  }
+
+                  return (
+                    <PaginationItem key={page}>
+                      <PaginationLink
+                        href="#"
+                        isActive={currentPage === page}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          setCurrentPage(page);
+                        }}
+                        className="cursor-pointer"
+                      >
+                        {page}
+                      </PaginationLink>
+                    </PaginationItem>
+                  );
+                })}
+
+                <PaginationItem>
+                  <PaginationNext
+                    href="#"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      if (currentPage < totalPages) setCurrentPage(currentPage + 1);
+                    }}
+                    className={currentPage === totalPages ? "pointer-events-none opacity-50" : "cursor-pointer"}
+                  />
+                </PaginationItem>
+              </PaginationContent>
+            </Pagination>
           </div>
         )}
 
