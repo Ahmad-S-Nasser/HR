@@ -114,7 +114,7 @@ const Navbar: React.FC = () => {
                   onClick={() => navigate('/settings')}
                 >
                   <User className="h-4 w-4 mr-2" />
-                  Profile
+                  Settings
                 </Button>
 
                 <Button

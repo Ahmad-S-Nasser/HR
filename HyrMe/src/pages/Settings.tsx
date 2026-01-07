@@ -21,6 +21,15 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { authApi } from '@/services/api/authApi';
 import { useToast } from '@/components/ui/use-toast';
 import { useAuth } from '@/context/AuthContext';
@@ -34,6 +43,13 @@ const Settings: React.FC = () => {
   const [showDeactivateDialog, setShowDeactivateDialog] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [activeTab, setActiveTab] = useState('account');
+  const [passwordModalOpen, setPasswordModalOpen] = useState(false);
+  const [passwordData, setPasswordData] = useState({
+    currentPassword: '',
+    newPassword: '',
+    confirmPassword: ''
+  });
+  const [passwordUpdating, setPasswordUpdating] = useState(false);
 
   // Form State
   const [profileData, setProfileData] = useState({
@@ -170,6 +186,57 @@ const Settings: React.FC = () => {
       });
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handlePasswordChange = async () => {
+    if (!passwordData.currentPassword || !passwordData.newPassword) {
+      toast({
+        title: "Error",
+        description: "Please fill in all password fields.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (passwordData.newPassword !== passwordData.confirmPassword) {
+      toast({
+        title: "Error",
+        description: "New passwords do not match.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    try {
+      setPasswordUpdating(true);
+      const response = await authApi.changePassword({
+        currentPassword: passwordData.currentPassword,
+        newPassword: passwordData.newPassword
+      });
+
+      if (response.isSuccess) {
+        toast({
+          title: "Success",
+          description: "Your password has been changed successfully.",
+        });
+        setPasswordModalOpen(false);
+        setPasswordData({ currentPassword: '', newPassword: '', confirmPassword: '' });
+      } else {
+        toast({
+          title: "Update failed",
+          description: response.errors?.[0] || "Could not change password.",
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "An unexpected error occurred.",
+        variant: "destructive",
+      });
+    } finally {
+      setPasswordUpdating(false);
     }
   };
 
@@ -378,37 +445,60 @@ const Settings: React.FC = () => {
                 <div className="space-y-4">
                   <h3 className="text-lg font-semibold">Security</h3>
                   <div className="space-y-4">
-                    <Button variant="outline" className="w-full sm:w-auto">
-                      <Lock className="w-4 h-4 mr-2" />
-                      Change Password
-                    </Button>
-
-                    <div className="flex items-center justify-between p-4 border rounded-lg">
-                      <div className="space-y-1">
-                        <p className="font-medium">Two-Factor Authentication</p>
-                        <p className="text-sm text-muted-foreground">Add an extra layer of security to your account (Demo Mode)</p>
-                      </div>
-                      <Switch />
-                    </div>
-
-                    <div className="space-y-2">
-                      <p className="font-medium">Active Sessions</p>
-                      <div className="space-y-2">
-                        <div className="flex items-center justify-between p-3 bg-muted/30 rounded-lg">
-                          <div className="flex items-center gap-3">
-                            <Smartphone className="w-4 h-4 text-muted-foreground" />
-                            <div>
-                              <p className="text-sm font-medium">Current Device</p>
-                              <p className="text-xs text-muted-foreground">Session actively managed via auth tokens.</p>
-                            </div>
+                    <Dialog open={passwordModalOpen} onOpenChange={setPasswordModalOpen}>
+                      <DialogTrigger asChild>
+                        <Button variant="outline" className="w-full sm:w-auto">
+                          <Lock className="w-4 h-4 mr-2" />
+                          Change Password
+                        </Button>
+                      </DialogTrigger>
+                      <DialogContent className="sm:max-w-[425px]">
+                        <DialogHeader>
+                          <DialogTitle>Change Password</DialogTitle>
+                          <DialogDescription>
+                            Enter your current password and a new one to update your account security.
+                          </DialogDescription>
+                        </DialogHeader>
+                        <div className="grid gap-4 py-4">
+                          <div className="space-y-2">
+                            <Label htmlFor="current">Current Password</Label>
+                            <Input
+                              id="current"
+                              type="password"
+                              value={passwordData.currentPassword}
+                              onChange={(e) => setPasswordData({ ...passwordData, currentPassword: e.target.value })}
+                            />
                           </div>
-                          <Badge variant="secondary">Active</Badge>
+                          <div className="space-y-2">
+                            <Label htmlFor="new">New Password</Label>
+                            <Input
+                              id="new"
+                              type="password"
+                              value={passwordData.newPassword}
+                              onChange={(e) => setPasswordData({ ...passwordData, newPassword: e.target.value })}
+                            />
+                          </div>
+                          <div className="space-y-2">
+                            <Label htmlFor="confirm">Confirm New Password</Label>
+                            <Input
+                              id="confirm"
+                              type="password"
+                              value={passwordData.confirmPassword}
+                              onChange={(e) => setPasswordData({ ...passwordData, confirmPassword: e.target.value })}
+                            />
+                          </div>
                         </div>
-                      </div>
-                      <Button variant="destructive" size="sm" onClick={handleLogoutAll}>
-                        Logout from All Devices
-                      </Button>
-                    </div>
+                        <DialogFooter>
+                          <Button variant="outline" onClick={() => setPasswordModalOpen(false)}>Cancel</Button>
+                          <Button onClick={handlePasswordChange} disabled={passwordUpdating}>
+                            {passwordUpdating ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
+                            Update Password
+                          </Button>
+                        </DialogFooter>
+                      </DialogContent>
+                    </Dialog>
+
+                    {/* 2FA and Active Sessions hidden as per user request */}
                   </div>
                 </div>
               </CardContent>

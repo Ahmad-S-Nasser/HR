@@ -10,12 +10,12 @@ if not exist venv\Scripts\python.exe (
 )
 
 echo 1. Starting HR MCP Server (Port 8001)...
-start "HR MCP Server" cmd /k "cd HR && ..\venv\Scripts\python HR_server_Stream.py"
+start "HR MCP Server" cmd /k "cd /d "%~dp0HR" && ..\venv\Scripts\python HR_server_Stream.py"
 
 echo 2. Starting HR API Server (Port 8000)...
-start "HR API Server" cmd /k "cd HR && ..\venv\Scripts\python api_server.py"
+start "HR API Server" cmd /k "cd /d "%~dp0HR" && ..\venv\Scripts\python api_server.py"
 
 echo 3. Starting Video AI Server (Port 8002)...
-start "Video AI Server" cmd /k "cd VideoAIAnalysis\PythonAI && set PORT=8002 && ..\..\venv\Scripts\python ai_server.py"
+start "Video AI Server" cmd /k "cd /d "%~dp0VideoAIAnalysis\PythonAI" && set PORT=8002 && ..\..\venv\Scripts\python ai_server.py"
 
 echo Python Services Started.

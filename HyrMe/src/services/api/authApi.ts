@@ -58,6 +58,12 @@ export const authApi = {
     exportUserData: async (): Promise<{ isSuccess: boolean; jsonData?: string; errors?: string[] }> => {
         const response = await apiClient.get('api/Users/ExportUserData');
         return response.data;
+    },
+
+    // Change Password
+    changePassword: async (data: any): Promise<{ isSuccess: boolean; errors?: string[] }> => {
+        const response = await apiClient.post('api/Users/ChangePassword', data);
+        return response.data;
     }
 };
 
