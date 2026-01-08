@@ -22,6 +22,7 @@ using Duende.IdentityServer.Extensions;
 using Domain.Common.Constants;
 using Application.Utilities.Models;
 using Application.AI.Commands.StartRankProcess;
+using Application.Services.ActivityLogger;
 
 namespace Application.Common.User.Commands.Login
 {
@@ -57,14 +58,22 @@ namespace Application.Common.User.Commands.Login
         private readonly JWT _jwt;
         private readonly IHttpContextAccessor _httpContext;
         private readonly IMediator _mediator;
+        private readonly IActivityLoggerService _activityLogger;
 
-        public LoginCommandHandler(SignInManager<ApplicationUser> signInManager, ILogger<LoginCommandHandler> logger, IOptions<JWT> jwt, IHttpContextAccessor httpContext, IMediator mediator)
+        public LoginCommandHandler(
+            SignInManager<ApplicationUser> signInManager, 
+            ILogger<LoginCommandHandler> logger, 
+            IOptions<JWT> jwt, 
+            IHttpContextAccessor httpContext, 
+            IMediator mediator,
+            IActivityLoggerService activityLogger)
         {
             _signInManager = signInManager;
             _logger = logger;
             _httpContext = httpContext;
             this._mediator = mediator;
             _jwt = jwt.Value;
+            _activityLogger = activityLogger;
         }
 
 
@@ -95,6 +104,15 @@ namespace Application.Common.User.Commands.Login
                 {
                     await _signInManager.UserManager.UpdateAsync(User);
                     _logger.LogInformation("User logged in.");
+
+                    await _activityLogger.LogAsync(
+                        action: "User Login",
+                        actionType: ActivityLogActionType.User,
+                        details: $"User {User.UserName} logged in successfully",
+                        severity: ActivityLogSeverity.Low,
+                        entityId: User.Id,
+                        entityType: "User"
+                    );
 
                     var token = await CreateJwtToken(User);
 

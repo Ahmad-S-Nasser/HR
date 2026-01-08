@@ -114,4 +114,20 @@ namespace Domain.Common
         Failed = 8          // Order failed (e.g., payment issue)
     }
 
+    public enum ActivityLogActionType
+    {
+        Vacancy,
+        Assessment,
+        Interview,
+        User,
+        System
+    }
+
+    public enum ActivityLogSeverity
+    {
+        Low,
+        Medium,
+        High
+    }
+
 }

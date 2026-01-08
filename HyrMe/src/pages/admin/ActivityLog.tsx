@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -6,168 +6,129 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { 
-  Activity, 
-  Search, 
-  Filter, 
-  Download, 
+import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from '@/components/ui/pagination';
+import {
+  Activity,
+  Search,
+  Filter,
+  Download,
   Calendar,
   User,
   FileText,
   Users,
   Settings,
-  Trash2
+  Trash2,
+  AlertTriangle
 } from 'lucide-react';
-
-interface LogEntry {
-  id: string;
-  timestamp: string;
-  action: string;
-  actionType: 'vacancy' | 'assessment' | 'interview' | 'user' | 'system';
-  user: string;
-  details: string;
-  ipAddress: string;
-  severity: 'low' | 'medium' | 'high';
-}
+import { activityLogsApi, ActivityLog as LogEntry } from '@/services/api/activityLogsApi';
+import { toast } from 'sonner';
 
 const ActivityLog: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [filterUser, setFilterUser] = useState('all');
   const [filterAction, setFilterAction] = useState('all');
-  const [filterDate, setFilterDate] = useState('last7days');
+  const [filterDate, setFilterDate] = useState('all');
+  const [page, setPage] = useState(1);
+  const [pageSize] = useState(20);
 
-  const [logs] = useState<LogEntry[]>([
-    {
-      id: '1',
-      timestamp: '2024-03-10 14:30:25',
-      action: 'Published Vacancy',
-      actionType: 'vacancy',
-      user: 'Sarah Johnson',
-      details: 'Published "Senior React Developer" vacancy',
-      ipAddress: '192.168.1.100',
-      severity: 'low'
-    },
-    {
-      id: '2',
-      timestamp: '2024-03-10 14:25:15',
-      action: 'Created Assessment',
-      actionType: 'assessment',
-      user: 'Mike Chen',
-      details: 'Created "JavaScript Fundamentals" assessment with 15 questions',
-      ipAddress: '192.168.1.101',
-      severity: 'low'
-    },
-    {
-      id: '3',
-      timestamp: '2024-03-10 14:20:45',
-      action: 'User Login',
-      actionType: 'user',
-      user: 'David Kim',
-      details: 'Successful login from desktop browser',
-      ipAddress: '192.168.1.102',
-      severity: 'low'
-    },
-    {
-      id: '4',
-      timestamp: '2024-03-10 14:15:30',
-      action: 'Updated Vacancy',
-      actionType: 'vacancy',
-      user: 'Sarah Johnson',
-      details: 'Modified salary range for "Product Manager" position',
-      ipAddress: '192.168.1.100',
-      severity: 'medium'
-    },
-    {
-      id: '5',
-      timestamp: '2024-03-10 14:10:20',
-      action: 'Suspended User',
-      actionType: 'user',
-      user: 'Admin',
-      details: 'Suspended HR account for Lisa Rodriguez',
-      ipAddress: '192.168.1.1',
-      severity: 'high'
-    },
-    {
-      id: '6',
-      timestamp: '2024-03-10 14:05:10',
-      action: 'Scheduled Interview',
-      actionType: 'interview',
-      user: 'Mike Chen',
-      details: 'Scheduled interview for John Doe - Frontend Developer position',
-      ipAddress: '192.168.1.101',
-      severity: 'low'
-    },
-    {
-      id: '7',
-      timestamp: '2024-03-10 14:00:00',
-      action: 'System Backup',
-      actionType: 'system',
-      user: 'System',
-      details: 'Automated daily backup completed successfully',
-      ipAddress: 'localhost',
-      severity: 'low'
-    },
-    {
-      id: '8',
-      timestamp: '2024-03-10 13:55:45',
-      action: 'Deleted Assessment',
-      actionType: 'assessment',
-      user: 'Sarah Johnson',
-      details: 'Deleted "Outdated PHP Test" assessment',
-      ipAddress: '192.168.1.100',
-      severity: 'medium'
+  const [loading, setLoading] = useState(false);
+  const [logsData, setLogsData] = useState<any>(null);
+  const [statsData, setStatsData] = useState<any>({
+    totalLogs: 0,
+    todayLogs: 0,
+    highSeverityLogs: 0,
+    uniqueUsers: 0
+  });
+
+  const fetchLogs = async () => {
+    try {
+      setLoading(true);
+      const today = new Date();
+      let startDateStr = undefined;
+      let endDateStr = undefined;
+
+      if (filterDate === 'today') {
+        startDateStr = today.toISOString().split('T')[0];
+        endDateStr = new Date(today.setHours(23, 59, 59, 999)).toISOString();
+      } else if (filterDate === 'last7days') {
+        const d = new Date();
+        d.setDate(d.getDate() - 7);
+        startDateStr = d.toISOString();
+      } else if (filterDate === 'last30days') {
+        const d = new Date();
+        d.setDate(d.getDate() - 30);
+        startDateStr = d.toISOString();
+      }
+
+      const params = {
+        searchTerm: searchTerm || undefined,
+        userId: filterUser !== 'all' ? filterUser : undefined,
+        actionType: filterAction !== 'all' ? filterAction : undefined,
+        startDate: startDateStr,
+        endDate: endDateStr,
+        pageNumber: page,
+        pageSize: pageSize
+      };
+
+      const result = await activityLogsApi.getLogs(params);
+      if (result.isSuccess) {
+        setLogsData(result.data);
+      }
+
+      const statsResult = await activityLogsApi.getStats({ startDate: startDateStr, endDate: endDateStr });
+      if (statsResult.isSuccess) {
+        setStatsData(statsResult.data);
+      }
+
+    } catch (error) {
+      console.error('Failed to fetch activity logs:', error);
+      toast.error('Failed to load activity logs');
+    } finally {
+      setLoading(false);
     }
-  ]);
+  };
 
-  const hrUsers = ['All Users', 'Sarah Johnson', 'Mike Chen', 'David Kim', 'Lisa Rodriguez'];
-  const actionTypes = ['All Actions', 'Vacancy', 'Assessment', 'Interview', 'User', 'System'];
+  useEffect(() => {
+    // Debounce search
+    const timer = setTimeout(() => {
+      fetchLogs();
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [searchTerm, filterUser, filterAction, filterDate, page]);
+
+  const handleExport = async () => {
+    try {
+      toast.info('Export started...');
+      // Implement basic export or use the API endpoint
+      // await activityLogsApi.exportLogs({});
+      toast.success('Export logic to be implemented!');
+    } catch (error) {
+      toast.error('Export failed');
+    }
+  };
 
   const getActionIcon = (type: string) => {
-    switch (type) {
-      case 'vacancy':
-        return <FileText className="h-4 w-4" />;
-      case 'assessment':
-        return <Users className="h-4 w-4" />;
-      case 'interview':
-        return <Calendar className="h-4 w-4" />;
-      case 'user':
-        return <User className="h-4 w-4" />;
-      case 'system':
-        return <Settings className="h-4 w-4" />;
-      default:
-        return <Activity className="h-4 w-4" />;
+    switch (type.toLowerCase()) {
+      case 'vacancy': return <FileText className="h-4 w-4" />;
+      case 'assessment': return <Users className="h-4 w-4" />;
+      case 'interview': return <Calendar className="h-4 w-4" />;
+      case 'user': return <User className="h-4 w-4" />;
+      case 'system': return <Settings className="h-4 w-4" />;
+      default: return <Activity className="h-4 w-4" />;
     }
   };
 
   const getSeverityBadge = (severity: string) => {
-    switch (severity) {
+    switch (severity.toLowerCase()) {
       case 'high':
         return <Badge variant="destructive">High</Badge>;
       case 'medium':
-        return <Badge variant="default" className="bg-warning text-warning-foreground">Medium</Badge>;
+        return <Badge variant="default" className="bg-orange-500 hover:bg-orange-600">Medium</Badge>;
       case 'low':
         return <Badge variant="secondary">Low</Badge>;
       default:
-        return <Badge variant="secondary">{severity}</Badge>;
+        return <Badge variant="outline">{severity}</Badge>;
     }
-  };
-
-  const filteredLogs = logs.filter(log => {
-    const matchesSearch = log.action.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         log.details.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         log.user.toLowerCase().includes(searchTerm.toLowerCase());
-    
-    const matchesUser = filterUser === 'all' || log.user === filterUser;
-    const matchesAction = filterAction === 'all' || log.actionType === filterAction.toLowerCase();
-    
-    return matchesSearch && matchesUser && matchesAction;
-  });
-
-  const activitySummary = {
-    totalLogs: logs.length,
-    todayLogs: logs.filter(log => log.timestamp.startsWith('2024-03-10')).length,
-    highSeverity: logs.filter(log => log.severity === 'high').length,
-    uniqueUsers: new Set(logs.map(log => log.user)).size
   };
 
   return (
@@ -177,8 +138,8 @@ const ActivityLog: React.FC = () => {
           <h1 className="text-3xl font-bold text-foreground">Activity Log</h1>
           <p className="text-muted-foreground mt-2">Track and monitor all system activities</p>
         </div>
-        
-        <Button variant="outline">
+
+        <Button variant="outline" onClick={handleExport}>
           <Download className="h-4 w-4 mr-2" />
           Export Logs
         </Button>
@@ -192,37 +153,37 @@ const ActivityLog: React.FC = () => {
             <Activity className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{activitySummary.totalLogs}</div>
+            <div className="text-2xl font-bold">{statsData?.totalLogs || 0}</div>
           </CardContent>
         </Card>
-        
+
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Today's Activity</CardTitle>
             <Calendar className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{activitySummary.todayLogs}</div>
+            <div className="text-2xl font-bold">{statsData?.todayLogs || 0}</div>
           </CardContent>
         </Card>
-        
+
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">High Priority</CardTitle>
-            <Badge variant="destructive" className="h-4 w-4 rounded-full p-0" />
+            <AlertTriangle className="h-4 w-4 text-destructive" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-destructive">{activitySummary.highSeverity}</div>
+            <div className="text-2xl font-bold text-destructive">{statsData?.highSeverityLogs || 0}</div>
           </CardContent>
         </Card>
-        
+
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Active Users</CardTitle>
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{activitySummary.uniqueUsers}</div>
+            <div className="text-2xl font-bold">{statsData?.uniqueUsers || 0}</div>
           </CardContent>
         </Card>
       </div>
@@ -253,23 +214,7 @@ const ActivityLog: React.FC = () => {
                 />
               </div>
             </div>
-            
-            <div className="space-y-2">
-              <Label htmlFor="user-filter">HR Account</Label>
-              <Select value={filterUser} onValueChange={setFilterUser}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {hrUsers.map(user => (
-                    <SelectItem key={user} value={user === 'All Users' ? 'all' : user}>
-                      {user}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            
+
             <div className="space-y-2">
               <Label htmlFor="action-filter">Action Type</Label>
               <Select value={filterAction} onValueChange={setFilterAction}>
@@ -277,15 +222,16 @@ const ActivityLog: React.FC = () => {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {actionTypes.map(action => (
-                    <SelectItem key={action} value={action === 'All Actions' ? 'all' : action.toLowerCase()}>
-                      {action}
-                    </SelectItem>
-                  ))}
+                  <SelectItem value="all">All Actions</SelectItem>
+                  <SelectItem value="Vacancy">Vacancy</SelectItem>
+                  <SelectItem value="Assessment">Assessment</SelectItem>
+                  <SelectItem value="Interview">Interview</SelectItem>
+                  <SelectItem value="User">User</SelectItem>
+                  <SelectItem value="System">System</SelectItem>
                 </SelectContent>
               </Select>
             </div>
-            
+
             <div className="space-y-2">
               <Label htmlFor="date-filter">Date Range</Label>
               <Select value={filterDate} onValueChange={setFilterDate}>
@@ -293,10 +239,10 @@ const ActivityLog: React.FC = () => {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
+                  <SelectItem value="all">All Time</SelectItem>
                   <SelectItem value="today">Today</SelectItem>
                   <SelectItem value="last7days">Last 7 days</SelectItem>
                   <SelectItem value="last30days">Last 30 days</SelectItem>
-                  <SelectItem value="last3months">Last 3 months</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -309,43 +255,82 @@ const ActivityLog: React.FC = () => {
         <CardHeader>
           <CardTitle>Activity Logs</CardTitle>
           <CardDescription>
-            Showing {filteredLogs.length} of {logs.length} log entries
+            Showing {logsData?.items?.length || 0} of {logsData?.totalCount || 0} log entries
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Timestamp</TableHead>
-                <TableHead>Action</TableHead>
-                <TableHead>User</TableHead>
-                <TableHead>Details</TableHead>
-                <TableHead>IP Address</TableHead>
-                <TableHead>Severity</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {filteredLogs.map((log) => (
-                <TableRow key={log.id}>
-                  <TableCell className="text-sm text-muted-foreground">
-                    {log.timestamp}
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex items-center gap-2">
-                      {getActionIcon(log.actionType)}
-                      <span className="font-medium">{log.action}</span>
-                    </div>
-                  </TableCell>
-                  <TableCell>{log.user}</TableCell>
-                  <TableCell className="max-w-md truncate">{log.details}</TableCell>
-                  <TableCell className="text-sm text-muted-foreground">
-                    {log.ipAddress}
-                  </TableCell>
-                  <TableCell>{getSeverityBadge(log.severity)}</TableCell>
+          <div className="rounded-md border">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Timestamp</TableHead>
+                  <TableHead>Action</TableHead>
+                  <TableHead>User</TableHead>
+                  <TableHead>Details</TableHead>
+                  <TableHead>IP Address</TableHead>
+                  <TableHead>Severity</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+              </TableHeader>
+              <TableBody>
+                {loading ? (
+                  <TableRow>
+                    <TableCell colSpan={6} className="h-24 text-center">
+                      Loading logs...
+                    </TableCell>
+                  </TableRow>
+                ) : logsData?.items?.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={6} className="h-24 text-center">
+                      No logs found.
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  logsData?.items?.map((log: LogEntry) => (
+                    <TableRow key={log.id}>
+                      <TableCell className="text-sm text-muted-foreground whitespace-nowrap">
+                        <div className="flex flex-col">
+                          <span>{new Date(log.timestamp).toLocaleString()}</span>
+                          <span className="text-xs text-muted-foreground">{log.timeAgo}</span>
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex items-center gap-2">
+                          {getActionIcon(log.actionType)}
+                          <span className="font-medium">{log.action}</span>
+                        </div>
+                      </TableCell>
+                      <TableCell>{log.userName}</TableCell>
+                      <TableCell className="max-w-md truncate" title={log.details}>{log.details}</TableCell>
+                      <TableCell className="text-sm text-muted-foreground">
+                        {log.ipAddress}
+                      </TableCell>
+                      <TableCell>{getSeverityBadge(log.severity)}</TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
+          </div>
+
+          <div className="flex items-center justify-end space-x-2 py-4">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setPage(page - 1)}
+              disabled={page <= 1 || loading}
+            >
+              Previous
+            </Button>
+            <div className="text-sm font-medium">Page {page} of {logsData?.totalPages || 1}</div>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setPage(page + 1)}
+              disabled={page >= (logsData?.totalPages || 1) || loading}
+            >
+              Next
+            </Button>
+          </div>
         </CardContent>
       </Card>
     </div>

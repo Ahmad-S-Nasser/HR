@@ -1,3 +1,4 @@
+using Application.Services.ActivityLogger;
 using Microsoft.Extensions.DependencyInjection;
 using System.Reflection;
 
@@ -15,7 +16,8 @@ public static class ConfigureServices
 
         // Application layer service interfaces are registered here
         // Implementations will be provided by Infrastructure layer
-        
+        services.AddScoped<IActivityLoggerService, ActivityLoggerService>();
+
         return services;
     }
 }

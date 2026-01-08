@@ -1,0 +1,63 @@
+using Application.Common.Interfaces;
+using Domain.Common;
+using Domain.Models;
+using Infrastructure;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Logging;
+using System;
+using System.Security.Claims;
+using System.Threading.Tasks;
+
+namespace Application.Services.ActivityLogger
+{
+    public class ActivityLoggerService : IActivityLoggerService
+    {
+        private readonly ApplicationDbContext _context;
+        private readonly IHttpContextAccessor _httpContextAccessor;
+        private readonly ILogger<ActivityLoggerService> _logger;
+
+        public ActivityLoggerService(
+            ApplicationDbContext context,
+            IHttpContextAccessor httpContextAccessor,
+            ILogger<ActivityLoggerService> logger)
+        {
+            _context = context;
+            _httpContextAccessor = httpContextAccessor;
+            _logger = logger;
+        }
+
+        public async Task LogAsync(string action, ActivityLogActionType actionType, string details, 
+                                 ActivityLogSeverity severity = ActivityLogSeverity.Low, string? entityId = null, string? entityType = null)
+        {
+            try
+            {
+                var user = _httpContextAccessor.HttpContext?.User;
+                var userId = user?.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? user?.FindFirst("sub")?.Value;
+                var userName = user?.Identity?.Name ?? "System";
+                var ipAddress = _httpContextAccessor.HttpContext?.Connection?.RemoteIpAddress?.ToString();
+
+                var log = new ActivityLog
+                {
+                    Action = action,
+                    ActionType = actionType,
+                    UserId = userId,
+                    UserName = userName,
+                    Details = details,
+                    IpAddress = ipAddress,
+                    Severity = severity,
+                    Timestamp = DateTime.UtcNow,
+                    EntityId = entityId,
+                    EntityType = entityType
+                };
+
+                _context.ActivityLogs.Add(log);
+                await _context.SaveChangesAsync();
+            }
+            catch (Exception ex)
+            {
+                // We don't want activity logging to break the application flow
+                _logger.LogError(ex, "Failed to create activity log");
+            }
+        }
+    }
+}
