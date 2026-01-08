@@ -3,7 +3,9 @@ import {
     LoginRequest,
     RegisterRequest,
     LoginCommandResult,
-    RegisterCommandResult
+    RegisterCommandResult,
+    BaseCommandResult,
+    BaseQueryResult
 } from './types';
 
 export const authApi = {
@@ -25,44 +27,56 @@ export const authApi = {
     },
 
     // Get current user info/profile
-    getUserInfo: async (id?: string): Promise<{ isSuccess: boolean; userInfo?: any; errors?: string[] }> => {
+    getUserInfo: async (id?: string): Promise<{ isSuccess: boolean; userInfo?: any; errors?: string[]; errorCode?: string }> => {
         const response = await apiClient.get('api/Users/GetUserInfo', { params: { id } });
         return response.data;
     },
 
     // Update user profile/settings
-    updateProfile: async (data: any): Promise<{ isSuccess: boolean; errors?: string[] }> => {
+    updateProfile: async (data: any): Promise<BaseCommandResult> => {
         const response = await apiClient.put('api/Users/UpdateUser', data);
         return response.data;
     },
 
     // Logout from all devices
-    logoutAllDevices: async (userId: string): Promise<{ isSuccess: boolean; errors?: string[] }> => {
+    logoutAllDevices: async (userId: string): Promise<BaseCommandResult> => {
         const response = await apiClient.post('api/Users/LogoutAllDevices', { id: userId });
         return response.data;
     },
 
     // Deactivate account
-    deactivateAccount: async (): Promise<{ isSuccess: boolean; errors?: string[] }> => {
+    deactivateAccount: async (): Promise<BaseCommandResult> => {
         const response = await apiClient.post('api/Users/DeactivateUser', {});
         return response.data;
     },
 
     // Delete account
-    deleteAccount: async (userId: string): Promise<{ isSuccess: boolean; errors?: string[] }> => {
+    deleteAccount: async (userId: string): Promise<BaseCommandResult> => {
         const response = await apiClient.delete(`api/Users/DeleteUser`, { params: { userId } });
         return response.data;
     },
 
     // Export user data
-    exportUserData: async (): Promise<{ isSuccess: boolean; jsonData?: string; errors?: string[] }> => {
+    exportUserData: async (): Promise<{ isSuccess: boolean; jsonData?: string; errors?: string[]; errorCode?: string }> => {
         const response = await apiClient.get('api/Users/ExportUserData');
         return response.data;
     },
 
     // Change Password
-    changePassword: async (data: any): Promise<{ isSuccess: boolean; errors?: string[] }> => {
+    changePassword: async (data: any): Promise<BaseCommandResult> => {
         const response = await apiClient.post('api/Users/ChangePassword', data);
+        return response.data;
+    },
+
+    // Upload Profile Image
+    uploadProfileImage: async (file: File): Promise<{ isSuccess: boolean; imageUrl?: string; errors?: string[] }> => {
+        const formData = new FormData();
+        formData.append('Image', file);
+        const response = await apiClient.post('api/Users/UploadProfileImage', formData, {
+            headers: {
+                'Content-Type': 'multipart/form-data',
+            },
+        });
         return response.data;
     }
 };

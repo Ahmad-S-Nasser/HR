@@ -172,9 +172,15 @@ const Settings: React.FC = () => {
         });
         if (refreshUser) refreshUser();
       } else {
+        const errorMsg = response.errorCode === 'DuplicateEmail'
+          ? "This email address is already in use."
+          : response.errorCode === 'DuplicatePhoneNumber'
+            ? "This phone number is already registered to another account."
+            : response.errors?.[0] || "Could not save changes.";
+
         toast({
           title: "Update failed",
-          description: response.errors?.[0] || "Could not save changes.",
+          description: errorMsg,
           variant: "destructive",
         });
       }

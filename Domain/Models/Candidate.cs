@@ -14,6 +14,12 @@ namespace Domain.Models
         public string? Email { get; set; }  // Email extracted from CV to match with users
         public int Rating { get; set; }
         public string Match { get; set; }
+        
+        // Profile Fields
+        public string? Title { get; set; }
+        public string? Summary { get; set; }
+        public string? Location { get; set; }
+        public string? Phone { get; set; }
 
         // Link to system user
         public string? UserId { get; set; }
@@ -24,5 +30,10 @@ namespace Domain.Models
 
         public virtual CandidateCv CandidateCv { get; set; }
         public virtual TopCandidate TopCandidate { get; set; }
+
+        public virtual ICollection<CandidateExperience> Experience { get; set; } = new List<CandidateExperience>();
+        public virtual ICollection<CandidateEducation> Education { get; set; } = new List<CandidateEducation>();
+        public virtual ICollection<CandidateSkill> Skills { get; set; } = new List<CandidateSkill>();
+        public virtual ICollection<CandidateCertificate> Certificates { get; set; } = new List<CandidateCertificate>();
     }
 }

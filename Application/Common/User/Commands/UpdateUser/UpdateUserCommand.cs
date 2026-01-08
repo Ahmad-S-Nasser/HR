@@ -203,7 +203,7 @@ namespace Application.Common.User.Commands.UpdateUser
                     }
                     if(request.Images != null)
                     {
-                        await _attachmentService.UploadFilesAsync(Path.Combine("profiles",request.Id),request.Images);
+                        await _attachmentService.UploadFilesAsync(Path.Combine("profiles/pic",request.Id),request.Images);
                     }
 
                     await trans.CommitAsync(cancellationToken);

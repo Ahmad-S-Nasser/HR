@@ -19,7 +19,7 @@ import { toast } from 'sonner';
 const Navbar: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { isAuthenticated, logout, hasRole } = useAuth();
+  const { isAuthenticated, logout, hasRole, user } = useAuth();
   const isCandidate = hasRole('Candidate');
 
   const isActive = (path: string) => {
@@ -111,9 +111,18 @@ const Navbar: React.FC = () => {
                 <Button
                   variant="ghost"
                   size="sm"
-                  onClick={() => navigate('/settings')}
+                  onClick={() => navigate('/profile')}
                 >
                   <User className="h-4 w-4 mr-2" />
+                  {isAuthenticated ? (user?.name || 'Profile') : 'Profile'}
+                </Button>
+
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => navigate('/settings')}
+                >
+                  <Settings className="h-4 w-4 mr-2" />
                   Settings
                 </Button>
 
@@ -164,6 +173,16 @@ const Navbar: React.FC = () => {
               <span className="text-xs mt-1">{item.label}</span>
             </Button>
           ))}
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => navigate('/profile')}
+            className={`flex flex-col h-auto py-2 px-3 ${isActive('/profile') ? 'text-primary' : 'text-muted-foreground'
+              }`}
+          >
+            <User className="h-4 w-4" />
+            <span className="text-xs mt-1">Profile</span>
+          </Button>
           <Button
             variant="ghost"
             size="sm"

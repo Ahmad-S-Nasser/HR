@@ -94,4 +94,10 @@ public class UsersController : ControllerBase
     {
         return await _mediator.Send(new ExportUserDataQuery());
     }
+
+    [HttpPost("UploadProfileImage")]
+    public async Task<ActionResult<Application.Common.User.Commands.UploadProfileImage.UploadProfileImageCommandResult>> UploadProfileImage([FromForm] Application.Common.User.Commands.UploadProfileImage.UploadProfileImageCommand command)
+    {
+        return await _mediator.Send(command);
+    }
 }

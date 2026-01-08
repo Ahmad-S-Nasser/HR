@@ -146,6 +146,10 @@ public class ApplicationDbContext : ApiAuthorizationDbContext<ApplicationUser>
     public DbSet<JobApplication> JobApplications { get; set; }
     public DbSet<SystemSetting> SystemSettings { get; set; }
     public DbSet<Company> Companies { get; set; }
+    public DbSet<CandidateExperience> CandidateExperiences { get; set; }
+    public DbSet<CandidateEducation> CandidateEducations { get; set; }
+    public DbSet<CandidateSkill> CandidateSkills { get; set; }
+    public DbSet<CandidateCertificate> CandidateCertificates { get; set; }
 
 
 }
