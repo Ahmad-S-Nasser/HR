@@ -40,22 +40,20 @@ namespace Application.Services.ActivityLogger
                 var userName = user?.Identity?.Name;
                 var ipAddress = _httpContextAccessor.HttpContext?.Connection?.RemoteIpAddress?.ToString();
 
-                // If userName is null (common with JWT), try to fetch from UserService
-                if (string.IsNullOrEmpty(userName) || userName == "System")
+                // Attempt to resolve user from UserService to get correct GUID and Username
+                try 
                 {
-                    try 
+                    var currentUser = await _userService.GetCurrentUserAsync();
+                    if (currentUser != null)
                     {
-                        var currentUser = await _userService.GetCurrentUserAsync();
-                        if (currentUser != null)
-                        {
-                            userName = !string.IsNullOrEmpty(currentUser.Name) ? $"{currentUser.Name}" : currentUser.UserName;
-                            userId ??= currentUser.Id; // Fallback if userId was also missing
-                        }
+                        userName = currentUser.UserName;
+                        userId = currentUser.Id;
                     }
-                    catch 
-                    {
-                         // Provide fallback so we don't crash
-                    }
+                }
+                catch 
+                {
+                    // Fallback to claims if UserService fails
+                    if (string.IsNullOrEmpty(userName)) userName = "System";
                 }
 
                 userName ??= "System";
