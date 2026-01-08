@@ -22,14 +22,18 @@ apiClient.interceptors.request.use((config) => {
     return config;
 });
 
-// Response interceptor for handling 401s (optional but good practice)
+// Response interceptor for handling 401s
 apiClient.interceptors.response.use(
     (response) => response,
     (error) => {
         if (error.response?.status === 401) {
-            // Optional: Redirect to login or clear token if 401 occurs
-            // localStorage.removeItem('authToken');
-            // window.location.href = '/login'; 
+            // Clear token and redirect to login if 401 occurs
+            localStorage.removeItem('authToken');
+
+            // Check if we're already on the login page to avoid redirect loops
+            if (!window.location.pathname.includes('/login')) {
+                window.location.href = '/login?expired=true';
+            }
         }
         return Promise.reject(error);
     }

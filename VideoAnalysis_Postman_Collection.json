@@ -1,0 +1,83 @@
+{
+    "info": {
+        "name": "Video Analysis API Tests",
+        "description": "Collection for testing the Python AI Video Analysis service",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "item": [
+        {
+            "name": "Analyze Frame",
+            "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                    "mode": "formdata",
+                    "formdata": [
+                        {
+                            "key": "file",
+                            "type": "file",
+                            "src": [],
+                            "description": "Upload an image file (JPG/PNG) to analyze"
+                        }
+                    ]
+                },
+                "url": {
+                    "raw": "http://hxl.global:8002/analyze-frame",
+                    "protocol": "http",
+                    "host": [
+                        "hxl",
+                        "global"
+                    ],
+                    "port": "8002",
+                    "path": [
+                        "analyze-frame"
+                    ]
+                },
+                "description": "Analyzes a video frame for face detection, emotion recognition, and attention scoring"
+            },
+            "response": []
+        },
+        {
+            "name": "Health Check (if available)",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "http://hxl.global:8002/health",
+                    "protocol": "http",
+                    "host": [
+                        "hxl",
+                        "global"
+                    ],
+                    "port": "8002",
+                    "path": [
+                        "health"
+                    ]
+                },
+                "description": "Check if the Python AI service is running"
+            },
+            "response": []
+        },
+        {
+            "name": "Root Endpoint",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "http://hxl.global:8002/",
+                    "protocol": "http",
+                    "host": [
+                        "hxl",
+                        "global"
+                    ],
+                    "port": "8002",
+                    "path": [
+                        ""
+                    ]
+                },
+                "description": "Check the root endpoint of the service"
+            },
+            "response": []
+        }
+    ]
+}
