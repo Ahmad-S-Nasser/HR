@@ -1,4 +1,5 @@
-﻿using Application.Utilities.Models;
+﻿using Application.Services.ActivityLogger;
+using Application.Utilities.Models;
 using Infrastructure;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -21,10 +22,12 @@ namespace Application.Jobs.Commands.DeleteJob
     public class DeleteJobCommandHandler : IRequestHandler<DeleteJobCommand, DeleteJobCommandResult>
     {
         private readonly ApplicationDbContext _context;
+        private readonly IActivityLoggerService _logger;
 
-        public DeleteJobCommandHandler(ApplicationDbContext context)
+        public DeleteJobCommandHandler(ApplicationDbContext context, IActivityLoggerService logger)
         {
             this._context = context;
+            this._logger = logger;
         }
         public async Task<DeleteJobCommandResult> Handle(DeleteJobCommand request, CancellationToken cancellationToken)
         {
@@ -42,6 +45,14 @@ namespace Application.Jobs.Commands.DeleteJob
                 }  
                 _context.Job.Remove(job);
                 await _context.SaveChangesAsync();
+
+                await _logger.LogAsync(
+                     action: "Deleted Job",
+                     actionType: Domain.Common.ActivityLogActionType.Vacancy,
+                     details: $"Deleted job '{job.Title}'",
+                     entityId: job.Id.ToString()
+                 );
+
                 return new DeleteJobCommandResult
                 {
                     IsSuccess = true,

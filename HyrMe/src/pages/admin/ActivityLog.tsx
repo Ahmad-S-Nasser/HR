@@ -99,10 +99,49 @@ const ActivityLog: React.FC = () => {
   const handleExport = async () => {
     try {
       toast.info('Export started...');
-      // Implement basic export or use the API endpoint
-      // await activityLogsApi.exportLogs({});
-      toast.success('Export logic to be implemented!');
+
+      const today = new Date();
+      let startDateStr = undefined;
+      let endDateStr = undefined;
+
+      if (filterDate === 'today') {
+        startDateStr = today.toISOString().split('T')[0];
+        endDateStr = new Date(today.setHours(23, 59, 59, 999)).toISOString();
+      } else if (filterDate === 'last7days') {
+        const d = new Date();
+        d.setDate(d.getDate() - 7);
+        startDateStr = d.toISOString();
+      } else if (filterDate === 'last30days') {
+        const d = new Date();
+        d.setDate(d.getDate() - 30);
+        startDateStr = d.toISOString();
+      }
+
+      const params = {
+        searchTerm: searchTerm || undefined,
+        userId: filterUser !== 'all' ? filterUser : undefined,
+        actionType: filterAction !== 'all' ? filterAction : undefined,
+        startDate: startDateStr,
+        endDate: endDateStr
+      };
+
+      const blob = await activityLogsApi.exportLogs(params);
+
+      // Create download link
+      const url = window.URL.createObjectURL(new Blob([blob]));
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `activity-logs-${new Date().toISOString().split('T')[0]}.csv`);
+      document.body.appendChild(link);
+      link.click();
+
+      // Cleanup
+      link.parentNode?.removeChild(link);
+      window.URL.revokeObjectURL(url);
+
+      toast.success('Export completed successfully');
     } catch (error) {
+      console.error('Export failed:', error);
       toast.error('Export failed');
     }
   };

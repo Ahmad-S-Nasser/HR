@@ -1,4 +1,5 @@
-﻿using Application.Utilities.Models;
+﻿using Application.Services.ActivityLogger;
+using Application.Utilities.Models;
 using Domain.Models;
 using Infrastructure;
 using MediatR;
@@ -25,10 +26,12 @@ namespace Application.Jobs.Commands.ChangeJobStatus
     public class ChangeJobStatusCommandHandler : IRequestHandler<ChangeJobStatusCommand, ChangeJobStatusCommandResult>
     {
         private readonly ApplicationDbContext _context;
+        private readonly IActivityLoggerService _logger;
 
-        public ChangeJobStatusCommandHandler(ApplicationDbContext context)
+        public ChangeJobStatusCommandHandler(ApplicationDbContext context, IActivityLoggerService logger)
         {
             this._context = context;
+            this._logger = logger;
         }
         public async Task<ChangeJobStatusCommandResult> Handle(ChangeJobStatusCommand request, CancellationToken cancellationToken)
         {
@@ -53,6 +56,14 @@ namespace Application.Jobs.Commands.ChangeJobStatus
                 await _context.SaveChangesAsync();
 
                 // create container if status == published if not exists
+
+                await _logger.LogAsync(
+                     action: "Changed Job Status",
+                     actionType: Domain.Common.ActivityLogActionType.Vacancy,
+                     details: $"Changed job '{job.Title}' status to {request.Status}",
+                     entityId: job.Id.ToString()
+                 );
+
                 return new ChangeJobStatusCommandResult
                 {
                     IsSuccess = true,

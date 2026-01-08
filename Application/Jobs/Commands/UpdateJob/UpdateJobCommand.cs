@@ -1,4 +1,5 @@
-﻿using Application.Utilities.Models;
+﻿using Application.Services.ActivityLogger;
+using Application.Utilities.Models;
 using Domain.Models;
 using Infrastructure;
 using MediatR;
@@ -50,10 +51,12 @@ namespace Application.Jobs.Commands.UpdateJob
     public class UpdateJobCommandHandler : IRequestHandler<UpdateJobCommand, UpdateJobCommandResult>
     {
         private readonly ApplicationDbContext _context;
+        private readonly IActivityLoggerService _logger;
 
-        public UpdateJobCommandHandler(ApplicationDbContext context)
+        public UpdateJobCommandHandler(ApplicationDbContext context, IActivityLoggerService logger)
         {
             this._context = context;
+            this._logger = logger;
         }
 
         public async Task<UpdateJobCommandResult> Handle(UpdateJobCommand request, CancellationToken cancellationToken)
@@ -150,6 +153,13 @@ namespace Application.Jobs.Commands.UpdateJob
 
                 _context.Job.Update(job);
                 await _context.SaveChangesAsync();
+
+                await _logger.LogAsync(
+                     action: "Updated Job",
+                     actionType: Domain.Common.ActivityLogActionType.Vacancy,
+                     details: $"Updated job '{job.Title}'",
+                     entityId: job.Id.ToString()
+                 );
 
                 return new UpdateJobCommandResult
                 {

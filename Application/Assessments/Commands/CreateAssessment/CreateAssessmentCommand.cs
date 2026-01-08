@@ -1,4 +1,5 @@
 using Application.Services.UserService;
+using Application.Services.ActivityLogger;
 using Application.Utilities.Models;
 using Domain.Models;
 using Infrastructure;
@@ -26,11 +27,13 @@ namespace Application.Assessments.Commands.CreateAssessment
     {
         private readonly ApplicationDbContext _context;
         private readonly IUserService _userService;
+        private readonly IActivityLoggerService _logger;
 
-        public CreateAssessmentCommandHandler(ApplicationDbContext context, IUserService userService)
+        public CreateAssessmentCommandHandler(ApplicationDbContext context, IUserService userService, IActivityLoggerService logger)
         {
             _context = context;
             _userService = userService;
+            _logger = logger;
         }
 
         public async Task<CreateAssessmentCommandResult> Handle(CreateAssessmentCommand request, CancellationToken cancellationToken)
@@ -67,6 +70,13 @@ namespace Application.Assessments.Commands.CreateAssessment
 
                 await _context.Assessments.AddAsync(assessment, cancellationToken);
                 await _context.SaveChangesAsync(cancellationToken);
+
+                await _logger.LogAsync(
+                     action: "Created Assessment",
+                     actionType:Domain.Common.ActivityLogActionType.Assessment,
+                     details: $"Created assessment '{assessment.Title}'",
+                     entityId: assessment.Id.ToString()
+                 );
 
                 return new CreateAssessmentCommandResult
                 {
