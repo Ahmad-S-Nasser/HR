@@ -37,33 +37,27 @@ namespace Application.Services.ActivityLogger
             {
                 var user = _httpContextAccessor.HttpContext?.User;
                 var userId = user?.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? user?.FindFirst("sub")?.Value;
-                var userName = user?.Identity?.Name;
                 var ipAddress = _httpContextAccessor.HttpContext?.Connection?.RemoteIpAddress?.ToString();
 
-                // Attempt to resolve user from UserService to get correct GUID and Username
+                // Attempt to resolve user from UserService to get correct GUID
                 try 
                 {
                     var currentUser = await _userService.GetCurrentUserAsync();
                     if (currentUser != null)
                     {
-                        userName = currentUser.UserName;
                         userId = currentUser.Id;
                     }
                 }
                 catch 
                 {
                     // Fallback to claims if UserService fails
-                    if (string.IsNullOrEmpty(userName)) userName = "System";
                 }
-
-                userName ??= "System";
 
                 var log = new ActivityLog
                 {
                     Action = action,
                     ActionType = actionType,
                     UserId = userId,
-                    UserName = userName,
                     Details = details,
                     IpAddress = ipAddress,
                     Severity = severity,

@@ -32,14 +32,14 @@ namespace Application.ActivityLogs.Queries.GetActivityLogs
 
         public async Task<BaseQueryResult<BasePaginatedList<ActivityLogDto>>> Handle(GetActivityLogsQuery request, CancellationToken cancellationToken)
         {
-            var query = _context.ActivityLogs.AsNoTracking().AsQueryable();
+            var query = _context.ActivityLogs.AsNoTracking().Include(x => x.User).AsQueryable();
 
             if (!string.IsNullOrWhiteSpace(request.SearchTerm))
             {
                 var term = request.SearchTerm.ToLower();
                 query = query.Where(l => l.Action.ToLower().Contains(term) || 
                                        l.Details.ToLower().Contains(term) || 
-                                       l.UserName.ToLower().Contains(term));
+                                       (l.User != null && l.User.UserName.ToLower().Contains(term)));
             }
 
             if (!string.IsNullOrWhiteSpace(request.UserId) && request.UserId != "all")
@@ -73,7 +73,7 @@ namespace Application.ActivityLogs.Queries.GetActivityLogs
                 Action = l.Action,
                 ActionType = l.ActionType.ToString(),
                 UserId = l.UserId,
-                UserName = l.UserName,
+                UserName = l.User != null ? l.User.UserName : "System",
                 Details = l.Details,
                 IpAddress = l.IpAddress,
                 Severity = l.Severity.ToString(),

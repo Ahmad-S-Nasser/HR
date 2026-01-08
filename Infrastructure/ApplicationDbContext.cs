@@ -111,6 +111,12 @@ public class ApplicationDbContext : ApiAuthorizationDbContext<ApplicationUser>
             .OnDelete(DeleteBehavior.Cascade);
 
 
+        modelBuilder.Entity<ActivityLog>()
+            .HasOne(a => a.User)
+            .WithMany()
+            .HasForeignKey(a => a.UserId)
+            .OnDelete(DeleteBehavior.SetNull);
+
         base.OnModelCreating(modelBuilder);
     }
     
@@ -151,6 +157,8 @@ public class ApplicationDbContext : ApiAuthorizationDbContext<ApplicationUser>
     public DbSet<CandidateSkill> CandidateSkills { get; set; }
     public DbSet<CandidateCertificate> CandidateCertificates { get; set; }
     public DbSet<ActivityLog> ActivityLogs { get; set; }
+
+
 
 
 }
