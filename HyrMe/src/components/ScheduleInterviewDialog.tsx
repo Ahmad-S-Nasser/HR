@@ -22,6 +22,7 @@ import { Calendar, Loader2, Plus, X } from 'lucide-react';
 import { interviewsApi } from '@/services/api/interviewsApi';
 import { toast } from 'sonner';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { isValidEmail, cn } from '@/lib/utils';
 
 interface ScheduleInterviewDialogProps {
     open: boolean;
@@ -61,6 +62,7 @@ const ScheduleInterviewDialog: React.FC<ScheduleInterviewDialogProps> = ({
     const [interviewers, setInterviewers] = useState<Interviewer[]>([
         { name: '', role: '', email: '' }
     ]);
+    const [validationErrors, setValidationErrors] = useState<{ interviewers: { [key: number]: string } }>({ interviewers: {} });
 
     const createInterviewMutation = useMutation({
         mutationFn: async (data: any) => {
@@ -118,6 +120,20 @@ const ScheduleInterviewDialog: React.FC<ScheduleInterviewDialogProps> = ({
             return;
         }
 
+        const ivErrors: { [key: number]: string } = {};
+        interviewers.forEach((interviewer, index) => {
+            if (interviewer.email && !isValidEmail(interviewer.email)) {
+                ivErrors[index] = "Invalid email";
+            }
+        });
+
+        if (Object.keys(ivErrors).length > 0) {
+            setValidationErrors({ interviewers: ivErrors });
+            toast.error('Please fix the invalid interviewer emails.');
+            return;
+        }
+        setValidationErrors({ interviewers: {} });
+
         createInterviewMutation.mutate(formData);
     };
 
@@ -133,6 +149,13 @@ const ScheduleInterviewDialog: React.FC<ScheduleInterviewDialogProps> = ({
         const updated = [...interviewers];
         updated[index][field] = value;
         setInterviewers(updated);
+        if (field === 'email' && validationErrors.interviewers[index]) {
+            setValidationErrors(prev => {
+                const newIvErrors = { ...prev.interviewers };
+                delete newIvErrors[index];
+                return { ...prev, interviewers: newIvErrors };
+            });
+        }
     };
 
     return (
@@ -250,12 +273,16 @@ const ScheduleInterviewDialog: React.FC<ScheduleInterviewDialogProps> = ({
                                         value={interviewer.role}
                                         onChange={(e) => updateInterviewer(index, 'role', e.target.value)}
                                     />
-                                    <Input
-                                        type="email"
-                                        placeholder="Email"
-                                        value={interviewer.email}
-                                        onChange={(e) => updateInterviewer(index, 'email', e.target.value)}
-                                    />
+                                    <div className="space-y-1">
+                                        <Input
+                                            type="email"
+                                            placeholder="Email"
+                                            className={cn(validationErrors.interviewers[index] && "border-destructive focus-visible:ring-destructive")}
+                                            value={interviewer.email}
+                                            onChange={(e) => updateInterviewer(index, 'email', e.target.value)}
+                                        />
+                                        {validationErrors.interviewers[index] && <p className="text-[10px] text-destructive">{validationErrors.interviewers[index]}</p>}
+                                    </div>
                                 </div>
                                 {interviewers.length > 1 && (
                                     <Button

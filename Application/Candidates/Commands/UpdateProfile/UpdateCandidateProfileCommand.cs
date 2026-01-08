@@ -7,6 +7,7 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Identity;
 using Domain.Models;
 using System.IdentityModel.Tokens.Jwt;
+using System.Text.RegularExpressions;
 
 namespace Application.Candidates.Commands.UpdateProfile
 {
@@ -103,6 +104,13 @@ namespace Application.Candidates.Commands.UpdateProfile
 
                 if (request.Phone != null)
                 {
+                    // Basic phone validation regex
+                    var phoneRegex = new Regex(@"^\+?[0-9][0-9\s.-]{8,14}$");
+                    if (!phoneRegex.IsMatch(request.Phone.Trim()))
+                    {
+                        return new UpdateCandidateProfileCommandResult { IsSuccess = false, ErrorCode = Domain.Common.ErrorCode.InvalidPhoneNumber, Errors = { "Invalid phone number format" } };
+                    }
+
                     if (await _userManager.Users.AnyAsync(x => x.PhoneNumber == request.Phone.Trim() && userId != x.Id, cancellationToken))
                     {
                         return new UpdateCandidateProfileCommandResult { IsSuccess = false, ErrorCode = Domain.Common.ErrorCode.DuplicatePhoneNumber, Errors = { "Phone number already in use" } };

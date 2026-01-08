@@ -42,9 +42,8 @@ namespace Application.Common.User.Commands.Register
         //[Required(ErrorMessage = nameof(ErrorCode.FieldRequired), AllowEmptyStrings = false)]// optional
 
 
-        //[Required(ErrorMessage = nameof(ErrorCode.FieldRequired), AllowEmptyStrings = false)]
-        //[Phone(ErrorMessage = nameof(ErrorCode.InvalidPhoneNumber))]
-        //[RegularExpression(@"^\+?[0-9][0-9\s.-]{8,14}$", ErrorMessage = nameof(ErrorCode.InvalidPhoneNumber))]
+        [Phone(ErrorMessage = nameof(ErrorCode.InvalidPhoneNumber))]
+        [RegularExpression(@"^\+?[0-9][0-9\s.-]{8,14}$", ErrorMessage = nameof(ErrorCode.InvalidPhoneNumber))]
         public string? PhoneNumber { get; set; }
         
         public Guid? CompanyId { get; set; }

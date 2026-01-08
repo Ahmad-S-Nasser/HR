@@ -40,6 +40,7 @@ import { useNavigate } from 'react-router-dom';
 import Navbar from '@/components/Navbar';
 import { aiApi, candidatesApi, authApi } from '@/services/api';
 import { API_BASE_URL_EXPORT } from '@/services/api/apiClient';
+import { isValidEmail, isValidPhone, cn } from '@/lib/utils';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/components/ui/use-toast';
 
@@ -58,6 +59,7 @@ const Profile: React.FC = () => {
   const imageInputRef = React.useRef<HTMLInputElement>(null);
   const [selectedImageFile, setSelectedImageFile] = useState<File | null>(null);
   const [imagePreviewUrl, setImagePreviewUrl] = useState<string | null>(null);
+  const [validationErrors, setValidationErrors] = useState<{ email?: string; phone?: string }>({});
 
   const [personalInfo, setPersonalInfo] = useState({
     firstName: '',
@@ -293,6 +295,26 @@ const Profile: React.FC = () => {
   };
 
   const handleSaveChanges = async () => {
+    // Validate email and phone
+    const errors: { email?: string; phone?: string } = {};
+    if (!isValidEmail(personalInfo.email)) {
+      errors.email = "Please enter a valid email address.";
+    }
+    if (personalInfo.phone && !isValidPhone(personalInfo.phone)) {
+      errors.phone = "Please enter a valid phone number.";
+    }
+
+    if (Object.keys(errors).length > 0) {
+      setValidationErrors(errors);
+      toast({
+        title: "Validation Error",
+        description: "Please fix the errors before saving.",
+        variant: "destructive"
+      });
+      return;
+    }
+    setValidationErrors({});
+
     try {
       setIsSaving(true);
 
@@ -895,17 +917,27 @@ const Profile: React.FC = () => {
                       <Input
                         id="email"
                         type="email"
+                        className={cn(validationErrors.email && "border-destructive focus-visible:ring-destructive")}
                         value={personalInfo.email}
-                        onChange={(e) => handlePersonalInfoChange('email', e.target.value)}
+                        onChange={(e) => {
+                          handlePersonalInfoChange('email', e.target.value);
+                          if (validationErrors.email) setValidationErrors(prev => ({ ...prev, email: undefined }));
+                        }}
                       />
+                      {validationErrors.email && <p className="text-xs text-destructive mt-1">{validationErrors.email}</p>}
                     </div>
                     <div>
                       <Label htmlFor="phone">Phone Number</Label>
                       <Input
                         id="phone"
+                        className={cn(validationErrors.phone && "border-destructive focus-visible:ring-destructive")}
                         value={personalInfo.phone}
-                        onChange={(e) => handlePersonalInfoChange('phone', e.target.value)}
+                        onChange={(e) => {
+                          handlePersonalInfoChange('phone', e.target.value);
+                          if (validationErrors.phone) setValidationErrors(prev => ({ ...prev, phone: undefined }));
+                        }}
                       />
+                      {validationErrors.phone && <p className="text-xs text-destructive mt-1">{validationErrors.phone}</p>}
                     </div>
                     <div>
                       <Label htmlFor="location">Location</Label>

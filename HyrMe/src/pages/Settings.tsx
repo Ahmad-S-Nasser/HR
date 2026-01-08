@@ -33,6 +33,7 @@ import {
 import { authApi } from '@/services/api/authApi';
 import { useToast } from '@/components/ui/use-toast';
 import { useAuth } from '@/context/AuthContext';
+import { isValidEmail, isValidPhone, cn } from '@/lib/utils';
 
 const Settings: React.FC = () => {
   const navigate = useNavigate();
@@ -50,6 +51,7 @@ const Settings: React.FC = () => {
     confirmPassword: ''
   });
   const [passwordUpdating, setPasswordUpdating] = useState(false);
+  const [validationErrors, setValidationErrors] = useState<{ email?: string; phoneNumber?: string }>({});
 
   // Form State
   const [profileData, setProfileData] = useState({
@@ -149,6 +151,26 @@ const Settings: React.FC = () => {
       return;
     }
 
+    const errors: { email?: string; phoneNumber?: string } = {};
+    if (!isValidEmail(profileData.email)) {
+      errors.email = "Please enter a valid email address.";
+    }
+    if (profileData.phoneNumber && !isValidPhone(profileData.phoneNumber)) {
+      errors.phoneNumber = "Please enter a valid phone number.";
+    }
+
+    if (Object.keys(errors).length > 0) {
+      setValidationErrors(errors);
+      toast({
+        title: "Validation Error",
+        description: "Please fix the invalid fields before saving.",
+        variant: "destructive",
+      });
+      setSaving(false);
+      return;
+    }
+    setValidationErrors({});
+
     try {
       const updateData = {
         id: profileData.id,
@@ -224,10 +246,16 @@ const Settings: React.FC = () => {
       if (response.isSuccess) {
         toast({
           title: "Success",
-          description: "Your password has been changed successfully.",
+          description: "Your password has been changed successfully. Please log in again.",
         });
         setPasswordModalOpen(false);
         setPasswordData({ currentPassword: '', newPassword: '', confirmPassword: '' });
+
+        // Logout and redirect
+        setTimeout(() => {
+          logout();
+          navigate('/login');
+        }, 1500);
       } else {
         toast({
           title: "Update failed",
@@ -423,18 +451,28 @@ const Settings: React.FC = () => {
                     <Input
                       id="email"
                       type="email"
+                      className={cn(validationErrors.email && "border-destructive focus-visible:ring-destructive")}
                       value={profileData.email}
-                      onChange={(e) => setProfileData({ ...profileData, email: e.target.value })}
+                      onChange={(e) => {
+                        setProfileData({ ...profileData, email: e.target.value });
+                        if (validationErrors.email) setValidationErrors(prev => ({ ...prev, email: undefined }));
+                      }}
                     />
+                    {validationErrors.email && <p className="text-xs text-destructive mt-1">{validationErrors.email}</p>}
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="phone">Phone Number</Label>
                     <Input
                       id="phone"
                       type="tel"
+                      className={cn(validationErrors.phoneNumber && "border-destructive focus-visible:ring-destructive")}
                       value={profileData.phoneNumber}
-                      onChange={(e) => setProfileData({ ...profileData, phoneNumber: e.target.value })}
+                      onChange={(e) => {
+                        setProfileData({ ...profileData, phoneNumber: e.target.value });
+                        if (validationErrors.phoneNumber) setValidationErrors(prev => ({ ...prev, phoneNumber: undefined }));
+                      }}
                     />
+                    {validationErrors.phoneNumber && <p className="text-xs text-destructive mt-1">{validationErrors.phoneNumber}</p>}
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="name">Full Name</Label>

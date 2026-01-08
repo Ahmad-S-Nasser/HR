@@ -41,8 +41,7 @@ namespace Application.Common.User.Commands.UpdateUser
 
 
 
-        //[RegularExpression(@"^\+?[0-9][0-9\s.-]{8,14}$", ErrorMessage =nameof(ErrorCode.InvalidPhoneNumber))]
-        //[Required(ErrorMessage = nameof(ErrorCode.FieldRequired))]
+        [RegularExpression(@"^\+?[0-9][0-9\s.-]{8,14}$", ErrorMessage = nameof(ErrorCode.InvalidPhoneNumber))]
         public string? PhoneNumber { get; set; }
 
 
@@ -126,6 +125,17 @@ namespace Application.Common.User.Commands.UpdateUser
                     
                     if (!string.IsNullOrEmpty(request.Email))
                     {
+                        var emailAttr = new EmailAddressAttribute();
+                        if (!emailAttr.IsValid(request.Email))
+                        {
+                            await trans.RollbackAsync(cancellationToken);
+                            return new UpdateUserCommandResult()
+                            {
+                                ErrorCode = ErrorCode.InvalidEmailAddress,
+                                IsSuccess = false
+                            };
+                        }
+
                         if (await _userManager.Users.FirstOrDefaultAsync(x => x.Email.Trim().ToLower() == request.Email.Trim().ToLower() && userId != x.Id) != null)
                         {
                             await trans.RollbackAsync(cancellationToken);
