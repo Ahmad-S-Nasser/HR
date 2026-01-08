@@ -54,10 +54,10 @@ namespace Application.Common.User.Commands.ForgotPassword
                 var user = await _userManager.FindByEmailAsync(request.Email);
                 if (user == null)
                 {
+                    // Return success to prevent email enumeration
                     return new ForgotPasswordCommandResult
                     {
-                        ErrorCode = ErrorCode.UserNotFound,
-                        IsSuccess = false
+                        IsSuccess = true
                     };
                 }
 

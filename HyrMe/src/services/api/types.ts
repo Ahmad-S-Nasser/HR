@@ -236,6 +236,23 @@ export interface RegisterCommandResult extends BaseCommandResult {
     token?: string;
 }
 
+export interface ForgotPasswordRequest {
+    email: string;
+}
+
+export interface ForgotPasswordConfirmationRequest {
+    email: string;
+    token: string;
+    password: string;
+}
+
+export interface ForgotPasswordCommandResult extends BaseCommandResult {
+    token?: string; // For development/testing if needed
+}
+
+export interface ForgotPasswordConfirmationCommandResult extends BaseCommandResult {
+}
+
 export interface GetDashboardQueryResult extends BaseCommandResult {
     dashboard: GetDashboardVM;
 }

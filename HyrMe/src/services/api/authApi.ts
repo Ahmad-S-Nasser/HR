@@ -68,6 +68,18 @@ export const authApi = {
         return response.data;
     },
 
+    // Forgot Password - Send Code
+    forgotPassword: async (data: { email: string }): Promise<any> => {
+        const response = await apiClient.post('api/Users/ForgotPassword', data);
+        return response.data;
+    },
+
+    // Confirm Forgot Password - Reset
+    confirmForgotPassword: async (data: any): Promise<BaseCommandResult> => {
+        const response = await apiClient.post('api/Users/ConfirmForgotPassword', data);
+        return response.data;
+    },
+
     // Upload Profile Image
     uploadProfileImage: async (file: File): Promise<{ isSuccess: boolean; imageUrl?: string; errors?: string[] }> => {
         const formData = new FormData();

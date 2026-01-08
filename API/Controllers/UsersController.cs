@@ -1,5 +1,6 @@
 using Application.Common.User.Commands.ChangePassword;
 using Application.Common.User.Commands.ForgotPassword;
+using Application.Common.User.Commands.ForgotPasswordConfirmation;
 using Application.Common.User.Commands.Login;
 using Application.Common.User.Commands.Logout;
 using Application.Common.User.Commands.Register;
@@ -55,6 +56,13 @@ public class UsersController : ControllerBase
     [HttpPost("ForgotPassword")]
     [AllowAnonymous]
     public async Task<ActionResult<ForgotPasswordCommandResult>> ForgotPassword([FromBody] ForgotPasswordCommand command)
+    {
+        return await _mediator.Send(command);
+    }
+
+    [HttpPost("ConfirmForgotPassword")]
+    [AllowAnonymous]
+    public async Task<ActionResult<ForgotPasswordConfirmationCommandResult>> ConfirmForgotPassword([FromBody] ForgotPasswordConfirmationCommand command)
     {
         return await _mediator.Send(command);
     }
