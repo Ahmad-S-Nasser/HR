@@ -1,85 +1,104 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { 
-  BarChart, 
-  Bar, 
-  XAxis, 
-  YAxis, 
-  CartesianGrid, 
-  Tooltip, 
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
   ResponsiveContainer,
   PieChart,
   Pie,
   Cell
 } from 'recharts';
-import { 
-  TrendingUp, 
-  Clock, 
-  Users, 
-  Building2, 
-  Download, 
+import {
+  TrendingUp,
+  Clock,
+  Users,
+  Building2,
+  Download,
   Calendar,
   Target,
   Award,
   Activity
 } from 'lucide-react';
+import { insightsApi, DashboardInsights } from '@/services/api/insightsApi';
+import { toast } from 'sonner';
 
 const VacancyInsights: React.FC = () => {
-  const [timeRange, setTimeRange] = useState('last30days');
+  const [timeRange, setTimeRange] = useState('last6months');
+  const [loading, setLoading] = useState(false);
+  const [data, setData] = useState<DashboardInsights | null>(null);
 
-  // Mock data for charts
-  const vacancyStatusData = [
-    { name: 'Published', value: 15, color: '#10B981' },
-    { name: 'Draft', value: 8, color: '#F59E0B' },
-    { name: 'Closed', value: 12, color: '#6B7280' },
-    { name: 'On Hold', value: 3, color: '#EF4444' }
-  ];
+  const fetchInsights = async () => {
+    try {
+      setLoading(true);
+      const today = new Date();
+      let startDateStr = undefined;
+      let endDateStr = new Date().toISOString();
 
-  const departmentPerformance = [
-    { department: 'Engineering', vacancies: 12, hires: 8, avgTime: 21 },
-    { department: 'Sales', vacancies: 8, hires: 6, avgTime: 15 },
-    { department: 'Marketing', vacancies: 6, hires: 4, avgTime: 18 },
-    { department: 'HR', vacancies: 4, hires: 3, avgTime: 12 },
-    { department: 'Finance', vacancies: 3, hires: 2, avgTime: 25 }
-  ];
+      if (timeRange === 'last7days') {
+        const d = new Date();
+        d.setDate(d.getDate() - 7);
+        startDateStr = d.toISOString();
+      } else if (timeRange === 'last30days') {
+        const d = new Date();
+        d.setDate(d.getDate() - 30);
+        startDateStr = d.toISOString();
+      } else if (timeRange === 'last3months') {
+        const d = new Date();
+        d.setMonth(d.getMonth() - 3);
+        startDateStr = d.toISOString();
+      } else if (timeRange === 'last6months') {
+        const d = new Date();
+        d.setMonth(d.getMonth() - 6);
+        startDateStr = d.toISOString();
+      } else if (timeRange === 'lastyear') {
+        const d = new Date();
+        d.setFullYear(d.getFullYear() - 1);
+        startDateStr = d.toISOString();
+      }
 
-  const monthlyTrends = [
-    { month: 'Jan', published: 8, applications: 145, hires: 5 },
-    { month: 'Feb', published: 12, applications: 210, hires: 8 },
-    { month: 'Mar', published: 15, applications: 285, hires: 12 },
-    { month: 'Apr', published: 10, applications: 198, hires: 7 },
-    { month: 'May', published: 14, applications: 267, hires: 11 },
-    { month: 'Jun', published: 18, applications: 324, hires: 15 }
-  ];
+      const result = await insightsApi.getInsights({
+        startDate: startDateStr,
+        endDate: endDateStr
+      });
 
-  const hrAccountPerformance = [
-    { name: 'Sarah Johnson', vacancies: 12, applications: 145, hires: 8, avgTime: 18 },
-    { name: 'Mike Chen', vacancies: 8, applications: 98, hires: 6, avgTime: 22 },
-    { name: 'David Kim', vacancies: 10, applications: 132, hires: 7, avgTime: 20 },
-    { name: 'Lisa Rodriguez', vacancies: 6, applications: 67, hires: 4, avgTime: 15 }
-  ];
-
-  const overallStats = {
-    totalVacancies: 38,
-    totalApplications: 1567,
-    totalHires: 42,
-    avgTimeToHire: 19,
-    fillRate: 78,
-    activeVacancies: 23
+      if (result.isSuccess) {
+        setData(result.data);
+      }
+    } catch (error) {
+      console.error('Failed to fetch insights:', error);
+      toast.error('Failed to load dashboard insights');
+    } finally {
+      setLoading(false);
+    }
   };
+
+  useEffect(() => {
+    fetchInsights();
+  }, [timeRange]);
+
+  // Colors for charts
+  const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#8884d8'];
+
+  if (loading && !data) {
+    return <div className="p-6">Loading insights...</div>;
+  }
 
   return (
     <div className="p-6 space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-foreground">Vacancy Insights Dashboard</h1>
-          <p className="text-muted-foreground mt-2">Analytics and performance metrics across all vacancies</p>
+          <h1 className="text-3xl font-bold text-foreground">Insights Dashboard</h1>
+          <p className="text-muted-foreground mt-2">Analytics and performance metrics across the system</p>
         </div>
-        
+
         <div className="flex items-center gap-3">
           <Select value={timeRange} onValueChange={setTimeRange}>
             <SelectTrigger className="w-40">
@@ -101,57 +120,75 @@ const VacancyInsights: React.FC = () => {
       </div>
 
       {/* Key Metrics */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Total Vacancies</CardTitle>
             <Target className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{overallStats.totalVacancies}</div>
-            <p className="text-xs text-success">+12% from last period</p>
+            <div className="text-2xl font-bold">{data?.totalVacancies || 0}</div>
+            <p className="text-xs text-muted-foreground">
+              {data?.activeVacancies || 0} active, {data?.closedVacancies || 0} closed
+            </p>
           </CardContent>
         </Card>
-        
+
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Avg. Time to Hire</CardTitle>
+            <CardTitle className="text-sm font-medium">Unfilled Positions</CardTitle>
             <Clock className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{overallStats.avgTimeToHire} days</div>
-            <p className="text-xs text-success">-3 days from last period</p>
+            {/* Using a derived metric if not directly available, or placeholder */}
+            <div className="text-2xl font-bold">{data?.activeVacancies || 0}</div>
+            <p className="text-xs text-muted-foreground">Vacancies currently published</p>
           </CardContent>
         </Card>
-        
+
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Total Applications</CardTitle>
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{overallStats.totalApplications}</div>
-            <p className="text-xs text-success">+25% from last period</p>
+            <div className="text-2xl font-bold">{data?.totalApplications || 0}</div>
+            <p className="text-xs text-muted-foreground">Across all openings</p>
           </CardContent>
         </Card>
-        
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Total Hires</CardTitle>
+            <Award className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{data?.totalHires || 0}</div>
+            {/* If we had total candidates, we could calculate rate */}
+            <p className="text-xs text-muted-foreground">
+              Succesful placements
+            </p>
+          </CardContent>
+        </Card>
+
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Fill Rate</CardTitle>
             <Award className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{overallStats.fillRate}%</div>
-            <p className="text-xs text-success">+5% from last period</p>
+            <div className="text-2xl font-bold">{data?.fillRate || 0}%</div>
+            <p className="text-xs text-muted-foreground">
+              Based on total vacancies
+            </p>
           </CardContent>
         </Card>
       </div>
 
       <Tabs defaultValue="overview" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-4">
+        <TabsList className="grid w-full grid-cols-3">
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="departments">Departments</TabsTrigger>
-          <TabsTrigger value="hr-performance">HR Performance</TabsTrigger>
           <TabsTrigger value="trends">Trends</TabsTrigger>
         </TabsList>
 
@@ -167,16 +204,17 @@ const VacancyInsights: React.FC = () => {
                 <ResponsiveContainer width="100%" height={300}>
                   <PieChart>
                     <Pie
-                      data={vacancyStatusData}
+                      data={data?.vacancyStatusDistribution || []}
                       cx="50%"
                       cy="50%"
                       outerRadius={80}
                       fill="#8884d8"
-                      dataKey="value"
-                      label={({ name, value }) => `${name}: ${value}`}
+                      dataKey="count"
+                      nameKey="status"
+                      label={({ status, count }) => `${status}: ${count}`}
                     >
-                      {vacancyStatusData.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={entry.color} />
+                      {data?.vacancyStatusDistribution?.map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                       ))}
                     </Pie>
                     <Tooltip />
@@ -188,18 +226,18 @@ const VacancyInsights: React.FC = () => {
             {/* Monthly Trends */}
             <Card>
               <CardHeader>
-                <CardTitle>Monthly Vacancy Trends</CardTitle>
-                <CardDescription>Vacancy publishing and hiring trends over time</CardDescription>
+                <CardTitle>Monthly Trends</CardTitle>
+                <CardDescription>Publishing and Application volumes</CardDescription>
               </CardHeader>
               <CardContent>
                 <ResponsiveContainer width="100%" height={300}>
-                  <BarChart data={monthlyTrends}>
+                  <BarChart data={data?.monthlyTrends || []}>
                     <CartesianGrid strokeDasharray="3 3" />
                     <XAxis dataKey="month" />
                     <YAxis />
                     <Tooltip />
-                    <Bar dataKey="published" fill="hsl(var(--primary))" name="Published" />
-                    <Bar dataKey="hires" fill="hsl(var(--secondary))" name="Hires" />
+                    <Bar dataKey="published" fill="#10B981" name="Published Vacancies" />
+                    <Bar dataKey="applications" fill="#3B82F6" name="Applications Received" />
                   </BarChart>
                 </ResponsiveContainer>
               </CardContent>
@@ -215,61 +253,28 @@ const VacancyInsights: React.FC = () => {
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                {departmentPerformance.map((dept, index) => (
-                  <div key={index} className="flex items-center justify-between p-4 border rounded-lg">
-                    <div className="flex items-center gap-4">
-                      <Building2 className="h-8 w-8 text-muted-foreground" />
-                      <div>
-                        <h4 className="font-medium">{dept.department}</h4>
-                        <p className="text-sm text-muted-foreground">
-                          {dept.vacancies} vacancies • {dept.hires} hires
-                        </p>
+                {data?.departmentPerformance && data.departmentPerformance.length > 0 ? (
+                  data.departmentPerformance.map((dept, index) => (
+                    <div key={index} className="flex items-center justify-between p-4 border rounded-lg">
+                      <div className="flex items-center gap-4">
+                        <Building2 className="h-8 w-8 text-muted-foreground" />
+                        <div>
+                          <h4 className="font-medium">{dept.department || 'Unassigned'}</h4>
+                          <p className="text-sm text-muted-foreground">
+                            {dept.vacancies} vacancies
+                          </p>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <div className="font-medium">{dept.hires} hires</div>
                       </div>
                     </div>
-                    <div className="text-right">
-                      <div className="font-medium">{dept.avgTime} days</div>
-                      <p className="text-xs text-muted-foreground">Avg. time to hire</p>
-                    </div>
+                  ))
+                ) : (
+                  <div className="text-center py-8 text-muted-foreground">
+                    No department data available.
                   </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        <TabsContent value="hr-performance" className="space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>HR Account Performance</CardTitle>
-              <CardDescription>Individual HR team member metrics</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                {hrAccountPerformance.map((hr, index) => (
-                  <div key={index} className="flex items-center justify-between p-4 border rounded-lg">
-                    <div className="flex items-center gap-4">
-                      <div className="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center">
-                        <Users className="h-5 w-5 text-primary" />
-                      </div>
-                      <div>
-                        <h4 className="font-medium">{hr.name}</h4>
-                        <p className="text-sm text-muted-foreground">
-                          {hr.vacancies} vacancies • {hr.applications} applications
-                        </p>
-                      </div>
-                    </div>
-                    <div className="text-right space-y-1">
-                      <div className="flex items-center gap-2">
-                        <Badge variant="default" className="bg-success text-success-foreground">
-                          {hr.hires} hires
-                        </Badge>
-                        <span className="text-sm text-muted-foreground">
-                          {hr.avgTime}d avg
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                ))}
+                )}
               </div>
             </CardContent>
           </Card>
@@ -278,17 +283,17 @@ const VacancyInsights: React.FC = () => {
         <TabsContent value="trends" className="space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle>Application Trends</CardTitle>
-              <CardDescription>Monthly application volumes and conversion rates</CardDescription>
+              <CardTitle>Hiring Trends</CardTitle>
+              <CardDescription>Monthly hires</CardDescription>
             </CardHeader>
             <CardContent>
               <ResponsiveContainer width="100%" height={400}>
-                <BarChart data={monthlyTrends}>
+                <BarChart data={data?.monthlyTrends || []}>
                   <CartesianGrid strokeDasharray="3 3" />
                   <XAxis dataKey="month" />
                   <YAxis />
                   <Tooltip />
-                  <Bar dataKey="applications" fill="hsl(var(--accent))" name="Applications" />
+                  <Bar dataKey="hires" fill="#8884d8" name="Hires" />
                 </BarChart>
               </ResponsiveContainer>
             </CardContent>
