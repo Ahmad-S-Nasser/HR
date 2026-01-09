@@ -2,7 +2,7 @@
     "info": {
         "_postman_id": "d047900b-1234-5678-9abc-def012345678",
         "name": "HyrMe API",
-        "description": "Auto-generated Postman collection for HyrMe API",
+        "description": "Auto-generated Postman collection for HyrMe API\n\n## Authentication\nLogin or Register to automatically set the `token` variable used for authorization.",
         "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
     },
     "item": [
@@ -11,12 +11,32 @@
             "item": [
                 {
                     "name": "Login",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "var jsonData = pm.response.json();",
+                                    "if (jsonData.token) {",
+                                    "    pm.collectionVariables.set(\"token\", jsonData.token);",
+                                    "    console.log(\"Token extracted directly:\", jsonData.token);",
+                                    "} else if (jsonData.data && jsonData.data.token) {",
+                                    "    pm.collectionVariables.set(\"token\", jsonData.data.token);",
+                                    "    console.log(\"Token extracted from data:\", jsonData.data.token);",
+                                    "} else {",
+                                    "    console.log(\"Token not found in response\", jsonData);",
+                                    "}"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ],
                     "request": {
                         "method": "POST",
                         "header": [],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\n  \"email\": \"test@test.com\",\n  \"password\": \"Password123!\"\n}",
+                            "raw": "{\n  \"username\": \"test@test.com\",\n  \"password\": \"Password123!\"\n}",
                             "options": {
                                 "raw": {
                                     "language": "json"
@@ -39,6 +59,22 @@
                 },
                 {
                     "name": "Register",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "var jsonData = pm.response.json();",
+                                    "if (jsonData.token) {",
+                                    "    pm.collectionVariables.set(\"token\", jsonData.token);",
+                                    "} else if (jsonData.data && jsonData.data.token) {",
+                                    "    pm.collectionVariables.set(\"token\", jsonData.data.token);",
+                                    "}"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ],
                     "request": {
                         "method": "POST",
                         "header": [],
@@ -456,10 +492,45 @@
             ]
         }
     ],
+    "auth": {
+        "type": "bearer",
+        "bearer": [
+            {
+                "key": "token",
+                "value": "{{token}}",
+                "type": "string"
+            }
+        ]
+    },
+    "event": [
+        {
+            "listen": "prerequest",
+            "script": {
+                "type": "text/javascript",
+                "exec": [
+                    ""
+                ]
+            }
+        },
+        {
+            "listen": "test",
+            "script": {
+                "type": "text/javascript",
+                "exec": [
+                    ""
+                ]
+            }
+        }
+    ],
     "variable": [
         {
             "key": "baseUrl",
             "value": "https://localhost:7022",
+            "type": "string"
+        },
+        {
+            "key": "token",
+            "value": "",
             "type": "string"
         }
     ]
