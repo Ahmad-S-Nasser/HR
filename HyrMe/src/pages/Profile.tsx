@@ -40,7 +40,15 @@ import { useNavigate } from 'react-router-dom';
 import Navbar from '@/components/Navbar';
 import { aiApi, candidatesApi, authApi } from '@/services/api';
 import { API_BASE_URL_EXPORT } from '@/services/api/apiClient';
-import { isValidEmail, isValidPhone, cn } from '@/lib/utils';
+import { isValidEmail, cn } from '@/lib/utils';
+import { PhoneInput } from '@/components/ui/phone-input';
+import { validatePhoneNumber, COUNTRIES } from '@/lib/phone-utils';
+import {
+  validateExperience,
+  validateEducation,
+  validateSkill,
+  validateCertificate
+} from '@/lib/validation/candidateValidation';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/components/ui/use-toast';
 
@@ -121,6 +129,12 @@ const Profile: React.FC = () => {
     credentialId: '',
     url: ''
   });
+
+  // Validation States
+  const [expErrors, setExpErrors] = useState<Record<string, string>>({});
+  const [eduErrors, setEduErrors] = useState<Record<string, string>>({});
+  const [skillErrors, setSkillErrors] = useState<Record<string, string>>({});
+  const [certErrors, setCertErrors] = useState<Record<string, string>>({});
 
   useEffect(() => {
     loadProfile();
@@ -300,8 +314,15 @@ const Profile: React.FC = () => {
     if (!isValidEmail(personalInfo.email)) {
       errors.email = "Please enter a valid email address.";
     }
-    if (personalInfo.phone && !isValidPhone(personalInfo.phone)) {
-      errors.phone = "Please enter a valid phone number.";
+    if (personalInfo.phone) {
+      const country = COUNTRIES.find((c) => personalInfo.phone.startsWith(c.dialCode));
+      if (country) {
+        if (!validatePhoneNumber(personalInfo.phone, country)) {
+          errors.phone = `Invalid ${country.name} phone number format.`;
+        }
+      } else {
+        errors.phone = "Please enter a valid phone number.";
+      }
     }
 
     if (Object.keys(errors).length > 0) {
@@ -382,6 +403,7 @@ const Profile: React.FC = () => {
 
   // Experience Handlers
   const handleOpenExpModal = (exp?: any) => {
+    setExpErrors({});
     if (exp) {
       setEditingExp(exp);
       setExpForm({
@@ -410,18 +432,26 @@ const Profile: React.FC = () => {
 
 
   const handleSaveExperience = async () => {
+    const expData = {
+      ...expForm,
+      skills: expForm.skills.split(',').map(s => s.trim()).filter(s => s !== '')
+    };
+
+    const validation = validateExperience(expData);
+    if (!validation.isValid) {
+      setExpErrors(validation.errors);
+      return;
+    }
+
     try {
       setIsLoading(true);
-      const data = {
-        ...expForm,
-        skills: expForm.skills.split(',').map(s => s.trim()).filter(s => s !== '')
-      };
+      setExpErrors({});
 
       let result;
       if (editingExp) {
-        result = await candidatesApi.updateExperience({ ...data, id: editingExp.id });
+        result = await candidatesApi.updateExperience({ ...expData, id: editingExp.id });
       } else {
-        result = await candidatesApi.addExperience(data);
+        result = await candidatesApi.addExperience(expData);
       }
 
       if (result.isSuccess) {
@@ -432,6 +462,18 @@ const Profile: React.FC = () => {
         setIsExpModalOpen(false);
         loadProfile();
       } else {
+        // Handle backend validation errors
+        if (result.errors) {
+          const backendErrors: Record<string, string> = {};
+          result.errors.forEach((err: string) => {
+            if (err.includes('Position')) backendErrors.position = err;
+            if (err.includes('Company')) backendErrors.company = err;
+            if (err.includes('Start Date')) backendErrors.startDate = err;
+            if (err.includes('End Date')) backendErrors.endDate = err;
+          });
+          setExpErrors(backendErrors);
+        }
+
         toast({
           title: "Error",
           description: result.errors?.[0] || "Failed to save experience.",
@@ -483,6 +525,7 @@ const Profile: React.FC = () => {
 
   // Education Handlers
   const handleOpenEduModal = (edu?: any) => {
+    setEduErrors({});
     if (edu) {
       setEditingEdu(edu);
       setEduForm({
@@ -508,8 +551,16 @@ const Profile: React.FC = () => {
   };
 
   const handleSaveEducation = async () => {
+    const validation = validateEducation(eduForm);
+    if (!validation.isValid) {
+      setEduErrors(validation.errors);
+      return;
+    }
+
     try {
       setIsLoading(true);
+      setEduErrors({});
+
       let result;
       if (editingEdu) {
         result = await candidatesApi.updateEducation({ ...eduForm, id: editingEdu.id });
@@ -525,6 +576,18 @@ const Profile: React.FC = () => {
         setIsEduModalOpen(false);
         loadProfile();
       } else {
+        // Handle backend validation errors
+        if (result.errors) {
+          const backendErrors: Record<string, string> = {};
+          result.errors.forEach((err: string) => {
+            if (err.includes('Degree')) backendErrors.degree = err;
+            if (err.includes('Institution')) backendErrors.institution = err;
+            if (err.includes('Start Date')) backendErrors.startDate = err;
+            if (err.includes('End Date')) backendErrors.endDate = err;
+          });
+          setEduErrors(backendErrors);
+        }
+
         toast({
           title: "Error",
           description: result.errors?.[0] || "Failed to save education.",
@@ -576,6 +639,7 @@ const Profile: React.FC = () => {
 
   // Skill Handlers
   const handleOpenSkillModal = (skill?: any) => {
+    setSkillErrors({});
     if (skill) {
       setEditingSkill(skill);
       setSkillForm({
@@ -595,8 +659,16 @@ const Profile: React.FC = () => {
   };
 
   const handleSaveSkill = async () => {
+    const validation = validateSkill(skillForm);
+    if (!validation.isValid) {
+      setSkillErrors(validation.errors);
+      return;
+    }
+
     try {
       setIsLoading(true);
+      setSkillErrors({});
+
       let result;
       if (editingSkill) {
         result = await candidatesApi.updateSkill({ ...skillForm, id: editingSkill.id });
@@ -612,6 +684,16 @@ const Profile: React.FC = () => {
         setIsSkillModalOpen(false);
         loadProfile();
       } else {
+        // Handle backend validation errors
+        if (result.errors) {
+          const backendErrors: Record<string, string> = {};
+          result.errors.forEach((err: string) => {
+            if (err.includes('Name')) backendErrors.name = err;
+            if (err.includes('Level')) backendErrors.level = err;
+          });
+          setSkillErrors(backendErrors);
+        }
+
         toast({
           title: "Error",
           description: result.errors?.[0] || "Failed to save skill.",
@@ -663,6 +745,7 @@ const Profile: React.FC = () => {
 
   // Certificate Handlers
   const handleOpenCertModal = (cert?: any) => {
+    setCertErrors({});
     if (cert) {
       setEditingCert(cert);
       setCertForm({
@@ -686,8 +769,16 @@ const Profile: React.FC = () => {
   };
 
   const handleSaveCertificate = async () => {
+    const validation = validateCertificate(certForm);
+    if (!validation.isValid) {
+      setCertErrors(validation.errors);
+      return;
+    }
+
     try {
       setIsLoading(true);
+      setCertErrors({});
+
       let result;
       if (editingCert) {
         result = await candidatesApi.updateCertificate({ ...certForm, id: editingCert.id });
@@ -703,6 +794,17 @@ const Profile: React.FC = () => {
         setIsCertModalOpen(false);
         loadProfile();
       } else {
+        // Handle backend validation errors
+        if (result.errors) {
+          const backendErrors: Record<string, string> = {};
+          result.errors.forEach((err: string) => {
+            if (err.includes('Name')) backendErrors.name = err;
+            if (err.includes('Issuer')) backendErrors.issuer = err;
+            if (err.includes('Date')) backendErrors.date = err;
+          });
+          setCertErrors(backendErrors);
+        }
+
         toast({
           title: "Error",
           description: result.errors?.[0] || "Failed to save certificate.",
@@ -928,14 +1030,13 @@ const Profile: React.FC = () => {
                     </div>
                     <div>
                       <Label htmlFor="phone">Phone Number</Label>
-                      <Input
-                        id="phone"
-                        className={cn(validationErrors.phone && "border-destructive focus-visible:ring-destructive")}
+                      <PhoneInput
                         value={personalInfo.phone}
-                        onChange={(e) => {
-                          handlePersonalInfoChange('phone', e.target.value);
+                        onChange={(value, isValid) => {
+                          handlePersonalInfoChange('phone', value);
                           if (validationErrors.phone) setValidationErrors(prev => ({ ...prev, phone: undefined }));
                         }}
+                        error={!!validationErrors.phone}
                       />
                       {validationErrors.phone && <p className="text-xs text-destructive mt-1">{validationErrors.phone}</p>}
                     </div>
@@ -1195,9 +1296,10 @@ const Profile: React.FC = () => {
                 id="position"
                 value={expForm.position}
                 onChange={(e) => setExpForm({ ...expForm, position: e.target.value })}
-                className="col-span-3"
+                className={cn("col-span-3", expErrors.position && "border-destructive focus-visible:ring-destructive")}
                 placeholder="e.g. Senior Frontend Developer"
               />
+              {expErrors.position && <p className="col-start-2 col-span-3 text-xs text-destructive">{expErrors.position}</p>}
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
               <Label htmlFor="company" className="text-right">Company</Label>
@@ -1205,9 +1307,10 @@ const Profile: React.FC = () => {
                 id="company"
                 value={expForm.company}
                 onChange={(e) => setExpForm({ ...expForm, company: e.target.value })}
-                className="col-span-3"
+                className={cn("col-span-3", expErrors.company && "border-destructive focus-visible:ring-destructive")}
                 placeholder="e.g. TechCorp Solutions"
               />
+              {expErrors.company && <p className="col-start-2 col-span-3 text-xs text-destructive">{expErrors.company}</p>}
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="grid grid-cols-2 items-center gap-4">
@@ -1216,8 +1319,10 @@ const Profile: React.FC = () => {
                   id="startDate"
                   value={expForm.startDate}
                   onChange={(e) => setExpForm({ ...expForm, startDate: e.target.value })}
+                  className={cn(expErrors.startDate && "border-destructive focus-visible:ring-destructive")}
                   placeholder="MM/YYYY"
                 />
+                {expErrors.startDate && <p className="col-span-2 text-xs text-destructive mt-1">{expErrors.startDate}</p>}
               </div>
               <div className="grid grid-cols-2 items-center gap-4">
                 <Label htmlFor="endDate" className="text-right">End Date</Label>
@@ -1225,8 +1330,10 @@ const Profile: React.FC = () => {
                   id="endDate"
                   value={expForm.endDate}
                   onChange={(e) => setExpForm({ ...expForm, endDate: e.target.value })}
+                  className={cn(expErrors.endDate && "border-destructive focus-visible:ring-destructive")}
                   placeholder="MM/YYYY or Present"
                 />
+                {expErrors.endDate && <p className="col-span-2 text-xs text-destructive mt-1">{expErrors.endDate}</p>}
               </div>
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
@@ -1285,9 +1392,10 @@ const Profile: React.FC = () => {
                 id="degree"
                 value={eduForm.degree}
                 onChange={(e) => setEduForm({ ...eduForm, degree: e.target.value })}
-                className="col-span-3"
+                className={cn("col-span-3", eduErrors.degree && "border-destructive focus-visible:ring-destructive")}
                 placeholder="e.g. Bachelor of Computer Science"
               />
+              {eduErrors.degree && <p className="col-start-2 col-span-3 text-xs text-destructive">{eduErrors.degree}</p>}
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
               <Label htmlFor="institution" className="text-right">Institution</Label>
@@ -1295,9 +1403,10 @@ const Profile: React.FC = () => {
                 id="institution"
                 value={eduForm.institution}
                 onChange={(e) => setEduForm({ ...eduForm, institution: e.target.value })}
-                className="col-span-3"
+                className={cn("col-span-3", eduErrors.institution && "border-destructive focus-visible:ring-destructive")}
                 placeholder="e.g. University of Technology"
               />
+              {eduErrors.institution && <p className="col-start-2 col-span-3 text-xs text-destructive">{eduErrors.institution}</p>}
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="grid grid-cols-2 items-center gap-4">
@@ -1306,8 +1415,10 @@ const Profile: React.FC = () => {
                   id="eduStartDate"
                   value={eduForm.startDate}
                   onChange={(e) => setEduForm({ ...eduForm, startDate: e.target.value })}
+                  className={cn(eduErrors.startDate && "border-destructive focus-visible:ring-destructive")}
                   placeholder="MM/YYYY"
                 />
+                {eduErrors.startDate && <p className="col-span-2 text-xs text-destructive mt-1">{eduErrors.startDate}</p>}
               </div>
               <div className="grid grid-cols-2 items-center gap-4">
                 <Label htmlFor="eduEndDate" className="text-right">End Date</Label>
@@ -1315,8 +1426,10 @@ const Profile: React.FC = () => {
                   id="eduEndDate"
                   value={eduForm.endDate}
                   onChange={(e) => setEduForm({ ...eduForm, endDate: e.target.value })}
+                  className={cn(eduErrors.endDate && "border-destructive focus-visible:ring-destructive")}
                   placeholder="MM/YYYY or Present"
                 />
+                {eduErrors.endDate && <p className="col-span-2 text-xs text-destructive mt-1">{eduErrors.endDate}</p>}
               </div>
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
@@ -1365,9 +1478,10 @@ const Profile: React.FC = () => {
                 id="skillName"
                 value={skillForm.name}
                 onChange={(e) => setSkillForm({ ...skillForm, name: e.target.value })}
-                className="col-span-3"
+                className={cn("col-span-3", skillErrors.name && "border-destructive focus-visible:ring-destructive")}
                 placeholder="e.g. React"
               />
+              {skillErrors.name && <p className="col-start-2 col-span-3 text-xs text-destructive">{skillErrors.name}</p>}
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
               <Label htmlFor="skillCategory" className="text-right">Category</Label>
@@ -1399,8 +1513,9 @@ const Profile: React.FC = () => {
                 max="100"
                 value={skillForm.level}
                 onChange={(e) => setSkillForm({ ...skillForm, level: parseInt(e.target.value) || 0 })}
-                className="col-span-3"
+                className={cn("col-span-3", skillErrors.level && "border-destructive focus-visible:ring-destructive")}
               />
+              {skillErrors.level && <p className="col-start-2 col-span-3 text-xs text-destructive">{skillErrors.level}</p>}
             </div>
           </div>
           <DialogFooter>
@@ -1428,9 +1543,10 @@ const Profile: React.FC = () => {
                 id="certName"
                 value={certForm.name}
                 onChange={(e) => setCertForm({ ...certForm, name: e.target.value })}
-                className="col-span-3"
+                className={cn("col-span-3", certErrors.name && "border-destructive focus-visible:ring-destructive")}
                 placeholder="e.g. AWS Certified Developer"
               />
+              {certErrors.name && <p className="col-start-2 col-span-3 text-xs text-destructive">{certErrors.name}</p>}
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
               <Label htmlFor="issuer" className="text-right">Issuer</Label>
@@ -1438,9 +1554,10 @@ const Profile: React.FC = () => {
                 id="issuer"
                 value={certForm.issuer}
                 onChange={(e) => setCertForm({ ...certForm, issuer: e.target.value })}
-                className="col-span-3"
+                className={cn("col-span-3", certErrors.issuer && "border-destructive focus-visible:ring-destructive")}
                 placeholder="e.g. Amazon Web Services"
               />
+              {certErrors.issuer && <p className="col-start-2 col-span-3 text-xs text-destructive">{certErrors.issuer}</p>}
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
               <Label htmlFor="certDate" className="text-right">Date</Label>
@@ -1448,9 +1565,10 @@ const Profile: React.FC = () => {
                 id="certDate"
                 value={certForm.date}
                 onChange={(e) => setCertForm({ ...certForm, date: e.target.value })}
-                className="col-span-3"
+                className={cn("col-span-3", certErrors.date && "border-destructive focus-visible:ring-destructive")}
                 placeholder="e.g. 2023 or May 2023"
               />
+              {certErrors.date && <p className="col-start-2 col-span-3 text-xs text-destructive">{certErrors.date}</p>}
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
               <Label htmlFor="credentialId" className="text-right">Credential ID</Label>

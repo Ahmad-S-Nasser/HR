@@ -114,6 +114,8 @@ public static class ConfigureServices
                 Title = "AI API",
             });
 
+            swagger.CustomSchemaIds(x => x.FullName);
+
             //~ Add custom document filters
             swagger.DocumentFilter<CustomConstantsDocumentFilter<Roles>>();
             //swagger.DocumentFilter<CustomConstantsDocumentFilter<Policies>>();

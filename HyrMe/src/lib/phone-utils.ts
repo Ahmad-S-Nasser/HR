@@ -14,7 +14,7 @@ export const COUNTRIES: Country[] = [
         flag: '🇪🇬',
         dialCode: '+20',
         regex: /^1[0-2,5]{1}[0-9]{8}$/, // Mobile numbers starting with 10, 11, 12, 15 (without leading 0)
-        format: '10xxxxxxxxx'
+        format: '1xxxxxxxxx'
     }
 ];
 

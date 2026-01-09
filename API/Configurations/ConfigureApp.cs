@@ -36,6 +36,7 @@ namespace Configurations
                 c.DisplayOperationId();
                 c.DisplayRequestDuration();
                 c.EnableFilter();
+                c.InjectJavascript("/swagger-custom.js");
             });
             //#endif
             //app.UseCors("AllowSpecificOrigin");
