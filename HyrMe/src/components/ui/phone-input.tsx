@@ -37,7 +37,7 @@ export const PhoneInput: React.FC<PhoneInputProps> = ({ value = '', onChange, cl
     }, []); // Run once on mount or we might need to be careful with updates
 
     const handleCountryChange = (code: string) => {
-        const country = COUNTRIES.find(c => c.dialCode === code);
+        const country = COUNTRIES.find(c => c.code === code);
         if (country) {
             setSelectedCountry(country);
             // Re-validate and trigger change
@@ -62,21 +62,20 @@ export const PhoneInput: React.FC<PhoneInputProps> = ({ value = '', onChange, cl
     return (
         <div className={cn("flex gap-2", className)}>
             <Select
-                value={selectedCountry.dialCode}
+                value={selectedCountry.code}
                 onValueChange={handleCountryChange}
             >
                 <SelectTrigger className="w-[110px]">
-                    <SelectValue placeholder="Country" />
                     <div className="flex items-center gap-2">
-                        <span>{selectedCountry.flag}</span>
-                        <span className="text-muted-foreground">{selectedCountry.dialCode}</span>
+                        <span className="text-xl leading-none">{selectedCountry.flag}</span>
+                        <span className="text-sm font-medium text-muted-foreground">{selectedCountry.dialCode}</span>
                     </div>
                 </SelectTrigger>
                 <SelectContent>
                     {COUNTRIES.map((country) => (
-                        <SelectItem key={country.code} value={country.dialCode}>
+                        <SelectItem key={country.code} value={country.code}>
                             <div className="flex items-center gap-2">
-                                <span>{country.flag}</span>
+                                <span className="text-lg">{country.flag}</span>
                                 <span>{country.name}</span>
                                 <span className="text-muted-foreground ml-auto">{country.dialCode}</span>
                             </div>
