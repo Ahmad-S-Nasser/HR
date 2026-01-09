@@ -6,7 +6,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Loader2 } from 'lucide-react';
-import { isValidEmail, isValidPhone, cn } from '@/lib/utils';
+import { isValidEmail, cn } from '@/lib/utils';
+import { PhoneInput } from '@/components/ui/phone-input';
+import { validatePhoneNumber, COUNTRIES } from '@/lib/phone-utils';
 
 const Register: React.FC = () => {
     const navigate = useNavigate();
@@ -45,8 +47,15 @@ const Register: React.FC = () => {
         if (!isValidEmail(formData.email)) {
             vErrors.email = "Please enter a valid email address.";
         }
-        if (formData.phoneNumber && !isValidPhone(formData.phoneNumber)) {
-            vErrors.phoneNumber = "Please enter a valid phone number.";
+        if (formData.phoneNumber) {
+            const country = COUNTRIES.find((c) => formData.phoneNumber.startsWith(c.dialCode));
+            if (country) {
+                if (!validatePhoneNumber(formData.phoneNumber, country)) {
+                    vErrors.phoneNumber = `Invalid ${country.name} phone number format.`;
+                }
+            } else {
+                vErrors.phoneNumber = "Please enter a valid phone number.";
+            }
         }
 
         if (Object.keys(vErrors).length > 0) {
@@ -119,13 +128,24 @@ const Register: React.FC = () => {
                         </div>
                         <div className="space-y-2">
                             <Label htmlFor="phoneNumber">Phone Number</Label>
-                            <Input
-                                id="phoneNumber"
-                                type="tel"
-                                placeholder="+1234567890"
-                                className={cn(validationErrors.phoneNumber && "border-destructive focus-visible:ring-destructive")}
+                            <PhoneInput
                                 value={formData.phoneNumber}
-                                onChange={handleChange}
+                                onChange={(value, isValid) => {
+                                    setFormData(prev => ({ ...prev, phoneNumber: value }));
+                                    if (!isValid && value) {
+                                        // We can optionally set a specific error immediately or wait for submit
+                                        // For now, let's clear the error if it becomes valid or user is typing
+                                        if (validationErrors.phoneNumber) {
+                                            setValidationErrors(prev => ({ ...prev, phoneNumber: undefined }));
+                                        }
+                                    }
+                                    // Store validity to check on submit? 
+                                    // Actually, we should probably validate the final value using the utility on submit
+                                    // or trust the 'isValid' flag if we store it.
+                                    // For simplicity in this refactor, let's just update the value.
+                                    // The existing submit validation calls 'isValidPhone' which we will need to update or replace.
+                                }}
+                                error={!!validationErrors.phoneNumber}
                             />
                             {validationErrors.phoneNumber && <p className="text-xs text-destructive mt-1">{validationErrors.phoneNumber}</p>}
                         </div>
