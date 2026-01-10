@@ -130,4 +130,19 @@ namespace Domain.Common
         High
     }
 
+    public enum NotificationType
+    {
+        AssessmentAssigned,
+        InterviewScheduled,
+        ApplicationReceived,
+        StatusUpdate,
+        General
+    }
+
+    public enum NotificationPriority
+    {
+        Low,
+        Medium,
+        High
+    }
 }

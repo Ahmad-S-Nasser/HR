@@ -133,6 +133,7 @@ public static class ConfigureServices
                              path.StartsWithSegments("/videoStreamHub") || 
                              path.StartsWithSegments("/analysisHub") || 
                              path.StartsWithSegments("/interviewAnalyticsHub") ||
+                             path.StartsWithSegments("/notificationHub") ||
                              path.StartsWithSegments("/videoAnalysisHub")))
                         {
                             context.Token = accessToken;

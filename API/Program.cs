@@ -26,5 +26,6 @@ app.UseWebSockets();
 app.MapHub<API.hubs.AnalysisHub>("/analysisHub");
 app.MapHub<API.Hubs.InterviewAnalyticsHub>("/interviewAnalyticsHub");
 app.MapHub<API.Hubs.VideoStreamHub>("/videoStreamHub");
+app.MapHub<API.Hubs.NotificationHub>("/notificationHub");
 
 app.Run();

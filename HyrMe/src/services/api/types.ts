@@ -863,3 +863,28 @@ export interface MyApplicationVM {
     nextStep?: string;
 }
 
+// Notification Types
+export enum NotificationType {
+    AssessmentAssigned = 'AssessmentAssigned',
+    InterviewScheduled = 'InterviewScheduled',
+    ApplicationReceived = 'ApplicationReceived',
+    StatusUpdate = 'StatusUpdate',
+    General = 'General'
+}
+
+export enum NotificationPriority {
+    Low = 'Low',
+    Medium = 'Medium',
+    High = 'High'
+}
+
+export interface NotificationDto {
+    id: string;
+    type: NotificationType;
+    title: string;
+    message: string;
+    timestamp: string;
+    isRead: boolean;
+    priority: NotificationPriority;
+    actionUrl?: string;
+}

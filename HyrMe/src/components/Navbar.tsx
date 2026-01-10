@@ -16,10 +16,13 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import { toast } from 'sonner';
 
+import { useNotifications } from '@/hooks/useNotifications';
+
 const Navbar: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { isAuthenticated, logout, hasRole, user } = useAuth();
+  const { unreadCount } = useNotifications();
   const isCandidate = hasRole('Candidate');
 
   const isActive = (path: string) => {
@@ -46,7 +49,7 @@ const Navbar: React.FC = () => {
     { path: '/jobs', label: 'Find Jobs', icon: Search },
     { path: '/dashboard', label: 'Dashboard', icon: BarChart3, protected: true },
     { path: '/applications', label: 'My Applications', icon: FileText, protected: true },
-    { path: '/notifications', label: 'Notifications', icon: Bell, badge: 3, protected: true }
+    { path: '/notifications', label: 'Notifications', icon: Bell, badge: unreadCount, protected: true }
   ];
 
   return (
@@ -89,12 +92,12 @@ const Navbar: React.FC = () => {
                 {isActive(item.path) && (
                   <span className="absolute bottom-0 left-4 right-4 h-0.5 bg-primary rounded-full" />
                 )}
-                {item.badge && isAuthenticated && (
+                {isAuthenticated && item.badge !== undefined && item.badge > 0 && (
                   <Badge
                     variant="destructive"
-                    className="absolute -top-2 -right-2 h-5 w-5 flex items-center justify-center p-0 text-[10px] shadow-sm border-2 border-background"
+                    className="absolute -top-1.5 -right-1.5 h-4 w-4 flex items-center justify-center p-0 text-[10px] shadow-sm border-2 border-background animate-in zoom-in duration-200"
                   >
-                    {item.badge}
+                    {item.badge > 99 ? '99+' : item.badge}
                   </Badge>
                 )}
               </Button>
@@ -179,12 +182,12 @@ const Navbar: React.FC = () => {
             >
               <div className="relative">
                 <item.icon className="h-4 w-4" />
-                {item.badge && isAuthenticated && (
+                {isAuthenticated && item.badge !== undefined && item.badge > 0 && (
                   <Badge
                     variant="destructive"
-                    className="absolute -top-1 -right-1 h-4 w-4 p-0 text-xs"
+                    className="absolute -top-2 -right-2 h-4 w-4 p-0 text-[10px] flex items-center justify-center border border-background animate-in zoom-in duration-200"
                   >
-                    {item.badge}
+                    {item.badge > 99 ? '99+' : item.badge}
                   </Badge>
                 )}
               </div>

@@ -6,11 +6,12 @@ namespace Application.Services.SignalR;
 public interface ISignalRBroadcastService
 {
     /// <summary>
-    /// Broadcasts a message to a specific group
+    /// Broadcasts a message to a specific group on a specific hub
     /// </summary>
-    /// <param name="groupName">Name of the SignalR group</param>
-    /// <param name="methodName">Method name to invoke on clients</param>
-    /// <param name="data">Data to send</param>
-    /// <param name="cancellationToken">Cancellation token</param>
-    Task BroadcastToGroupAsync(string groupName, string methodName, object data, CancellationToken cancellationToken = default);
+    Task BroadcastToGroupAsync(string hubName, string groupName, string methodName, object data, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Broadcasts a message to a specific user on a specific hub
+    /// </summary>
+    Task BroadcastToUserAsync(string hubName, string userId, string methodName, object data, CancellationToken cancellationToken = default);
 }
