@@ -29,7 +29,7 @@ import { useAuth } from '@/context/AuthContext';
 const AdminLayout: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
 
   const sidebarItems = [
     {
@@ -96,6 +96,11 @@ const AdminLayout: React.FC = () => {
     return location.pathname.startsWith(path);
   };
 
+  const handleLogout = () => {
+    logout();
+    navigate('/login');
+  };
+
   return (
     <SidebarProvider>
       <div className="min-h-screen flex w-full bg-background">
@@ -126,6 +131,15 @@ const AdminLayout: React.FC = () => {
                 >
                   <LogOut className="h-4 w-4 mr-2" />
                   Switch to Applicant Portal
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleLogout}
+                  className="text-muted-foreground hover:text-foreground hover:bg-muted"
+                >
+                  <LogOut className="h-4 w-4 mr-2" />
+                  Logout
                 </Button>
               </div>
             </div>
