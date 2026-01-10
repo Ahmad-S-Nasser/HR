@@ -42,7 +42,7 @@ const Candidates: React.FC = () => {
     const [filterRating, setFilterRating] = useState<string>('all');
     const [filterMatch, setFilterMatch] = useState<string>('all');
     const [selectedJobId, setSelectedJobId] = useState<string>('');
-
+    const [downloadingId, setDownloadingId] = useState<string | null>(null);
     // Fetch candidates
     const { data, isLoading, error, refetch } = useQuery({
         queryKey: ['candidates', selectedJobId],
@@ -68,7 +68,7 @@ const Candidates: React.FC = () => {
             (filterRating === 'medium' && candidate.rating >= 2 && candidate.rating < 4) ||
             (filterRating === 'low' && candidate.rating < 2);
 
-        const matchValue = parseInt(candidate.match);
+        const matchValue = parseInt(candidate.match.toString().replace('%', ''));
         const matchesMatchScore =
             filterMatch === 'all' ||
             (filterMatch === 'excellent' && matchValue >= 90) ||
@@ -86,13 +86,36 @@ const Candidates: React.FC = () => {
         ? (candidates.reduce((sum, c) => sum + c.rating, 0) / candidates.length).toFixed(1)
         : '0';
     const avgMatch = candidates.length > 0
-        ? Math.round(candidates.reduce((sum, c) => sum + parseInt(c.match), 0) / candidates.length)
+        ? Math.round(candidates.reduce((sum, c) => sum + parseInt(c.match.toString().replace('%', '')), 0) / candidates.length)
         : 0;
 
     const getRatingColor = (rating: number) => {
-        if (rating >= 4) return 'text-green-600 bg-green-50';
-        if (rating >= 2) return 'text-yellow-600 bg-yellow-50';
+        if (rating >= 8) return 'text-green-600 bg-green-50';
+        if (rating >= 6) return 'text-yellow-600 bg-yellow-50';
         return 'text-red-600 bg-red-50';
+    };
+
+    const handleDownloadCv = async (id: string) => {
+        try {
+            setDownloadingId(id);
+            const result = await candidatesApi.downloadCv(id);
+            if (result.isSuccess && result.data?.cvUrl) {
+                const link = document.createElement('a');
+                link.href = result.data.cvUrl;
+                link.target = '_blank';
+                link.download = result.data.fileName || 'cv.pdf';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                toast.success('CV download started');
+            } else {
+                toast.error(result.errors?.[0] || 'Failed to download CV');
+            }
+        } catch (error: any) {
+            toast.error(error.message || 'Failed to download CV');
+        } finally {
+            setDownloadingId(null);
+        }
     };
 
     const getMatchColor = (match: string) => {
@@ -336,14 +359,28 @@ const Candidates: React.FC = () => {
                                                 )}
                                             </TableCell>
                                             <TableCell className="text-right">
-                                                <Button
-                                                    variant="ghost"
-                                                    size="sm"
-                                                    onClick={() => navigate(`/admin/candidates/${candidate.id}`)}
-                                                >
-                                                    <Eye className="h-4 w-4 mr-2" />
-                                                    View Details
-                                                </Button>
+                                                <div className="flex justify-end gap-2">
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="sm"
+                                                        onClick={() => handleDownloadCv(candidate.id)}
+                                                        disabled={downloadingId === candidate.id}
+                                                    >
+                                                        {downloadingId === candidate.id ? (
+                                                            <Loader2 className="h-4 w-4 animate-spin" />
+                                                        ) : (
+                                                            <Download className="h-4 w-4" />
+                                                        )}
+                                                    </Button>
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="sm"
+                                                        onClick={() => navigate(`/admin/candidates/${candidate.id}`)}
+                                                    >
+                                                        <Eye className="h-4 w-4 mr-2" />
+                                                        View Details
+                                                    </Button>
+                                                </div>
                                             </TableCell>
                                         </TableRow>
                                     ))}

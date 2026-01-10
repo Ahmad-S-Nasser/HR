@@ -5,7 +5,8 @@ import {
     GetCandidatesRequest,
     BaseQueryResult,
     GetMyAnalysisRequest,
-    CandidateAnalysisDto,
+    CandidateCvAnalysisDto,
+    MyCandidateAnalysisDto,
     CandidateDetailDto,
     BaseCommandResult
 } from './types';
@@ -25,8 +26,8 @@ export const candidatesApi = {
     },
 
     // Get candidate details
-    getCandidateDetails: async (id: string): Promise<BaseQueryResult<any>> => {
-        const response = await apiClient.get<BaseQueryResult<any>>(`/api/Candidates/${id}/details`);
+    getCandidateDetails: async (id: string): Promise<BaseQueryResult<CandidateDetailDto>> => {
+        const response = await apiClient.get<BaseQueryResult<CandidateDetailDto>>(`/api/Candidates/${id}/details`);
         return response.data;
     },
 
@@ -43,8 +44,9 @@ export const candidatesApi = {
     },
 
     // Download CV
-    downloadCv: async (): Promise<BaseQueryResult<{ cvUrl: string, fileName: string }>> => {
-        const response = await apiClient.get<BaseQueryResult<{ cvUrl: string, fileName: string }>>('/api/Candidates/DownloadCv');
+    downloadCv: async (id?: string): Promise<BaseQueryResult<{ cvUrl: string, fileName: string }>> => {
+        const url = id ? `/api/Candidates/${id}/DownloadCv` : '/api/Candidates/DownloadCv';
+        const response = await apiClient.get<BaseQueryResult<{ cvUrl: string, fileName: string }>>(url);
         return response.data;
     },
 

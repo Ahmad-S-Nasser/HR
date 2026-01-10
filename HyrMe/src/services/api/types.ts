@@ -627,8 +627,45 @@ export interface CandidateDto {
     match: string;
     isTopThree: boolean;
     cv?: CandidateCvAnalysisDto;
+    job?: JobSummaryDto;
 }
 
+export interface JobSummaryDto {
+    id: string;
+    title: string;
+    department: string;
+}
+
+export interface InterviewSummaryDto {
+    id: string;
+    title: string;
+    scheduledDate: string;
+    status: string;
+    type: string;
+}
+
+export interface CandidateCvDetailDto {
+    fileName: string;
+    jobTitle: string;
+    strengths: string[];
+    weaknesses: string[];
+    response: string;
+    parsedAnalysis?: any; // Define more precisely if needed
+}
+
+export interface CandidateDetailDto {
+    id: string;
+    name: string;
+    email?: string;
+    rating: number;
+    match: string;
+    cvStatus: string;
+    appliedDate: string;
+    isTopThree: boolean;
+    cv: CandidateCvDetailDto;
+    interviews: InterviewSummaryDto[];
+    job: JobSummaryDto;
+}
 
 
 export interface GetCandidatesRequest {

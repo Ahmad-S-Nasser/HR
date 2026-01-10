@@ -75,6 +75,12 @@ namespace API.Controllers
              return await this.HandleCommandResult(_mediator.Send(new Application.Candidates.Queries.DownloadCv.DownloadCvQuery()));
         }
 
+        [HttpGet("{id}/DownloadCv")]
+        public async Task<ActionResult<Application.Candidates.Queries.DownloadCv.DownloadCvQueryResult>> DownloadCandidateCv(Guid id)
+        {
+            return await this.HandleCommandResult(_mediator.Send(new Application.Candidates.Queries.DownloadCv.DownloadCvQuery(id)));
+        }
+
         [HttpGet("Profile")]
         public async Task<ActionResult<Application.Candidates.Queries.GetProfile.GetCandidateProfileQueryResult>> GetProfile()
         {

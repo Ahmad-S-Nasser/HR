@@ -23,30 +23,28 @@ import {
     Phone,
     Download
 } from 'lucide-react';
-import { candidatesApi, CandidateDto } from '@/services/api';
+import { candidatesApi, CandidateDetailDto } from '@/services/api';
 import { toast } from 'sonner';
-import { log } from 'node:console';
+import ScheduleInterviewDialog from '@/components/ScheduleInterviewDialog';
 
 const CandidateDetails: React.FC = () => {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
+    const [isScheduleModalOpen, setIsScheduleModalOpen] = React.useState(false);
+    const [isDownloading, setIsDownloading] = React.useState(false);
 
     // Fetch candidate details
     const { data, isLoading, error } = useQuery({
-        queryKey: ['candidate', id],
+        queryKey: ['candidateDetails', id],
         queryFn: async () => {
             if (!id) throw new Error('No candidate ID provided');
-            const result = await candidatesApi.getCandidates({
-                id,
-                pageNumber: 1,
-                pageSize: 1,
-            });
+            const result = await candidatesApi.getCandidateDetails(id);
             return result;
         },
         enabled: !!id,
     });
 
-    const candidate: CandidateDto | undefined = data?.data?.items?.[0];
+    const candidate: CandidateDetailDto | undefined = data?.data;
 
     // Loading state
     if (isLoading) {
@@ -80,7 +78,7 @@ const CandidateDetails: React.FC = () => {
         );
     }
 
-    const matchValue = parseInt(candidate.match);
+    const matchValue = parseInt(candidate.match.replace('%', ''));
     const getMatchColor = (match: number) => {
         if (match >= 90) return 'bg-green-50 text-green-700 border-green-200';
         if (match >= 75) return 'bg-blue-50 text-blue-700 border-blue-200';
@@ -89,11 +87,36 @@ const CandidateDetails: React.FC = () => {
     };
 
     const getRatingColor = (rating: number) => {
-        if (rating >= 4) return 'bg-green-50 text-green-700 border-green-200';
-        if (rating >= 2) return 'bg-yellow-50 text-yellow-700 border-yellow-200';
+        if (rating >= 8) return 'bg-green-50 text-green-700 border-green-200';
+        if (rating >= 6) return 'bg-yellow-50 text-yellow-700 border-yellow-200';
         return 'bg-red-50 text-red-700 border-red-200';
     };
 
+    const handleDownloadCv = async () => {
+        if (!candidate || !candidate.id) return;
+
+        try {
+            setIsDownloading(true);
+            const result = await candidatesApi.downloadCv(candidate.id);
+            if (result.isSuccess && result.data?.cvUrl) {
+                // Open in new tab or trigger download
+                const link = document.createElement('a');
+                link.href = result.data.cvUrl;
+                link.target = '_blank';
+                link.download = result.data.fileName || 'cv.pdf';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                toast.success('CV download started');
+            } else {
+                toast.error(result.errors?.[0] || 'Failed to download CV');
+            }
+        } catch (error: any) {
+            toast.error(error.message || 'Failed to download CV');
+        } finally {
+            setIsDownloading(false);
+        }
+    };
     return (
         <div className="space-y-6">
             {/* Header */}
@@ -124,11 +147,11 @@ const CandidateDetails: React.FC = () => {
                     </div>
                 </div>
                 <div className="flex gap-3">
-                    <Button variant="outline" onClick={() => toast.info('Download CV coming soon')}>
-                        <Download className="h-4 w-4 mr-2" />
+                    <Button variant="outline" onClick={handleDownloadCv} disabled={isDownloading}>
+                        {isDownloading ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Download className="h-4 w-4 mr-2" />}
                         Download CV
                     </Button>
-                    <Button onClick={() => toast.info('Schedule interview coming soon')}>
+                    <Button onClick={() => setIsScheduleModalOpen(true)} className="bg-gradient-primary">
                         <Calendar className="h-4 w-4 mr-2" />
                         Schedule Interview
                     </Button>
@@ -156,7 +179,7 @@ const CandidateDetails: React.FC = () => {
                         <div className="flex items-center justify-between">
                             <div>
                                 <p className="text-sm text-muted-foreground">Rating</p>
-                                <p className="text-3xl font-bold mt-2">{candidate.rating.toFixed(1)}/10</p>
+                                <p className="text-3xl font-bold mt-2">{(candidate.rating || 0).toFixed(1)}/10</p>
                             </div>
                             <div className={`w-12 h-12 rounded-lg flex items-center justify-center ${getRatingColor(candidate.rating)}`}>
                                 <Star className="h-6 w-6" />
@@ -170,7 +193,7 @@ const CandidateDetails: React.FC = () => {
                         <div className="flex items-center justify-between">
                             <div>
                                 <p className="text-sm text-muted-foreground">CV Status</p>
-                                <p className="text-lg font-semibold mt-2">{candidate.cv?.cvStatus || 'N/A'}</p>
+                                <p className="text-lg font-semibold mt-2">{candidate.cvStatus}</p>
                             </div>
                             <div className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center">
                                 <FileText className="h-6 w-6 text-primary" />
@@ -228,12 +251,18 @@ const CandidateDetails: React.FC = () => {
 
                                 <div>
                                     <label className="text-sm font-medium text-muted-foreground">Application Date</label>
-                                    <p className="text-lg font-semibold mt-1">{candidate.cv?.date || 'N/A'}</p>
+                                    <p className="text-lg font-semibold mt-1">
+                                        {new Date(candidate.appliedDate).toLocaleDateString()}
+                                    </p>
                                 </div>
 
                                 <div>
-                                    <label className="text-sm font-medium text-muted-foreground">CV File</label>
-                                    <p className="text-lg font-semibold mt-1 text-primary cursor-pointer hover:underline">
+                                    <label className="text-sm font-medium text-muted-foreground mb-2 block">CV File</label>
+                                    <p
+                                        className="text-lg font-semibold mt-1 text-primary cursor-pointer hover:underline flex items-center gap-2"
+                                        onClick={handleDownloadCv}
+                                    >
+                                        <FileText className="h-4 w-4" />
                                         {candidate.cv?.fileName || 'N/A'}
                                     </p>
                                 </div>
@@ -275,147 +304,111 @@ const CandidateDetails: React.FC = () => {
                             </CardTitle>
                         </CardHeader>
                         <CardContent>
-                            {candidate.cv?.response ? (() => {
-                                try {
-                                    console.log('Raw response:', candidate.cv.response);
+                            {candidate.cv?.parsedAnalysis ? (() => {
+                                const parsedAnalysis = candidate.cv.parsedAnalysis;
 
-                                    // Clean up the JSON string
-                                    let jsonString = candidate.cv.response.trim();
-
-                                    // Remove markdown code fences if present
-                                    jsonString = jsonString.replace(/^```json?\s*/i, '').replace(/\s*```$/i, '');
-
-                                    // If it's wrapped in quotes, unwrap it
-                                    if (jsonString.startsWith('"') && jsonString.endsWith('"')) {
-                                        jsonString = jsonString.slice(1, -1);
-                                    }
-
-                                    // Unescape any escaped characters
-                                    jsonString = jsonString
-                                        .replace(/\\n/g, '\n')
-                                        .replace(/\\r/g, '\r')
-                                        .replace(/\\t/g, '\t')
-                                        .replace(/\\"/g, '"')
-                                        .replace(/\\\\/g, '\\');
-
-                                    console.log('Cleaned JSON string:', jsonString);
-                                    const analysis = JSON.parse(jsonString);
-                                    console.log('Parsed analysis:', analysis);
-
-                                    return (
-                                        <div className="space-y-6">
-                                            {/* Rating and Match */}
-                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                                <div className="bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-950 dark:to-blue-900 p-6 rounded-lg border border-blue-200 dark:border-blue-800">
-                                                    <div className="flex items-center gap-3">
-                                                        <div className="bg-blue-600 text-white rounded-full w-12 h-12 flex items-center justify-center font-bold text-xl">
-                                                            {analysis.rating}
-                                                        </div>
-                                                        <div>
-                                                            <p className="text-sm text-muted-foreground">AI Rating</p>
-                                                            <p className="text-2xl font-bold text-blue-700 dark:text-blue-300">
-                                                                {analysis.rating}/10
-                                                            </p>
-                                                        </div>
+                                return (
+                                    <div className="space-y-6">
+                                        {/* Rating and Match */}
+                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                            <div className="bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-950 dark:to-blue-900 p-6 rounded-lg border border-blue-200 dark:border-blue-800">
+                                                <div className="flex items-center gap-3">
+                                                    <div className="bg-blue-600 text-white rounded-full w-12 h-12 flex items-center justify-center font-bold text-xl">
+                                                        {parsedAnalysis.rating}
                                                     </div>
-                                                </div>
-
-                                                <div className="bg-gradient-to-br from-green-50 to-green-100 dark:from-green-950 dark:to-green-900 p-6 rounded-lg border border-green-200 dark:border-green-800">
-                                                    <div className="flex items-center gap-3">
-                                                        <TrendingUp className="h-12 w-12 text-green-600" />
-                                                        <div>
-                                                            <p className="text-sm text-muted-foreground">Match Score</p>
-                                                            <p className="text-2xl font-bold text-green-700 dark:text-green-300">
-                                                                {analysis.match_percentage}
-                                                            </p>
-                                                        </div>
+                                                    <div>
+                                                        <p className="text-sm text-muted-foreground">AI Rating</p>
+                                                        <p className="text-2xl font-bold text-blue-700 dark:text-blue-300">
+                                                            {parsedAnalysis.rating}/10
+                                                        </p>
                                                     </div>
                                                 </div>
                                             </div>
 
-                                            {/* Justification */}
-                                            {analysis.justification && (
-                                                <div className="bg-muted/50 p-6 rounded-lg border">
-                                                    <h3 className="font-semibold text-lg mb-3 flex items-center gap-2">
-                                                        <FileText className="h-5 w-5 text-primary" />
-                                                        Analysis Summary
-                                                    </h3>
-                                                    <p className="text-sm leading-relaxed text-muted-foreground">
-                                                        {analysis.justification}
-                                                    </p>
+                                            <div className="bg-gradient-to-br from-green-50 to-green-100 dark:from-green-950 dark:to-green-900 p-6 rounded-lg border border-green-200 dark:border-green-800">
+                                                <div className="flex items-center gap-3">
+                                                    <TrendingUp className="h-12 w-12 text-green-600" />
+                                                    <div>
+                                                        <p className="text-sm text-muted-foreground">Match Score</p>
+                                                        <p className="text-2xl font-bold text-green-700 dark:text-green-300">
+                                                            {parsedAnalysis.matchPercentage || parsedAnalysis.match_percentage}
+                                                        </p>
+                                                    </div>
                                                 </div>
-                                            )}
-
-                                            {/* Strengths and Weaknesses */}
-                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                                {/* Strengths */}
-                                                {analysis.strengths && analysis.strengths.length > 0 && (
-                                                    <div className="bg-green-50/50 dark:bg-green-950/20 p-6 rounded-lg border border-green-200 dark:border-green-800">
-                                                        <h3 className="font-semibold text-lg mb-4 flex items-center gap-2 text-green-700 dark:text-green-300">
-                                                            <CheckCircle2 className="h-5 w-5" />
-                                                            Key Strengths
-                                                        </h3>
-                                                        <ul className="space-y-3">
-                                                            {analysis.strengths.map((strength: string, index: number) => (
-                                                                <li key={index} className="flex items-start gap-3">
-                                                                    <CheckCircle2 className="h-5 w-5 text-green-600 dark:text-green-400 mt-0.5 flex-shrink-0" />
-                                                                    <span className="text-sm">{strength}</span>
-                                                                </li>
-                                                            ))}
-                                                        </ul>
-                                                    </div>
-                                                )}
-
-                                                {/* Weaknesses */}
-                                                {analysis.weaknesses && analysis.weaknesses.length > 0 && (
-                                                    <div className="bg-red-50/50 dark:bg-red-950/20 p-6 rounded-lg border border-red-200 dark:border-red-800">
-                                                        <h3 className="font-semibold text-lg mb-4 flex items-center gap-2 text-red-700 dark:text-red-300">
-                                                            <XCircle className="h-5 w-5" />
-                                                            Areas for Improvement
-                                                        </h3>
-                                                        <ul className="space-y-3">
-                                                            {analysis.weaknesses.map((weakness: string, index: number) => (
-                                                                <li key={index} className="flex items-start gap-3">
-                                                                    <XCircle className="h-5 w-5 text-red-600 dark:text-red-400 mt-0.5 flex-shrink-0" />
-                                                                    <span className="text-sm">{weakness}</span>
-                                                                </li>
-                                                            ))}
-                                                        </ul>
-                                                    </div>
-                                                )}
                                             </div>
+                                        </div>
 
-                                            {/* Experience by Domain */}
-                                            {analysis.experience_by_domain && Object.keys(analysis.experience_by_domain).length > 0 && (
-                                                <div className="bg-purple-50/50 dark:bg-purple-950/20 p-6 rounded-lg border border-purple-200 dark:border-purple-800">
-                                                    <h3 className="font-semibold text-lg mb-4 flex items-center gap-2 text-purple-700 dark:text-purple-300">
-                                                        <Briefcase className="h-5 w-5" />
-                                                        Experience by Domain
+                                        {/* Justification */}
+                                        {parsedAnalysis.justification && (
+                                            <div className="bg-muted/50 p-6 rounded-lg border">
+                                                <h3 className="font-semibold text-lg mb-3 flex items-center gap-2">
+                                                    <FileText className="h-5 w-5 text-primary" />
+                                                    Analysis Summary
+                                                </h3>
+                                                <p className="text-sm leading-relaxed text-muted-foreground">
+                                                    {parsedAnalysis.justification}
+                                                </p>
+                                            </div>
+                                        )}
+
+                                        {/* Strengths and Weaknesses */}
+                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                            {/* Strengths */}
+                                            {parsedAnalysis.strengths && parsedAnalysis.strengths.length > 0 && (
+                                                <div className="bg-green-50/50 dark:bg-green-950/20 p-6 rounded-lg border border-green-200 dark:border-green-800">
+                                                    <h3 className="font-semibold text-lg mb-4 flex items-center gap-2 text-green-700 dark:text-green-300">
+                                                        <CheckCircle2 className="h-5 w-5" />
+                                                        Key Strengths
                                                     </h3>
-                                                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                                                        {Object.entries(analysis.experience_by_domain).map(([domain, experience]: [string, any], index: number) => (
-                                                            <div key={index} className="bg-white dark:bg-gray-800 p-4 rounded-lg border border-purple-200 dark:border-purple-700">
-                                                                <p className="text-xs text-muted-foreground capitalize mb-1">{domain}</p>
-                                                                <p className="font-semibold text-purple-700 dark:text-purple-300">{experience}</p>
-                                                            </div>
+                                                    <ul className="space-y-3">
+                                                        {parsedAnalysis.strengths.map((strength: string, index: number) => (
+                                                            <li key={index} className="flex items-start gap-3">
+                                                                <CheckCircle2 className="h-5 w-5 text-green-600 dark:text-green-400 mt-0.5 flex-shrink-0" />
+                                                                <span className="text-sm">{strength}</span>
+                                                            </li>
                                                         ))}
-                                                    </div>
+                                                    </ul>
+                                                </div>
+                                            )}
+
+                                            {/* Weaknesses */}
+                                            {parsedAnalysis.weaknesses && parsedAnalysis.weaknesses.length > 0 && (
+                                                <div className="bg-red-50/50 dark:bg-red-950/20 p-6 rounded-lg border border-red-200 dark:border-red-800">
+                                                    <h3 className="font-semibold text-lg mb-4 flex items-center gap-2 text-red-700 dark:text-red-300">
+                                                        <XCircle className="h-5 w-5" />
+                                                        Areas for Improvement
+                                                    </h3>
+                                                    <ul className="space-y-3">
+                                                        {parsedAnalysis.weaknesses.map((weakness: string, index: number) => (
+                                                            <li key={index} className="flex items-start gap-3">
+                                                                <XCircle className="h-5 w-5 text-red-600 dark:text-red-400 mt-0.5 flex-shrink-0" />
+                                                                <span className="text-sm">{weakness}</span>
+                                                            </li>
+                                                        ))}
+                                                    </ul>
                                                 </div>
                                             )}
                                         </div>
-                                    );
-                                } catch (e) {
-                                    // Fallback to raw text if JSON parsing fails
-                                    return (
-                                        <div className="prose prose-sm max-w-none">
-                                            <div className="bg-muted/50 p-6 rounded-lg">
-                                                <pre className="whitespace-pre-wrap font-sans text-sm leading-relaxed">
-                                                    {candidate.cv.response}
-                                                </pre>
+
+                                        {/* Experience by Domain */}
+                                        {(parsedAnalysis.experienceByDomain || parsedAnalysis.experience_by_domain) && Object.keys(parsedAnalysis.experienceByDomain || parsedAnalysis.experience_by_domain).length > 0 && (
+                                            <div className="bg-purple-50/50 dark:bg-purple-950/20 p-6 rounded-lg border border-purple-200 dark:border-purple-800">
+                                                <h3 className="font-semibold text-lg mb-4 flex items-center gap-2 text-purple-700 dark:text-purple-300">
+                                                    <Briefcase className="h-5 w-5" />
+                                                    Experience by Domain
+                                                </h3>
+                                                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                                                    {Object.entries(parsedAnalysis.experienceByDomain || parsedAnalysis.experience_by_domain).map(([domain, experience]: [string, any], index: number) => (
+                                                        <div key={index} className="bg-white dark:bg-gray-800 p-4 rounded-lg border border-purple-200 dark:border-purple-700">
+                                                            <p className="text-xs text-muted-foreground capitalize mb-1">{domain}</p>
+                                                            <p className="font-semibold text-purple-700 dark:text-purple-300">{experience}</p>
+                                                        </div>
+                                                    ))}
+                                                </div>
                                             </div>
-                                        </div>
-                                    );
-                                }
+                                        )}
+                                    </div>
+                                );
                             })() : (
                                 <div className="text-center py-12">
                                     <FileText className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
@@ -496,7 +489,7 @@ const CandidateDetails: React.FC = () => {
                             <div className="text-center py-12">
                                 <Calendar className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
                                 <p className="text-muted-foreground mb-4">No interviews scheduled yet</p>
-                                <Button onClick={() => toast.info('Schedule interview coming soon')}>
+                                <Button onClick={() => setIsScheduleModalOpen(true)}>
                                     <Calendar className="h-4 w-4 mr-2" />
                                     Schedule Interview
                                 </Button>
@@ -505,6 +498,15 @@ const CandidateDetails: React.FC = () => {
                     </Card>
                 </TabsContent>
             </Tabs>
+
+            <ScheduleInterviewDialog
+                open={isScheduleModalOpen}
+                onOpenChange={setIsScheduleModalOpen}
+                candidateId={candidate.id}
+                candidateName={candidate.name}
+                jobId={candidate.job?.id || ''}
+                jobTitle={candidate.job?.title || ''}
+            />
         </div>
     );
 };

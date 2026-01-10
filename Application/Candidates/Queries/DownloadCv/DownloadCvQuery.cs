@@ -15,9 +15,7 @@ namespace Application.Candidates.Queries.DownloadCv
         public string FileName { get; set; }
     }
 
-    public record DownloadCvQuery : IRequest<DownloadCvQueryResult>
-    {
-    }
+    public record DownloadCvQuery(Guid? CandidateId = null) : IRequest<DownloadCvQueryResult>;
 
     public class DownloadCvQueryHandler : IRequestHandler<DownloadCvQuery, DownloadCvQueryResult>
     {
@@ -25,32 +23,64 @@ namespace Application.Candidates.Queries.DownloadCv
         private readonly IHttpContextAccessor _httpContextAccessor;
         private readonly AttachmentService _attachmentService;
         private readonly UserManager<Domain.Identity.ApplicationUser> _userManager;
+        private readonly Application.Services.UserService.IUserService _userService;
 
         public DownloadCvQueryHandler(
             ApplicationDbContext context,
             LocalFiletService localFiletService,
             IHttpContextAccessor httpContextAccessor,
-            UserManager<Domain.Identity.ApplicationUser> userManager)
+            UserManager<Domain.Identity.ApplicationUser> userManager,
+            Application.Services.UserService.IUserService userService)
         {
             _context = context;
             _httpContextAccessor = httpContextAccessor;
             _attachmentService = new AttachmentService(localFiletService);
             _userManager = userManager;
+            _userService = userService;
         }
 
         public async Task<DownloadCvQueryResult> Handle(DownloadCvQuery request, CancellationToken cancellationToken)
         {
             try
             {
-                var userId = _httpContextAccessor.HttpContext?.User?.FindFirstValue(ClaimTypes.NameIdentifier);
-                if (string.IsNullOrEmpty(userId))
+                var currentUser = await _userService.GetCurrentUserAsync();
+                if (currentUser == null)
                 {
                     return new DownloadCvQueryResult { IsSuccess = false, ErrorCode = Domain.Common.ErrorCode.UnAuth, Errors = { "User not authenticated" } };
                 }
 
-                var candidate = await _context.Candidates
-                    .Include(c => c.CandidateCv)
-                    .FirstOrDefaultAsync(c => c.UserId == userId, cancellationToken);
+                Domain.Models.Candidate? candidate = null;
+
+                if (request.CandidateId.HasValue)
+                {
+                    // Admin or HR user requesting a specific CV
+                    var isAdmin = await _userManager.IsInRoleAsync(currentUser, Domain.Common.Constants.Roles.ADMIN);
+
+                    candidate = await _context.Candidates
+                        .Include(c => c.CandidateCv)
+                        .Include(c => c.RankResult)
+                            .ThenInclude(rr => rr.Job)
+                                .ThenInclude(j => j.CreatedBy)
+                        .FirstOrDefaultAsync(c => c.Id == request.CandidateId.Value, cancellationToken);
+
+                    if (candidate == null)
+                    {
+                        return new DownloadCvQueryResult { IsSuccess = false, ErrorCode = Domain.Common.ErrorCode.NotFound, Errors = { "Candidate not found" } };
+                    }
+
+                    // Check if Admin or HR from same company
+                    if (!isAdmin && currentUser.CompanyId != candidate.RankResult?.Job?.CreatedBy?.CompanyId)
+                    {
+                        return new DownloadCvQueryResult { IsSuccess = false, ErrorCode = Domain.Common.ErrorCode.AccessDenied, Errors = { "Access denied" } };
+                    }
+                }
+                else
+                {
+                    // Candidate requesting their own CV
+                    candidate = await _context.Candidates
+                        .Include(c => c.CandidateCv)
+                        .FirstOrDefaultAsync(c => c.UserId == currentUser.Id.ToString(), cancellationToken);
+                }
 
                 if (candidate == null || candidate.CandidateCv == null)
                 {
@@ -80,4 +110,4 @@ namespace Application.Candidates.Queries.DownloadCv
             }
         }
     }
-}
+营销
