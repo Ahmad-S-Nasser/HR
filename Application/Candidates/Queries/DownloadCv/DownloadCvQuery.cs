@@ -89,10 +89,10 @@ namespace Application.Candidates.Queries.DownloadCv
 
                 // Get file URL from AttachmentService
                 var filesResult = await _attachmentService.GetFilesUrlAsync(candidate.CandidateCv.Id.ToString());
-                
+
                 if (!filesResult.IsSuccess || filesResult.Urls == null || !filesResult.Urls.Any())
                 {
-                     return new DownloadCvQueryResult { IsSuccess = false, ErrorCode = Domain.Common.ErrorCode.NotFound, Errors = { "CV file not found on server" } };
+                    return new DownloadCvQueryResult { IsSuccess = false, ErrorCode = Domain.Common.ErrorCode.NotFound, Errors = { "CV file not found on server" } };
                 }
 
                 var cvUrl = filesResult.Urls.First();
@@ -110,4 +110,4 @@ namespace Application.Candidates.Queries.DownloadCv
             }
         }
     }
-营销
+}
