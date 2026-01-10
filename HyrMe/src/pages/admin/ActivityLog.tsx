@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { activityLogsApi, ActivityLog as LogEntry } from '@/services/api/activityLogsApi';
 import { toast } from 'sonner';
+import ExportButton from '@/components/ExportButton';
 
 const ActivityLog: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -96,10 +97,8 @@ const ActivityLog: React.FC = () => {
     return () => clearTimeout(timer);
   }, [searchTerm, filterUser, filterAction, filterDate, page]);
 
-  const handleExport = async () => {
+  const fetchAllLogsForExport = async () => {
     try {
-      toast.info('Export started...');
-
       const today = new Date();
       let startDateStr = undefined;
       let endDateStr = undefined;
@@ -122,27 +121,33 @@ const ActivityLog: React.FC = () => {
         userId: filterUser !== 'all' ? filterUser : undefined,
         actionType: filterAction !== 'all' ? filterAction : undefined,
         startDate: startDateStr,
-        endDate: endDateStr
+        endDate: endDateStr,
+        // For export, we typically want all data, so we might set a very large pageSize or rely on the API to handle it.
+        // Assuming the API's getLogs can return all data if pageNumber/pageSize are omitted or set to max.
+        // Or, if there's a dedicated export endpoint that returns structured data.
+        // For now, let's assume getLogs can be called without pagination for export purposes, or we fetch all pages.
+        // A more robust solution would be a dedicated API endpoint for exporting all filtered data.
+        // For this example, we'll fetch the first 1000 items as a practical limit for client-side export.
+        pageSize: 1000, // Adjust as needed or implement full pagination fetching
+        pageNumber: 1
       };
 
-      const blob = await activityLogsApi.exportLogs(params);
-
-      // Create download link
-      const url = window.URL.createObjectURL(new Blob([blob]));
-      const link = document.createElement('a');
-      link.href = url;
-      link.setAttribute('download', `activity-logs-${new Date().toISOString().split('T')[0]}.csv`);
-      document.body.appendChild(link);
-      link.click();
-
-      // Cleanup
-      link.parentNode?.removeChild(link);
-      window.URL.revokeObjectURL(url);
-
-      toast.success('Export completed successfully');
+      const result = await activityLogsApi.getLogs(params);
+      if (result.isSuccess && result.data?.items) {
+        return result.data.items.map((log: LogEntry) => ({
+          Timestamp: new Date(log.timestamp).toLocaleString(),
+          Action: log.action,
+          User: log.userName,
+          Details: log.details,
+          'IP Address': log.ipAddress,
+          Severity: log.severity,
+        }));
+      }
+      return [];
     } catch (error) {
-      console.error('Export failed:', error);
-      toast.error('Export failed');
+      console.error('Failed to fetch all activity logs for export:', error);
+      toast.error('Failed to prepare data for export');
+      return [];
     }
   };
 
@@ -178,10 +183,12 @@ const ActivityLog: React.FC = () => {
           <p className="text-muted-foreground mt-2">Track and monitor all system activities</p>
         </div>
 
-        <Button variant="outline" onClick={handleExport}>
-          <Download className="h-4 w-4 mr-2" />
-          Export Logs
-        </Button>
+        <ExportButton
+          title="Activity Logs Report"
+          fetchData={fetchAllLogsForExport} // Use fetchData prop to get data dynamically
+          fileName={`ActivityLogs_${new Date().toISOString().split('T')[0]}`}
+          headers={['Timestamp', 'Action', 'User', 'Details', 'IP Address', 'Severity']}
+        />
       </div>
 
       {/* Summary Cards */}

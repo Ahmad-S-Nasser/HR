@@ -112,7 +112,8 @@ const CandidateDetails: React.FC = () => {
                 toast.error(result.errors?.[0] || 'Failed to download CV');
             }
         } catch (error: any) {
-            toast.error(error.message || 'Failed to download CV');
+            const serverError = error.response?.data?.errors?.[0];
+            toast.error(serverError || error.message || 'Failed to download CV');
         } finally {
             setIsDownloading(false);
         }

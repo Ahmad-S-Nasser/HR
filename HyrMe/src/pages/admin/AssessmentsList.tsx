@@ -9,6 +9,7 @@ import { useNavigate } from 'react-router-dom';
 import { assessmentsApi, AssessmentListVM, AssessmentStatus, AssessmentType } from '@/services/api';
 import { useEffect } from 'react';
 import { toast } from 'sonner';
+import ExportButton from '@/components/ExportButton';
 
 const AssessmentsList: React.FC = () => {
   const navigate = useNavigate();
@@ -84,6 +85,17 @@ const AssessmentsList: React.FC = () => {
     return matchesSearch && matchesVacancy && matchesType && matchesStatus;
   });
 
+  const exportData = filteredAssessments.map(a => ({
+    Title: a.title,
+    Vacancy: a.jobTitle,
+    Type: a.type,
+    Status: a.status,
+    'Created By': a.createdBy,
+    'Date Created': new Date(a.createdDate).toLocaleDateString(),
+    'Duration (mins)': a.duration,
+    'Candidates Assigned': a.candidatesAssigned
+  }));
+
   return (
     <div className="min-h-screen bg-background">
       <title>Assessments | Hyrme Admin</title>
@@ -97,13 +109,20 @@ const AssessmentsList: React.FC = () => {
               <h1 className="text-3xl font-bold text-foreground">Assessments</h1>
               <p className="text-muted-foreground mt-2">Create and manage candidate assessments</p>
             </div>
-            <Button
-              onClick={() => navigate('/admin/assessments/create')}
-              className="bg-gradient-primary"
-            >
-              <Plus className="h-4 w-4 mr-2" />
-              Create New Assessment
-            </Button>
+            <div className="flex items-center gap-3">
+              <ExportButton
+                title="Assessments Report"
+                data={exportData}
+                fileName={`Assessments_${new Date().toISOString().split('T')[0]}`}
+              />
+              <Button
+                onClick={() => navigate('/admin/assessments/create')}
+                className="bg-gradient-primary"
+              >
+                <Plus className="h-4 w-4 mr-2" />
+                Create New Assessment
+              </Button>
+            </div>
           </div>
 
           {/* Filters & Search */}

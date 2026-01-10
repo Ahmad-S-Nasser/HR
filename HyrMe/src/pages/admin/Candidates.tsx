@@ -35,6 +35,7 @@ import {
 import { candidatesApi, CandidateDto } from '@/services/api';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
+import ExportButton from '@/components/ExportButton';
 
 const Candidates: React.FC = () => {
     const navigate = useNavigate();
@@ -112,19 +113,29 @@ const Candidates: React.FC = () => {
                 toast.error(result.errors?.[0] || 'Failed to download CV');
             }
         } catch (error: any) {
-            toast.error(error.message || 'Failed to download CV');
+            const serverError = error.response?.data?.errors?.[0];
+            toast.error(serverError || error.message || 'Failed to download CV');
         } finally {
             setDownloadingId(null);
         }
     };
 
     const getMatchColor = (match: string) => {
-        const value = parseInt(match);
-        if (value >= 90) return 'text-green-600 bg-green-50';
-        if (value >= 75) return 'text-blue-600 bg-blue-50';
-        if (value >= 50) return 'text-yellow-600 bg-yellow-50';
+        const matchValue = parseInt(match.replace('%', ''));
+        if (matchValue >= 90) return 'text-green-600 bg-green-50';
+        if (matchValue >= 75) return 'text-blue-600 bg-blue-50';
+        if (matchValue >= 60) return 'text-yellow-600 bg-yellow-50';
         return 'text-red-600 bg-red-50';
     };
+
+    const exportData = candidates.map(c => ({
+        Name: c.name,
+        Rating: c.rating,
+        'Match Score': c.match,
+        'Job Position': c.job?.title || 'N/A',
+        Department: c.job?.department || 'N/A',
+        'Top Candidate': c.isTopThree ? 'Yes' : 'No'
+    }));
 
     return (
         <div className="space-y-6">
@@ -137,10 +148,11 @@ const Candidates: React.FC = () => {
                     </p>
                 </div>
                 <div className="flex gap-3">
-                    <Button variant="outline" onClick={() => refetch()}>
-                        <Download className="h-4 w-4 mr-2" />
-                        Export
-                    </Button>
+                    <ExportButton
+                        title="Candidates Report"
+                        data={exportData}
+                        fileName={`Candidates_${new Date().toISOString().split('T')[0]}`}
+                    />
                 </div>
             </div>
 

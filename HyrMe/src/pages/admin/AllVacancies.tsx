@@ -10,6 +10,7 @@ import { useAuth } from '../../context/AuthContext';
 import { jobsApi, JobListVM, JobStatus } from '@/services/api';
 import { toast } from 'sonner';
 import { useDebounce } from '@/hooks/useDebounce';
+import ExportButton from '@/components/ExportButton';
 import {
   Pagination,
   PaginationContent,
@@ -124,6 +125,37 @@ const AllVacancies: React.FC = () => {
     }
   };
 
+  const fetchAllVacanciesForExport = async () => {
+    try {
+      const filters = [];
+      if (debouncedSearchTerm) {
+        filters.push({ propertyName: 'Title', values: [debouncedSearchTerm], type: 4, operator: 2 });
+      }
+
+      const result = await jobsApi.getJobs({
+        pageNumber: 1,
+        pageSize: 1000,
+        filters: filters.length > 0 ? filters : undefined,
+      });
+
+      if (result.isSuccess && result.data?.items) {
+        return result.data.items.map(v => ({
+          Title: v.title,
+          Department: v.department || 'N/A',
+          Manager: v.director || 'N/A',
+          'Experience Range': v.experienceRange ? `${v.experienceRange} years` : 'N/A',
+          Status: getStatusLabel(v.status),
+          Created: v.createdDate ? new Date(v.createdDate).toLocaleDateString() : 'N/A'
+        }));
+      }
+      return [];
+    } catch (err) {
+      console.error('Export fetch error:', err);
+      toast.error('Failed to prepare vacancies for export');
+      return [];
+    }
+  };
+
   const handleArchive = async (id: string) => {
     try {
       const result = await jobsApi.changeJobStatus({
@@ -168,15 +200,22 @@ const AllVacancies: React.FC = () => {
               <h1 className="text-3xl font-bold text-foreground">All Vacancies</h1>
               <p className="text-muted-foreground mt-2">Manage your job postings and track applications</p>
             </div>
-            {isManagement && (
-              <Button
-                onClick={() => navigate('/admin/vacancies/create')}
-                className="bg-gradient-primary"
-              >
-                <Plus className="h-4 w-4 mr-2" />
-                Create New Vacancy
-              </Button>
-            )}
+            <div className="flex items-center gap-3">
+              <ExportButton
+                title="Vacancies Report"
+                fetchData={fetchAllVacanciesForExport}
+                fileName={`Vacancies_${new Date().toISOString().split('T')[0]}`}
+              />
+              {isManagement && (
+                <Button
+                  onClick={() => navigate('/admin/vacancies/create')}
+                  className="bg-gradient-primary"
+                >
+                  <Plus className="h-4 w-4 mr-2" />
+                  Create New Vacancy
+                </Button>
+              )}
+            </div>
           </div>
 
           {/* Filters & Search */}

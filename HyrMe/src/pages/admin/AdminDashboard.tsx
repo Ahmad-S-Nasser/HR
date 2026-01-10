@@ -7,6 +7,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { aiApi } from '../../services/api/aiApi';
 import { useToast } from '@/components/ui/use-toast';
+import ExportButton from '@/components/ExportButton';
 
 const AdminDashboard: React.FC = () => {
   const navigate = useNavigate();
@@ -54,6 +55,24 @@ const AdminDashboard: React.FC = () => {
     pendingActions: []
   };
 
+  const dashboardExportData = [
+    { Section: 'Vacancies', Label: 'Total', Value: dashboardData.vacancies.total },
+    { Section: 'Vacancies', Label: 'Active', Value: dashboardData.vacancies.active },
+    { Section: 'Vacancies', Label: 'Pending', Value: dashboardData.vacancies.pending },
+    { Section: 'CV Monitoring', Label: 'New Today', Value: dashboardData.cvs.newToday },
+    { Section: 'CV Monitoring', Label: 'Monitoring Status', Value: dashboardData.cvs.monitoring ? 'Active' : 'Inactive' },
+    ...dashboardData.pendingActions.map((action: any) => ({
+      Section: 'Pending Actions',
+      Label: action.label,
+      Value: action.count
+    })),
+    ...dashboardData.topCandidates.items.map((candidate: any) => ({
+      Section: 'Top Candidate',
+      Label: `${candidate.name} (${candidate.jobTitle})`,
+      Value: `Score: ${candidate.score}`
+    }))
+  ];
+
   return (
     <div className="min-h-screen bg-background">
       <title>Admin Dashboard | Hyrme Recruitment</title>
@@ -68,6 +87,11 @@ const AdminDashboard: React.FC = () => {
               <p className="text-muted-foreground mt-2">Here's what's happening in your recruitment pipeline today.</p>
             </div>
             <div className="flex items-center gap-3">
+              <ExportButton
+                title="Dashboard Summary Report"
+                data={dashboardExportData}
+                fileName={`Dashboard_Summary_${new Date().toISOString().split('T')[0]}`}
+              />
               <Button
                 variant="outline"
                 size="sm"

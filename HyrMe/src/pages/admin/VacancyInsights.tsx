@@ -29,6 +29,7 @@ import {
 } from 'lucide-react';
 import { insightsApi, DashboardInsights } from '@/services/api/insightsApi';
 import { toast } from 'sonner';
+import ExportButton from '@/components/ExportButton';
 
 const VacancyInsights: React.FC = () => {
   const [timeRange, setTimeRange] = useState('last6months');
@@ -84,6 +85,23 @@ const VacancyInsights: React.FC = () => {
     fetchInsights();
   }, [timeRange]);
 
+  const exportData = [
+    { Metric: 'Total Vacancies', Value: data?.totalVacancies || 0 },
+    { Metric: 'Active Vacancies', Value: data?.activeVacancies || 0 },
+    { Metric: 'Closed Vacancies', Value: data?.closedVacancies || 0 },
+    { Metric: 'Total Applications', Value: data?.totalApplications || 0 },
+    { Metric: 'Total Hires', Value: data?.totalHires || 0 },
+    { Metric: 'Fill Rate (%)', Value: data?.fillRate || 0 },
+    ...(data?.vacancyStatusDistribution || []).map(s => ({
+      Metric: `Status: ${s.status}`,
+      Value: s.count
+    })),
+    ...(data?.departmentPerformance || []).map(d => ({
+      Metric: `Dept: ${d.department}`,
+      Value: `${d.vacancies} Vacancies, ${d.hires} Hires`
+    }))
+  ];
+
   // Colors for charts
   const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#8884d8'];
 
@@ -112,10 +130,11 @@ const VacancyInsights: React.FC = () => {
               <SelectItem value="lastyear">Last year</SelectItem>
             </SelectContent>
           </Select>
-          <Button variant="outline">
-            <Download className="h-4 w-4 mr-2" />
-            Export Report
-          </Button>
+          <ExportButton
+            title="Insights Dashboard Report"
+            data={exportData}
+            fileName={`Insights_Report_${new Date().toISOString().split('T')[0]}`}
+          />
         </div>
       </div>
 
