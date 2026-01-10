@@ -50,42 +50,49 @@ const Navbar: React.FC = () => {
   ];
 
   return (
-    <nav className="bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-b sticky top-0 z-50">
-      <div className="max-w-7xl mx-auto px-6">
-        <div className="flex items-center justify-between h-16">
+    <nav className="bg-background/80 backdrop-blur-md sticky top-0 z-50 w-full border-b border-border/40">
+      <div className="container mx-auto px-4 md:px-8">
+        <div className="flex items-center justify-between h-16 md:h-20">
 
-          {/* Logo */}
+          {/* Logo Section */}
           <div
-            className="flex items-center gap-3 cursor-pointer"
+            className="flex items-center gap-2.5 group cursor-pointer"
             onClick={() => navigate('/')}
           >
-            <img
-              src="/lovable-upload/00fdb391-732a-47d0-b1aa-cf4f4ec6c384.png"
-              alt="Hyrme Logo"
-              className="h-8 w-8"
-            />
-            <span className="font-bold text-xl text-foreground">Hyrme</span>
+            <div className="p-1.5 rounded-xl bg-primary/10 group-hover:bg-primary/20 transition-colors">
+              <img
+                src="/lovable-upload/00fdb391-732a-47d0-b1aa-cf4f4ec6c384.png"
+                alt="Hyrme Logo"
+                className="h-7 w-7 md:h-8 md:w-8 object-contain"
+              />
+            </div>
+            <span className="font-bold text-xl md:text-2xl tracking-tight text-foreground">
+              Hyrme
+            </span>
           </div>
 
-          {/* Navigation Links */}
-          <div className="hidden md:flex items-center space-x-1">
+          {/* Desktop Navigation */}
+          <div className="hidden lg:flex items-center space-x-1">
             {navItems.map((item) => (
               <Button
                 key={item.path}
-                variant={isActive(item.path) ? "default" : "ghost"}
+                variant="ghost"
                 size="sm"
                 onClick={() => item.protected ? handleProtectedNavigation(item.path) : navigate(item.path)}
-                className={`relative ${isActive(item.path)
-                  ? 'bg-primary text-primary-foreground'
-                  : 'hover:bg-muted'
+                className={`relative px-4 py-2 text-sm font-medium transition-all duration-200 group flex items-center gap-2 overflow-visible ${isActive(item.path)
+                  ? 'text-primary hover:text-primary hover:bg-transparent'
+                  : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
                   }`}
               >
-                <item.icon className="h-4 w-4 mr-2" />
+                <item.icon className={`h-4 w-4 transition-transform duration-200 ${isActive(item.path) ? 'scale-110' : 'group-hover:scale-110'}`} />
                 {item.label}
+                {isActive(item.path) && (
+                  <span className="absolute bottom-0 left-4 right-4 h-0.5 bg-primary rounded-full" />
+                )}
                 {item.badge && isAuthenticated && (
                   <Badge
                     variant="destructive"
-                    className="absolute -top-2 -right-2 h-5 w-5 flex items-center justify-center p-0 text-[10px]"
+                    className="absolute -top-2 -right-2 h-5 w-5 flex items-center justify-center p-0 text-[10px] shadow-sm border-2 border-background"
                   >
                     {item.badge}
                   </Badge>
@@ -94,51 +101,62 @@ const Navbar: React.FC = () => {
             ))}
           </div>
 
-          {/* User Actions */}
-          <div className="flex items-center gap-3">
+          {/* Actions Section */}
+          <div className="flex items-center gap-3 md:gap-4">
             {(!isAuthenticated || !isCandidate) && (
               <Button
-                variant="outline"
+                variant="ghost"
                 size="sm"
                 onClick={() => handleProtectedNavigation('/admin')}
+                className="hidden sm:flex items-center gap-2 font-medium text-muted-foreground hover:text-primary hover:bg-primary/5 transition-all group"
               >
+                <div className="p-1 rounded-md bg-muted group-hover:bg-primary/10 transition-colors">
+                  <Building2 className="h-4 w-4" />
+                </div>
                 Company Portal
               </Button>
             )}
 
+            <div className="h-8 w-px bg-border/60 mx-1 hidden md:block" />
+
             {isAuthenticated ? (
-              <>
+              <div className="flex items-center gap-1.5 md:gap-2">
                 <Button
                   variant="ghost"
                   size="sm"
                   onClick={() => navigate('/profile')}
+                  className={`rounded-full px-3 md:px-4 flex items-center gap-2 h-10 ${isActive('/profile') ? 'bg-muted' : ''}`}
                 >
-                  <User className="h-4 w-4 mr-2" />
-                  {isAuthenticated ? (user?.name || 'Profile') : 'Profile'}
+                  <div className="h-7 w-7 rounded-full bg-gradient-to-tr from-primary/20 to-secondary/20 flex items-center justify-center text-primary border border-primary/10">
+                    <User className="h-4 w-4" />
+                  </div>
+                  <span className="hidden md:inline font-medium text-sm">{user?.name || 'Profile'}</span>
                 </Button>
 
                 <Button
                   variant="ghost"
-                  size="sm"
+                  size="icon"
                   onClick={() => navigate('/settings')}
+                  className={`h-10 w-10 rounded-full transition-colors ${isActive('/settings') ? 'bg-muted text-primary' : 'text-muted-foreground hover:text-foreground hover:bg-muted'}`}
+                  title="Settings"
                 >
-                  <Settings className="h-4 w-4 mr-2" />
-                  Settings
+                  <Settings className="h-[18px] w-[18px]" />
                 </Button>
 
                 <Button
                   variant="ghost"
-                  size="sm"
+                  size="icon"
                   onClick={handleLogout}
+                  className="h-10 w-10 rounded-full text-muted-foreground hover:text-destructive hover:bg-destructive/5"
+                  title="Logout"
                 >
-                  <LogOut className="h-4 w-4" />
+                  <LogOut className="h-[18px] w-[18px]" />
                 </Button>
-              </>
+              </div>
             ) : (
               <Button
-                variant="ghost"
-                size="sm"
                 onClick={() => navigate('/login')}
+                className="rounded-full px-6 font-semibold shadow-lg shadow-primary/20 hover:shadow-primary/30 active:scale-95 transition-all h-10"
               >
                 Login
               </Button>

@@ -108,39 +108,58 @@ const AdminLayout: React.FC = () => {
 
         <div className="flex-1 flex flex-col">
           {/* Top Header */}
-          <header className="h-14 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 sticky top-0 z-40">
+          <header className="h-16 border-b border-border/40 bg-background/80 backdrop-blur-md sticky top-0 z-40 transition-all">
             <div className="flex items-center justify-between px-6 h-full">
               <div className="flex items-center gap-4">
-                <SidebarTrigger />
+                <SidebarTrigger className="hover:bg-accent transition-colors" />
                 <div className="flex items-center gap-3 px-2">
-                  <img
-                    src="/lovable-upload/00fdb391-732a-47d0-b1aa-cf4f4ec6c384.png"
-                    alt="Hyrme Logo"
-                    className="h-8 w-8"
-                  />
-                  <span className="font-bold text-xl text-foreground">Hyrme Company Portal</span>
+                  <div className="p-1.5 rounded-lg bg-primary/10">
+                    <img
+                      src="/lovable-upload/00fdb391-732a-47d0-b1aa-cf4f4ec6c384.png"
+                      alt="Hyrme Logo"
+                      className="h-7 w-7 object-contain"
+                    />
+                  </div>
+                  <span className="font-bold text-lg md:text-xl tracking-tight text-foreground hidden sm:inline-block">
+                    Company Portal
+                  </span>
                 </div>
               </div>
 
-              <div className="flex items-center gap-4">
-                <span className="text-sm text-muted-foreground">Welcome, {user?.name || 'Company Admin'}</span>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => navigate('/')}
+              <div className="flex items-center gap-2 md:gap-4">
+                <button
+                  onClick={() => navigate('/profile')}
+                  className="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-full bg-muted/50 border border-border/50 hover:bg-muted transition-colors group/admin"
                 >
-                  <LogOut className="h-4 w-4 mr-2" />
-                  Switch to Applicant Portal
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={handleLogout}
-                  className="text-muted-foreground hover:text-foreground hover:bg-muted"
-                >
-                  <LogOut className="h-4 w-4 mr-2" />
-                  Logout
-                </Button>
+                  <div className="h-2 w-2 rounded-full bg-success animate-pulse" />
+                  <span className="text-xs font-medium text-muted-foreground truncate max-w-[150px] group-hover/admin:text-foreground transition-colors">
+                    {user?.name || 'Company Admin'}
+                  </span>
+                </button>
+
+                <div className="h-6 w-px bg-border/60 mx-1 hidden md:block" />
+
+                <div className="flex items-center gap-1.5">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => navigate('/')}
+                    className="text-sm font-medium text-muted-foreground hover:text-primary hover:bg-primary/5 hidden md:flex items-center gap-2"
+                  >
+                    <LogOut className="h-4 w-4 rotate-180" />
+                    Exit Portal
+                  </Button>
+
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={handleLogout}
+                    className="text-sm font-medium text-muted-foreground hover:text-destructive hover:bg-destructive/5 flex items-center gap-2"
+                  >
+                    <LogOut className="h-4 w-4" />
+                    <span className="hidden sm:inline">Logout</span>
+                  </Button>
+                </div>
               </div>
             </div>
           </header>
