@@ -110,6 +110,7 @@ namespace Application.Common.User.Commands.Login
                         actionType: ActivityLogActionType.User,
                         details: $"User {User.UserName} logged in successfully",
                         severity: ActivityLogSeverity.Low,
+                        userId: User.Id,
                         entityId: User.Id,
                         entityType: "User"
                     );

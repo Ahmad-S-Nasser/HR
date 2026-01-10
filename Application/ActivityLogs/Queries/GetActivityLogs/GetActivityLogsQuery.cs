@@ -73,7 +73,7 @@ namespace Application.ActivityLogs.Queries.GetActivityLogs
                 Action = l.Action,
                 ActionType = l.ActionType.ToString(),
                 UserId = l.UserId,
-                UserName = l.User != null ? l.User.UserName : "System",
+                UserName = l.User != null ? l.User.Name : "System",
                 Details = l.Details,
                 IpAddress = l.IpAddress,
                 Severity = l.Severity.ToString(),

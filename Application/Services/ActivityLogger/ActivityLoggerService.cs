@@ -6,6 +6,7 @@ using Infrastructure;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 using System;
+using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Threading.Tasks;
 
@@ -31,33 +32,45 @@ namespace Application.Services.ActivityLogger
         }
 
         public async Task LogAsync(string action, ActivityLogActionType actionType, string details, 
-                                 ActivityLogSeverity severity = ActivityLogSeverity.Low, string? entityId = null, string? entityType = null)
+                                 ActivityLogSeverity severity = ActivityLogSeverity.Low, string? userId = null, string? entityId = null, string? entityType = null)
         {
             try
             {
-                var user = _httpContextAccessor.HttpContext?.User;
-                var userId = user?.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? user?.FindFirst("sub")?.Value;
+                var contextUser = _httpContextAccessor.HttpContext?.User;
+                
+                // 1. Use provided userId
+                // 2. Try JTI claim (common for our JWTs)
+                // 3. Try NameIdentifier
+                // 4. Try sub
+                var resolvedUserId = userId 
+                    ?? contextUser?.FindFirstValue(JwtRegisteredClaimNames.Jti)
+                    ?? contextUser?.FindFirstValue(ClaimTypes.NameIdentifier)
+                    ?? contextUser?.FindFirstValue("sub");
+
                 var ipAddress = _httpContextAccessor.HttpContext?.Connection?.RemoteIpAddress?.ToString();
 
-                // Attempt to resolve user from UserService to get correct GUID
-                try 
+                // Attempt to resolve user from UserService if we still don't have a userId
+                if (string.IsNullOrEmpty(resolvedUserId))
                 {
-                    var currentUser = await _userService.GetCurrentUserAsync();
-                    if (currentUser != null)
+                    try 
                     {
-                        userId = currentUser.Id;
+                        var currentUser = await _userService.GetCurrentUserAsync();
+                        if (currentUser != null)
+                        {
+                            resolvedUserId = currentUser.Id;
+                        }
                     }
-                }
-                catch 
-                {
-                    // Fallback to claims if UserService fails
+                    catch 
+                    {
+                        // Fallback to claims if UserService fails
+                    }
                 }
 
                 var log = new ActivityLog
                 {
                     Action = action,
                     ActionType = actionType,
-                    UserId = userId,
+                    UserId = resolvedUserId,
                     Details = details,
                     IpAddress = ipAddress,
                     Severity = severity,
