@@ -1,35 +1,32 @@
 import React from 'react';
-import WelcomeHeader from '@/components/WelcomeHeader';
-import ActionCards from '@/components/ActionCards';
-import ProgressTracker from '@/components/ProgressTracker';
-import TipsSection from '@/components/TipsSection';
+import LandingNavbar from '@/components/landing/LandingNavbar';
+import Hero from '@/components/landing/Hero';
 import Footer from '@/components/Footer';
-import Navbar from '@/components/Navbar';
+import Features from '@/components/landing/Features';
+import UseCases from '@/components/landing/UseCases';
+import ROICalculator from '@/components/landing/ROICalculator';
+import Pricing from '@/components/landing/Pricing';
 
 const Index: React.FC = () => {
   return (
-    <div className="min-h-screen bg-background">
-      <Navbar />
+    <div className="min-h-screen bg-background font-sans selection:bg-primary/20">
       {/* SEO Meta Tags */}
-      <title>Welcome to Hyrme | Find Your Perfect Career</title>
-      <meta 
-        name="description" 
-        content="Start your job search journey with Hyrme's personalized recommendations, smart profile completion, and comprehensive application tracking." 
+      <title>HireMeAI | The Future of Automated Recruitment</title>
+      <meta
+        name="description"
+        content="HireMeAI helps companies save 80% of hiring time with AI-automated sourcing, screening, and interviewing."
       />
-      
-      {/* Welcome Header */}
-      <WelcomeHeader applicantName="John" />
-      
-      {/* Quick Action Cards */}
-      <ActionCards />
-      
-      {/* Progress Tracker */}
-      <ProgressTracker />
-      
-      {/* Tips & Guidance */}
-      <TipsSection />
-      
-      {/* Footer */}
+
+      <LandingNavbar />
+
+      <main>
+        <Hero />
+        <Features />
+        <UseCases />
+        <ROICalculator />
+        <Pricing />
+      </main>
+
       <Footer />
     </div>
   );

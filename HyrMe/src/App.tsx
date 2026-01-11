@@ -11,6 +11,7 @@ import CompanyRegistration from "@/pages/auth/CompanyRegistration";
 import Unauthorized from "@/pages/Unauthorized";
 
 import Index from "./pages/Index";
+import ApplicantHome from "./pages/ApplicantHome";
 import JobDetails from "./pages/JobDetails";
 import NotificationCenter from "./pages/NotificationCenter";
 import Assessment from "./pages/Assessment";
@@ -63,6 +64,7 @@ const App = () => (
           <Routes>
             {/* Public Routes */}
             <Route path="/" element={<Index />} />
+            <Route path="/welcome" element={<ApplicantHome />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
             <Route path="/register-company" element={<CompanyRegistration />} />

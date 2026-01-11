@@ -8,107 +8,103 @@ All colors MUST be HSL.
 
 @layer base {
   :root {
-    /* Ballet Color Palette */
-    --background: 210 14% 97%; /* Soft White #F9FAFB */
-    --foreground: 215 25% 27%; /* Midnight Blue #1A1F36 */
+    /* Brand Identity - Primary Colors */
+    --background: 0 0% 100%; /* Pure White #FFFFFF */
+    --foreground: 229 35% 16%; /* Midnight Indigo #1A1F36 */
 
-    --card: 210 14% 97%; /* Soft White #F9FAFB */
-    --card-foreground: 215 25% 27%; /* Midnight Blue #1A1F36 */
-
-    --popover: 210 14% 97%; /* Soft White #F9FAFB */
-    --popover-foreground: 215 25% 27%; /* Midnight Blue #1A1F36 */
-
-    --primary: 270 100% 50%; /* Electric Violet #7F00FF */
-    --primary-foreground: 210 14% 97%; /* Soft White */
-    --primary-glow: 270 100% 85%; /* Lighter Electric Violet */
-
-    --secondary: 195 100% 50%; /* Sky Blue #00C2FF */
-    --secondary-foreground: 210 14% 97%; /* Soft White */
-    --secondary-glow: 195 100% 85%; /* Lighter Sky Blue */
-
-    --muted: 220 13% 91%; /* Light Gray #E5E7EB */
-    --muted-foreground: 215 16% 47%; /* Slate Gray #6B7280 */
-
-    --accent: 270 100% 97%; /* Very Light Electric Violet */
-    --accent-foreground: 270 100% 25%; /* Dark Electric Violet */
-
-    --success: 142 70% 50%;
-    --success-foreground: 210 14% 97%;
-
-    --warning: 35 90% 55%;
-    --warning-foreground: 210 14% 97%;
-
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 210 14% 97%;
-
-    --border: 220 13% 91%; /* Light Gray #E5E7EB */
-    --input: 220 13% 91%; /* Light Gray #E5E7EB */
-    --ring: 270 100% 50%; /* Electric Violet #7F00FF */
-
-    /* Ballet Gradients */
-    --gradient-primary: linear-gradient(135deg, hsl(270 100% 50%), hsl(195 100% 50%));
-    --gradient-secondary: linear-gradient(135deg, hsl(195 100% 50%), hsl(195 100% 65%));
-    --gradient-subtle: linear-gradient(180deg, hsl(210 14% 99%), hsl(210 14% 95%));
-    --gradient-hero: linear-gradient(135deg, hsl(270 100% 50%) 0%, hsl(195 100% 50%) 100%);
+    --card: 0 0% 100%; /* Pure White #FFFFFF */
+    --card-foreground: 229 35% 16%; /* Midnight Indigo #1A1F36 */
     
-    --shadow-sm: 0 2px 4px -1px hsl(220 13% 91% / 0.2);
-    --shadow-md: 0 4px 12px -2px hsl(220 13% 91% / 0.3);
-    --shadow-lg: 0 8px 25px -5px hsl(270 100% 50% / 0.15);
-    --shadow-glow: 0 0 20px hsl(270 100% 85% / 0.4);
+    --popover: 0 0% 100%; /* Pure White #FFFFFF */
+    --popover-foreground: 229 35% 16%; /* Midnight Indigo #1A1F36 */
 
-    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    --primary: 260 100% 62%; /* Electric Violet #7F3DFF */
+    --primary-foreground: 0 0% 100%; /* White Text */
+    --primary-glow: 260 100% 85%;
+
+    --secondary: 200 100% 62%; /* Sky Pulse Blue #3DBDFF */
+    --secondary-foreground: 229 35% 16%; /* Midnight Indigo Text */
+    --secondary-glow: 200 100% 85%;
+
+    --muted: 220 33% 97%; /* Soft Mist Gray #F4F6FA */
+    --muted-foreground: 220 9% 46%; /* Slate Gray #6B7280 */
+
+    --accent: 200 100% 62%; /* Sky Pulse Blue #3DBDFF */
+    --accent-foreground: 229 35% 16%; /* Midnight Indigo */
+
+    --destructive: 357 100% 59%; /* Critical Red #FF3B30 */
+    --destructive-foreground: 0 0% 100%;
+
+    --success: 135 59% 49%; /* Success Green #34C759 */
+    --success-foreground: 0 0% 100%;
+
+    --warning: 48 100% 50%; /* Warning Amber #FFCC00 */
+    --warning-foreground: 229 35% 16%;
+
+    --info: 211 100% 50%; /* Info Blue #007AFF */
+    --info-foreground: 0 0% 100%;
+
+    --border: 220 9% 90%; /* Light Slate */
+    --input: 220 9% 90%;
+    --ring: 260 100% 62%; /* Electric Violet */
+
+    /* Gradients */
+    --gradient-primary: linear-gradient(135deg, #1A1F36 0%, #7F3DFF 100%);
+    --gradient-secondary: linear-gradient(135deg, #7F3DFF 0%, #3DBDFF 100%);
+    --gradient-subtle: linear-gradient(180deg, #FFFFFF 0%, #F4F6FA 100%);
+    --gradient-hero: linear-gradient(135deg, #1A1F36 0%, #162452 100%);
 
     --radius: 0.75rem;
 
-    /* Ballet Sidebar Colors */
-    --sidebar-background: 215 25% 27%; /* Midnight Blue #1A1F36 */
-    --sidebar-foreground: 210 14% 97%; /* Soft White */
-    --sidebar-primary: 270 100% 50%; /* Electric Violet */
-    --sidebar-primary-foreground: 210 14% 97%; /* Soft White */
-    --sidebar-accent: 215 25% 35%; /* Lighter Midnight Blue */
-    --sidebar-accent-foreground: 210 14% 97%; /* Soft White */
-    --sidebar-border: 215 25% 35%; /* Lighter Midnight Blue */
-    --sidebar-ring: 270 100% 50%; /* Electric Violet */
+    /* Sidebar - keeping Midnight Theme */
+    --sidebar-background: 229 35% 16%; /* Midnight Indigo */
+    --sidebar-foreground: 0 0% 100%;
+    --sidebar-primary: 260 100% 62%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 229 35% 25%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 229 35% 25%;
+    --sidebar-ring: 260 100% 62%;
   }
 
   .dark {
-    /* Ballet Dark Mode */
-    --background: 215 25% 15%; /* Darker Midnight Blue */
-    --foreground: 210 14% 97%; /* Soft White */
+    /* Dark Mode - Adapted using Midnight Indigo as base */
+    --background: 229 35% 10%; /* Darker Midnight */
+    --foreground: 0 0% 100%;
 
-    --card: 215 25% 20%; /* Darker Midnight Blue */
-    --card-foreground: 210 14% 97%; /* Soft White */
+    --card: 229 35% 13%;
+    --card-foreground: 0 0% 100%;
 
-    --popover: 215 25% 20%; /* Darker Midnight Blue */
-    --popover-foreground: 210 14% 97%; /* Soft White */
+    --popover: 229 35% 16%;
+    --popover-foreground: 0 0% 100%;
 
-    --primary: 270 100% 60%; /* Brighter Electric Violet for dark mode */
-    --primary-foreground: 215 25% 15%; /* Darker Midnight Blue */
+    --primary: 260 100% 62%;
+    --primary-foreground: 0 0% 100%;
 
-    --secondary: 195 100% 60%; /* Brighter Sky Blue for dark mode */
-    --secondary-foreground: 215 25% 15%; /* Darker Midnight Blue */
+    --secondary: 200 100% 62%;
+    --secondary-foreground: 0 0% 100%;
 
-    --muted: 215 25% 25%; /* Darker Midnight Blue variation */
-    --muted-foreground: 215 16% 65%; /* Lighter Slate Gray */
+    --muted: 229 35% 20%;
+    --muted-foreground: 220 9% 65%;
 
-    --accent: 215 25% 25%; /* Darker Midnight Blue variation */
-    --accent-foreground: 270 100% 80%; /* Light Electric Violet */
+    --accent: 229 35% 20%;
+    --accent-foreground: 0 0% 100%;
 
-    --destructive: 0 62.8% 50%;
-    --destructive-foreground: 210 14% 97%;
+    --destructive: 357 100% 59%;
+    --destructive-foreground: 0 0% 100%;
 
-    --border: 215 25% 25%; /* Darker Midnight Blue variation */
-    --input: 215 25% 25%; /* Darker Midnight Blue variation */
-    --ring: 270 100% 60%; /* Brighter Electric Violet */
+    --border: 229 35% 20%;
+    --input: 229 35% 20%;
+    --ring: 260 100% 62%;
     
-    --sidebar-background: 215 25% 12%; /* Even Darker Midnight Blue */
-    --sidebar-foreground: 210 14% 97%; /* Soft White */
-    --sidebar-primary: 270 100% 60%; /* Brighter Electric Violet */
-    --sidebar-primary-foreground: 210 14% 97%; /* Soft White */
-    --sidebar-accent: 215 25% 20%; /* Darker Midnight Blue */
-    --sidebar-accent-foreground: 210 14% 97%; /* Soft White */
-    --sidebar-border: 215 25% 20%; /* Darker Midnight Blue */
-    --sidebar-ring: 270 100% 60%; /* Brighter Electric Violet */
+    --sidebar-background: 229 35% 8%;
+    --sidebar-foreground: 220 33% 97%;
+    --sidebar-primary: 260 100% 62%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 229 35% 16%;
+    --sidebar-accent-foreground: 220 33% 97%;
+    --sidebar-border: 229 35% 20%;
+    --sidebar-ring: 260 100% 62%;
   }
 }
 
