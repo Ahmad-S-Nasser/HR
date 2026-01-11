@@ -6,6 +6,7 @@ using Application.Interviews.Commands.ProcessFrame;
 
 namespace API.Controllers;
 
+[ApiExplorerSettings(GroupName = "Assessment")]
 [Authorize]
 [ApiController]
 [Route("api/interviews")]

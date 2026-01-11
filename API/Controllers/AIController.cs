@@ -14,7 +14,7 @@ using Application.AI.Commands.GetJobResults;
 
 namespace API.Controllers
 {
-    [ApiExplorerSettings(GroupName = "AI")]
+    [ApiExplorerSettings(GroupName = "Intelligence")]
     [Route("api/[controller]")]
     [ApiController]
     [Authorize]

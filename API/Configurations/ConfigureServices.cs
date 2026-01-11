@@ -102,16 +102,40 @@ public static class ConfigureServices
         //~ Add Swagger/OpenAPI services for generating API documentation
         services.AddSwaggerGen(swagger =>
         {
-            swagger.SwaggerDoc("Common", new OpenApiInfo
+            swagger.SwaggerDoc("Identity", new OpenApiInfo
             {
                 Version = "v1",
-                Title = "Common API",
+                Title = "Identity API",
             });
 
-            swagger.SwaggerDoc("AI", new OpenApiInfo
+            swagger.SwaggerDoc("Entity", new OpenApiInfo
             {
                 Version = "v1",
-                Title = "AI API",
+                Title = "Entity API",
+            });
+
+            swagger.SwaggerDoc("Applicants", new OpenApiInfo
+            {
+                Version = "v1",
+                Title = "Applicants API",
+            });
+
+            swagger.SwaggerDoc("Assessment", new OpenApiInfo
+            {
+                Version = "v1",
+                Title = "Assessment API",
+            });
+
+            swagger.SwaggerDoc("Intelligence", new OpenApiInfo
+            {
+                Version = "v1",
+                Title = "Intelligence API",
+            });
+
+            swagger.SwaggerDoc("Management", new OpenApiInfo
+            {
+                Version = "v1",
+                Title = "Management API",
             });
 
             swagger.CustomSchemaIds(x => x.FullName);

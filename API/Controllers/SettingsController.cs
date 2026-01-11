@@ -7,6 +7,7 @@ using Domain.Common.Constants;
 
 namespace API.Controllers
 {
+    [ApiExplorerSettings(GroupName = "Management")]
     [Authorize(Roles = Roles.ADMIN)]
     [ApiController]
     [Route("api/[controller]")]

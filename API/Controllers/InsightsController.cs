@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 
 namespace API.Controllers;
 
+[ApiExplorerSettings(GroupName = "Intelligence")]
 [Route("api/[controller]")]
 [ApiController]
 //[Authorize(Roles = "Admin,HR")] // Uncomment when ready

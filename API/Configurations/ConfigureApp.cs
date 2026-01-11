@@ -28,8 +28,12 @@ namespace Configurations
             app.UseSwagger();
             app.UseSwaggerUI(c =>
             {
-                c.SwaggerEndpoint("/swagger/Common/swagger.json", "Common API v1");
-                c.SwaggerEndpoint("/swagger/AI/swagger.json", "AI API v1");
+                c.SwaggerEndpoint("/swagger/Identity/swagger.json", "Identity API v1");
+                c.SwaggerEndpoint("/swagger/Entity/swagger.json", "Entity API v1");
+                c.SwaggerEndpoint("/swagger/Applicants/swagger.json", "Applicants API v1");
+                c.SwaggerEndpoint("/swagger/Assessment/swagger.json", "Assessment API v1");
+                c.SwaggerEndpoint("/swagger/Intelligence/swagger.json", "Intelligence API v1");
+                c.SwaggerEndpoint("/swagger/Management/swagger.json", "Management API v1");
 
                 c.RoutePrefix = "swagger";
                 c.DocExpansion(DocExpansion.None);

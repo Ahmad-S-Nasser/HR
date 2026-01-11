@@ -22,7 +22,7 @@ using System.Threading.Tasks;
 
 namespace API.Controllers
 {
-    [ApiExplorerSettings(GroupName = "Assessments")]
+    [ApiExplorerSettings(GroupName = "Assessment")]
     [Route("api/[controller]")]
     [ApiController]
     [Authorize]

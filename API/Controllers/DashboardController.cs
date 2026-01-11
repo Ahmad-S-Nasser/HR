@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace API.Controllers
 {
+    [ApiExplorerSettings(GroupName = "Management")]
     [Route("api/[controller]")]
     [ApiController]
     [Authorize]

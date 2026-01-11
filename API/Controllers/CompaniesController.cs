@@ -12,6 +12,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace API.Controllers;
 
+[ApiExplorerSettings(GroupName = "Entity")]
 [Route("[controller]")]
 [Route("api/[controller]")]
 [ApiController]

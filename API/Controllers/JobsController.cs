@@ -14,6 +14,7 @@ using Application.Utilities.Models;
 
 namespace API.Controllers
 {
+    [ApiExplorerSettings(GroupName = "Entity")]
     [Route("api/[controller]")]
     [ApiController]
     

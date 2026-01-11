@@ -16,6 +16,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace API.Controllers;
 
+[ApiExplorerSettings(GroupName = "Identity")]
 [Route("api/[controller]")]
 [ApiController]
 public class UsersController : ControllerBase

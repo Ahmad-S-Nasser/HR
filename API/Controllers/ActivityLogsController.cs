@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 
 namespace API.Controllers;
 
+[ApiExplorerSettings(GroupName = "Management")]
 [Route("api/[controller]")]
 [ApiController]
 //[Authorize(Roles = "Admin,HR")] // Uncomment when roles are set up

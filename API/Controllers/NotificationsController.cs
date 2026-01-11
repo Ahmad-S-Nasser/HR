@@ -14,7 +14,7 @@ using System.Threading.Tasks;
 
 namespace API.Controllers
 {
-    [ApiExplorerSettings(GroupName = "Notifications")]
+    [ApiExplorerSettings(GroupName = "Management")]
     [Route("api/[controller]")]
     [ApiController]
     [Authorize]

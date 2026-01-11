@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace API.Controllers
 {
+    [ApiExplorerSettings(GroupName = "Applicants")]
     [Route("api/[controller]")]
     [ApiController]
     public class ManualCandidatesController : ControllerBase

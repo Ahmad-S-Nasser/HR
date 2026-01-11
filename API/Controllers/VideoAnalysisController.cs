@@ -12,6 +12,7 @@ namespace API.Controllers;
 /// <summary>
 /// Controller for video analysis frame processing
 /// </summary>
+[ApiExplorerSettings(GroupName = "Intelligence")]
 [ApiController]
 [Route("api/[controller]")]
 public class VideoAnalysisController : ControllerBase

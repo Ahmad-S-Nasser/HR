@@ -11,7 +11,7 @@ using Application.Services.UserService;
 
 namespace API.Controllers
 {
-    [ApiExplorerSettings(GroupName = "AI")]
+    [ApiExplorerSettings(GroupName = "Applicants")]
     [Route("api/[controller]")]
     [ApiController]
     [Authorize]
