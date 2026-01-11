@@ -289,20 +289,35 @@ const Profile: React.FC = () => {
           title: "Success",
           description: "CV download started.",
         });
+      } else if (result.errorCode === 'NotFound') {
+        toast({
+          title: "No CV Found",
+          description: "You haven't uploaded a CV yet. Please upload one to export.",
+          variant: "destructive",
+        });
       } else {
         toast({
           title: "Export Failed",
-          description: result.errors?.[0] || "No CV found to export.",
+          description: result.errors?.[0] || "Failed to export CV.",
           variant: "destructive",
         });
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error("Export error:", error);
-      toast({
-        title: "Error",
-        description: "Failed to export CV.",
-        variant: "destructive",
-      });
+
+      if (error.response?.data?.errorCode === 'NotFound') {
+        toast({
+          title: "No CV Found",
+          description: "You haven't uploaded a CV yet. Please upload one to export.",
+          variant: "destructive",
+        });
+      } else {
+        toast({
+          title: "Error",
+          description: error.response?.data?.errors?.[0] || "Failed to export CV.",
+          variant: "destructive",
+        });
+      }
     } finally {
       setIsExporting(false);
     }
