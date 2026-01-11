@@ -10,13 +10,6 @@ import Pricing from '@/components/landing/Pricing';
 const Index: React.FC = () => {
   return (
     <div className="min-h-screen bg-background font-sans selection:bg-primary/20">
-      {/* SEO Meta Tags */}
-      <title>HireMeAI | The Future of Automated Recruitment</title>
-      <meta
-        name="description"
-        content="HireMeAI helps companies save 80% of hiring time with AI-automated sourcing, screening, and interviewing."
-      />
-
       <LandingNavbar />
 
       <main>
