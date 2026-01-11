@@ -6,6 +6,9 @@ import Features from '@/components/landing/Features';
 import UseCases from '@/components/landing/UseCases';
 import ROICalculator from '@/components/landing/ROICalculator';
 import Pricing from '@/components/landing/Pricing';
+import TopCandidates from '@/components/landing/TopCandidates';
+import TopCompanies from '@/components/landing/TopCompanies';
+import TopVacancies from '@/components/landing/TopVacancies';
 
 const Index: React.FC = () => {
   return (
@@ -14,7 +17,10 @@ const Index: React.FC = () => {
 
       <main>
         <Hero />
+        <TopCompanies />
         <Features />
+        <TopCandidates />
+        <TopVacancies />
         <UseCases />
         <ROICalculator />
         <Pricing />
