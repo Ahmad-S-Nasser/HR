@@ -1,0 +1,171 @@
+
+C:\Talks tent\Hyrme\HireMeAI\HyrMe\src\components\CandidateDetailsDialog.tsx
+  262:75  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Talks tent\Hyrme\HireMeAI\HyrMe\src\components\ui\button.tsx
+  49:18  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+
+C:\Talks tent\Hyrme\HireMeAI\HyrMe\src\components\ui\form.tsx
+  129:10  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+
+C:\Talks tent\Hyrme\HireMeAI\HyrMe\src\components\ui\phone-input.tsx
+  37:8  warning  React Hook useEffect has missing dependencies: 'localNumber' and 'value'. Either include them or remove the dependency array. If 'setLocalNumber' needs the current value of 'value', you can also switch to useReducer instead of useState and read 'value' in the reducer  react-hooks/exhaustive-deps
+
+C:\Talks tent\Hyrme\HireMeAI\HyrMe\src\components\ui\sidebar.tsx
+  636:3  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+
+C:\Talks tent\Hyrme\HireMeAI\HyrMe\src\components\ui\toggle.tsx
+  37:18  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+
+C:\Talks tent\Hyrme\HireMeAI\HyrMe\src\context\AuthContext.tsx
+   59:25  error    Unexpected any. Specify a different type                                                                                        @typescript-eslint/no-explicit-any
+   79:25  error    Unexpected any. Specify a different type                                                                                        @typescript-eslint/no-explicit-any
+  137:14  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+
+C:\Talks tent\Hyrme\HireMeAI\HyrMe\src\lib\exportUtils.ts
+   6:69  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  11:31  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  47:37  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Talks tent\Hyrme\HireMeAI\HyrMe\src\pages\ApplicantDashboard.tsx
+   29:60  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   30:64  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   31:70  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  326:70  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Talks tent\Hyrme\HireMeAI\HyrMe\src\pages\ApplicationsTracker.tsx
+  294:17  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Talks tent\Hyrme\HireMeAI\HyrMe\src\pages\CandidateInterviews.tsx
+  72:89  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Talks tent\Hyrme\HireMeAI\HyrMe\src\pages\CandidateVideoInterview.tsx
+  182:8  warning  React Hook useEffect has a missing dependency: 'captureAndSendFrame'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+C:\Talks tent\Hyrme\HireMeAI\HyrMe\src\pages\JobDetails.tsx
+  479:28  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Talks tent\Hyrme\HireMeAI\HyrMe\src\pages\JobSearch.tsx
+  212:31  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  226:30  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Talks tent\Hyrme\HireMeAI\HyrMe\src\pages\Legal.tsx
+  18:8  warning  React Hook React.useEffect has a missing dependency: 'searchParams'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+C:\Talks tent\Hyrme\HireMeAI\HyrMe\src\pages\NotificationCenter.tsx
+  194:92  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Talks tent\Hyrme\HireMeAI\HyrMe\src\pages\Profile.tsx
+  144:6  warning  React Hook useEffect has missing dependencies: 'imagePreviewUrl' and 'loadProfile'. Either include them or remove the dependency array  react-hooks/exhaustive-deps
+
+C:\Talks tent\Hyrme\HireMeAI\HyrMe\src\pages\Settings.tsx
+   92:60  error    Unexpected any. Specify a different type                                                                  @typescript-eslint/no-explicit-any
+   93:54  error    Unexpected any. Specify a different type                                                                  @typescript-eslint/no-explicit-any
+  141:6   warning  React Hook useEffect has a missing dependency: 'toast'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+C:\Talks tent\Hyrme\HireMeAI\HyrMe\src\pages\admin\ActivityLog.tsx
+  36:44  error    Unexpected any. Specify a different type                                                                      @typescript-eslint/no-explicit-any
+  37:46  error    Unexpected any. Specify a different type                                                                      @typescript-eslint/no-explicit-any
+  98:6   warning  React Hook useEffect has a missing dependency: 'fetchLogs'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+C:\Talks tent\Hyrme\HireMeAI\HyrMe\src\pages\admin\AdminDashboard.tsx
+   18:36  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   64:50  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   69:58  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  191:60  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  218:66  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Talks tent\Hyrme\HireMeAI\HyrMe\src\pages\admin\AssessmentEdit.tsx
+  144:58  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  153:27  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Talks tent\Hyrme\HireMeAI\HyrMe\src\pages\admin\AssessmentGenerator.tsx
+   83:36   error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  222:57   error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  245:54   error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  267:23   error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  326:25   error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  364:29   error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  396:104  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Talks tent\Hyrme\HireMeAI\HyrMe\src\pages\admin\AssessmentsList.tsx
+  28:23  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Talks tent\Hyrme\HireMeAI\HyrMe\src\pages\admin\CandidateDetails.tsx
+  114:25   error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  402:179  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Talks tent\Hyrme\HireMeAI\HyrMe\src\pages\admin\Candidates.tsx
+  115:25  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Talks tent\Hyrme\HireMeAI\HyrMe\src\pages\admin\CompanyList.tsx
+  46:8  warning  React Hook useEffect has a missing dependency: 'fetchCompanies'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+C:\Talks tent\Hyrme\HireMeAI\HyrMe\src\pages\admin\CompanyProfile.tsx
+  46:6  warning  React Hook useEffect has a missing dependency: 'loadCompanyData'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+C:\Talks tent\Hyrme\HireMeAI\HyrMe\src\pages\admin\EditInterview.tsx
+  55:8  warning  React Hook useEffect has a missing dependency: 'fetchInterview'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+C:\Talks tent\Hyrme\HireMeAI\HyrMe\src\pages\admin\HRAccountManagement.tsx
+  38:43  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Talks tent\Hyrme\HireMeAI\HyrMe\src\pages\admin\InterviewCreation.tsx
+   46:46  error    Unexpected any. Specify a different type                                                                            @typescript-eslint/no-explicit-any
+   47:48  error    Unexpected any. Specify a different type                                                                            @typescript-eslint/no-explicit-any
+   73:6   warning  React Hook useEffect has a missing dependency: 'fetchVacancies'. Either include it or remove the dependency array   react-hooks/exhaustive-deps
+   81:6   warning  React Hook useEffect has a missing dependency: 'fetchCandidates'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+  113:52  error    Unexpected any. Specify a different type                                                                            @typescript-eslint/no-explicit-any
+
+C:\Talks tent\Hyrme\HireMeAI\HyrMe\src\pages\admin\InterviewDetails.tsx
+  37:8  warning  React Hook useEffect has a missing dependency: 'fetchInterview'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+C:\Talks tent\Hyrme\HireMeAI\HyrMe\src\pages\admin\InterviewsList.tsx
+   65:8   warning  React Hook useEffect has a missing dependency: 'fetchInterviews'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+   70:28  error    Unexpected any. Specify a different type                                                                            @typescript-eslint/no-explicit-any
+  135:28  error    Unexpected any. Specify a different type                                                                            @typescript-eslint/no-explicit-any
+
+C:\Talks tent\Hyrme\HireMeAI\HyrMe\src\pages\admin\SystemSettings.tsx
+  69:6   warning  React Hook useEffect has a missing dependency: 'fetchSettings'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+  89:60  error    Unexpected any. Specify a different type                                                                          @typescript-eslint/no-explicit-any
+
+C:\Talks tent\Hyrme\HireMeAI\HyrMe\src\pages\admin\VacancyCreation.tsx
+  261:39  error  Unnecessary escape character: \*  no-useless-escape
+
+C:\Talks tent\Hyrme\HireMeAI\HyrMe\src\pages\admin\VacancyInsights.tsx
+  44:11  error    'endDateStr' is never reassigned. Use 'const' instead                                                             prefer-const
+  86:6   warning  React Hook useEffect has a missing dependency: 'fetchInsights'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+C:\Talks tent\Hyrme\HireMeAI\HyrMe\src\services\api\aiApi.ts
+  17:72  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  25:82  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  33:71  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  41:80  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Talks tent\Hyrme\HireMeAI\HyrMe\src\services\api\authApi.ts
+  30:80  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  36:33  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  66:34  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  72:62  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  78:41  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Talks tent\Hyrme\HireMeAI\HyrMe\src\services\api\candidatesApi.ts
+  64:33  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Talks tent\Hyrme\HireMeAI\HyrMe\src\services\api\companiesApi.ts
+   63:69  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   65:62  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   69:86  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  101:73  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  106:48  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Talks tent\Hyrme\HireMeAI\HyrMe\src\services\api\interviewsApi.ts
+  44:40   error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  44:54   error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  78:178  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  88:74   error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  93:77   error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+✖ 87 problems (67 errors, 20 warnings)
+  1 error and 0 warnings potentially fixable with the `--fix` option.
+

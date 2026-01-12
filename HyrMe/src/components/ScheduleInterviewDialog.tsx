@@ -39,6 +39,17 @@ interface Interviewer {
     email: string;
 }
 
+interface ScheduleInterviewFormData {
+    title: string;
+    type: string;
+    round: string;
+    scheduledDate: string;
+    duration: number;
+    preparationNotes: string;
+    enableWebcamMonitoring: boolean;
+    requireIdVerification: boolean;
+}
+
 const ScheduleInterviewDialog: React.FC<ScheduleInterviewDialogProps> = ({
     open,
     onOpenChange,
@@ -48,7 +59,7 @@ const ScheduleInterviewDialog: React.FC<ScheduleInterviewDialogProps> = ({
     jobTitle
 }) => {
     const queryClient = useQueryClient();
-    const [formData, setFormData] = useState({
+    const [formData, setFormData] = useState<ScheduleInterviewFormData>({
         title: `${jobTitle} - Interview with ${candidateName}`,
         type: '0', // Technical
         round: '0', // First
@@ -65,7 +76,7 @@ const ScheduleInterviewDialog: React.FC<ScheduleInterviewDialogProps> = ({
     const [validationErrors, setValidationErrors] = useState<{ interviewers: { [key: number]: string } }>({ interviewers: {} });
 
     const createInterviewMutation = useMutation({
-        mutationFn: async (data: any) => {
+        mutationFn: async (data: ScheduleInterviewFormData) => {
             const payload = {
                 title: data.title,
                 jobId: jobId,
@@ -93,8 +104,8 @@ const ScheduleInterviewDialog: React.FC<ScheduleInterviewDialogProps> = ({
                 toast.error(result.errors?.join(', ') || 'Failed to schedule interview');
             }
         },
-        onError: (error: any) => {
-            toast.error(error.message || 'Failed to schedule interview');
+        onError: (error: unknown) => {
+            toast.error((error as Error).message || 'Failed to schedule interview');
         }
     });
 

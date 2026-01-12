@@ -8,7 +8,12 @@ import {
     CandidateCvAnalysisDto,
     MyCandidateAnalysisDto,
     CandidateDetailDto,
-    BaseCommandResult
+    BaseCommandResult,
+    CandidateProfileDto,
+    CandidateExperienceDto,
+    CandidateEducationDto,
+    CandidateSkillDto,
+    CandidateCertificateDto,
 } from './types';
 
 export const candidatesApi = {
@@ -51,22 +56,22 @@ export const candidatesApi = {
     },
 
     // --- Profile ---
-    getCandidateProfile: async (): Promise<BaseQueryResult<any>> => {
+    getCandidateProfile: async (): Promise<BaseQueryResult<CandidateProfileDto>> => {
         const response = await apiClient.get('api/Candidates/Profile');
         return response.data;
     },
 
-    updateProfile: async (data: any): Promise<BaseCommandResult> => {
+    updateProfile: async (data: Record<string, unknown>): Promise<BaseCommandResult> => {
         const response = await apiClient.put('api/Candidates/UpdateProfile', data);
         return response.data;
     },
 
     // --- Experience ---
-    addExperience: async (data: any): Promise<BaseCommandResult> => {
+    addExperience: async (data: CandidateExperienceDto): Promise<BaseCommandResult> => {
         const response = await apiClient.post('api/Candidates/Experience', data);
         return response.data;
     },
-    updateExperience: async (data: any): Promise<BaseCommandResult> => {
+    updateExperience: async (data: CandidateExperienceDto): Promise<BaseCommandResult> => {
         const response = await apiClient.put('api/Candidates/Experience', data);
         return response.data;
     },
@@ -76,11 +81,11 @@ export const candidatesApi = {
     },
 
     // --- Education ---
-    addEducation: async (data: any): Promise<BaseCommandResult> => {
+    addEducation: async (data: CandidateEducationDto): Promise<BaseCommandResult> => {
         const response = await apiClient.post('api/Candidates/Education', data);
         return response.data;
     },
-    updateEducation: async (data: any): Promise<BaseCommandResult> => {
+    updateEducation: async (data: CandidateEducationDto): Promise<BaseCommandResult> => {
         const response = await apiClient.put('api/Candidates/Education', data);
         return response.data;
     },
@@ -90,11 +95,11 @@ export const candidatesApi = {
     },
 
     // --- Skills ---
-    addSkill: async (data: any): Promise<BaseCommandResult> => {
+    addSkill: async (data: CandidateSkillDto): Promise<BaseCommandResult> => {
         const response = await apiClient.post('api/Candidates/Skill', data);
         return response.data;
     },
-    updateSkill: async (data: any): Promise<BaseCommandResult> => {
+    updateSkill: async (data: CandidateSkillDto): Promise<BaseCommandResult> => {
         const response = await apiClient.put('api/Candidates/Skill', data);
         return response.data;
     },
@@ -104,11 +109,11 @@ export const candidatesApi = {
     },
 
     // --- Certificates ---
-    addCertificate: async (data: any): Promise<BaseCommandResult> => {
+    addCertificate: async (data: CandidateCertificateDto): Promise<BaseCommandResult> => {
         const response = await apiClient.post('api/Candidates/Certificate', data);
         return response.data;
     },
-    updateCertificate: async (data: any): Promise<BaseCommandResult> => {
+    updateCertificate: async (data: CandidateCertificateDto): Promise<BaseCommandResult> => {
         const response = await apiClient.put('api/Candidates/Certificate', data);
         return response.data;
     },

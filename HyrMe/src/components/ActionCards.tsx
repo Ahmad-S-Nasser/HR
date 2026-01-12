@@ -14,7 +14,7 @@ interface ActionCard {
 
 const ActionCards: React.FC = () => {
   const navigate = useNavigate();
-  
+
   const actionCards: ActionCard[] = [
     {
       title: 'Complete Your Profile',
@@ -69,8 +69,8 @@ const ActionCards: React.FC = () => {
     <section className="max-w-7xl mx-auto px-6 -mt-8 relative z-10">
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {actionCards.map((card, index) => (
-          <Card 
-            key={index} 
+          <Card
+            key={index}
             className={`group cursor-pointer transition-all duration-500 hover:scale-105 ${getCardStyles(card.variant)}`}
             onClick={card.action}
           >
@@ -86,7 +86,7 @@ const ActionCards: React.FC = () => {
               <p className="text-muted-foreground mb-4 leading-relaxed">
                 {card.description}
               </p>
-              <Button variant={card.variant as any} className="group-hover:shadow-md transition-all">
+              <Button variant={card.variant} className="group-hover:shadow-md transition-all">
                 Get Started
                 <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </Button>

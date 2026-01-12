@@ -38,7 +38,7 @@ import {
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import Navbar from '@/components/Navbar';
-import { aiApi, candidatesApi, authApi } from '@/services/api';
+import { aiApi, candidatesApi, authApi, CandidateExperienceDto, CandidateEducationDto, CandidateSkillDto, CandidateCertificateDto, CandidateProfileDto } from '@/services/api';
 import { API_BASE_URL_EXPORT } from '@/services/api/apiClient';
 import { isValidEmail, cn } from '@/lib/utils';
 import { PhoneInput } from '@/components/ui/phone-input';
@@ -57,7 +57,7 @@ const Profile: React.FC = () => {
   const { user } = useAuth();
   const { toast } = useToast();
   const [profileCompletion, setProfileCompletion] = useState(0);
-  const [completionItems, setCompletionItems] = useState<any[]>([]);
+  const [completionItems, setCompletionItems] = useState<{ label: string, completed: boolean }[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isUploading, setIsUploading] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
@@ -80,14 +80,14 @@ const Profile: React.FC = () => {
     imageUrl: ''
   });
 
-  const [workExperience, setWorkExperience] = useState<any[]>([]);
-  const [education, setEducation] = useState<any[]>([]);
-  const [skills, setSkills] = useState<any[]>([]);
-  const [certifications, setCertifications] = useState<any[]>([]);
+  const [workExperience, setWorkExperience] = useState<CandidateExperienceDto[]>([]);
+  const [education, setEducation] = useState<CandidateEducationDto[]>([]);
+  const [skills, setSkills] = useState<CandidateSkillDto[]>([]);
+  const [certifications, setCertifications] = useState<CandidateCertificateDto[]>([]);
 
   // Experience Modal State
   const [isExpModalOpen, setIsExpModalOpen] = useState(false);
-  const [editingExp, setEditingExp] = useState<any>(null);
+  const [editingExp, setEditingExp] = useState<CandidateExperienceDto | null>(null);
   const [expForm, setExpForm] = useState({
     company: '',
     position: '',
@@ -100,7 +100,7 @@ const Profile: React.FC = () => {
 
   // Education Modal State
   const [isEduModalOpen, setIsEduModalOpen] = useState(false);
-  const [editingEdu, setEditingEdu] = useState<any>(null);
+  const [editingEdu, setEditingEdu] = useState<CandidateEducationDto | null>(null);
   const [eduForm, setEduForm] = useState({
     institution: '',
     degree: '',
@@ -112,7 +112,7 @@ const Profile: React.FC = () => {
 
   // Skills Modal State
   const [isSkillModalOpen, setIsSkillModalOpen] = useState(false);
-  const [editingSkill, setEditingSkill] = useState<any>(null);
+  const [editingSkill, setEditingSkill] = useState<CandidateSkillDto | null>(null);
   const [skillForm, setSkillForm] = useState({
     name: '',
     level: 50,
@@ -121,7 +121,7 @@ const Profile: React.FC = () => {
 
   // Certificate Modal State
   const [isCertModalOpen, setIsCertModalOpen] = useState(false);
-  const [editingCert, setEditingCert] = useState<any>(null);
+  const [editingCert, setEditingCert] = useState<CandidateCertificateDto | null>(null);
   const [certForm, setCertForm] = useState({
     name: '',
     issuer: '',
@@ -153,8 +153,8 @@ const Profile: React.FC = () => {
     try {
       setIsLoading(true);
       const response = await candidatesApi.getCandidateProfile();
-      if (response.isSuccess && (response as any).profile) {
-        const data = (response as any).profile;
+      if (response.isSuccess && response.data) {
+        const data = response.data;
         // Fix: Update personal info safely
         setPersonalInfo({
           firstName: data.name ? data.name.split(' ')[0] : '',
@@ -190,7 +190,7 @@ const Profile: React.FC = () => {
     }
   };
 
-  const updateCompletionStats = (data: any) => {
+  const updateCompletionStats = (data: CandidateProfileDto) => {
     const hasBasicInfo = !!(data.name && data.email && data.phone && data.title && data.summary && data.location);
     const hasExperience = (data.experience && data.experience.length > 0);
     const hasEducation = (data.education && data.education.length > 0);
@@ -302,10 +302,11 @@ const Profile: React.FC = () => {
           variant: "destructive",
         });
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Export error:", error);
+      const err = error as { response?: { data?: { errorCode?: string; errors?: string[] } } };
 
-      if (error.response?.data?.errorCode === 'NotFound') {
+      if (err.response?.data?.errorCode === 'NotFound') {
         toast({
           title: "No CV Found",
           description: "You haven't uploaded a CV yet. Please upload one to export.",
@@ -314,7 +315,7 @@ const Profile: React.FC = () => {
       } else {
         toast({
           title: "Error",
-          description: error.response?.data?.errors?.[0] || "Failed to export CV.",
+          description: err.response?.data?.errors?.[0] || "Failed to export CV.",
           variant: "destructive",
         });
       }
@@ -417,7 +418,7 @@ const Profile: React.FC = () => {
   };
 
   // Experience Handlers
-  const handleOpenExpModal = (exp?: any) => {
+  const handleOpenExpModal = (exp?: CandidateExperienceDto) => {
     setExpErrors({});
     if (exp) {
       setEditingExp(exp);
@@ -539,7 +540,7 @@ const Profile: React.FC = () => {
   };
 
   // Education Handlers
-  const handleOpenEduModal = (edu?: any) => {
+  const handleOpenEduModal = (edu?: CandidateEducationDto) => {
     setEduErrors({});
     if (edu) {
       setEditingEdu(edu);
@@ -653,7 +654,7 @@ const Profile: React.FC = () => {
   };
 
   // Skill Handlers
-  const handleOpenSkillModal = (skill?: any) => {
+  const handleOpenSkillModal = (skill?: CandidateSkillDto) => {
     setSkillErrors({});
     if (skill) {
       setEditingSkill(skill);
@@ -759,7 +760,7 @@ const Profile: React.FC = () => {
   };
 
   // Certificate Handlers
-  const handleOpenCertModal = (cert?: any) => {
+  const handleOpenCertModal = (cert?: CandidateCertificateDto) => {
     setCertErrors({});
     if (cert) {
       setEditingCert(cert);

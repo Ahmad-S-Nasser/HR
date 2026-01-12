@@ -25,7 +25,7 @@ import {
   Brain
 } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { jobsApi, JobVM, JobStatus } from '@/services/api';
+import { jobsApi, JobVM, JobStatus, CandidateDto } from '@/services/api';
 import { candidatesApi } from '@/services/api/candidatesApi';
 import { aiApi } from '@/services/api/aiApi';
 import { toast } from 'sonner';
@@ -532,8 +532,8 @@ const CandidatesTabContent: React.FC<{ jobId: string }> = ({ jobId }) => {
   }
 
   const candidates = data.data?.items || [];
-  const topCandidates = candidates.filter((c: any) => c.isTopThree);
-  const otherCandidates = candidates.filter((c: any) => !c.isTopThree);
+  const topCandidates = candidates.filter((c: CandidateDto) => c.isTopThree);
+  const otherCandidates = candidates.filter((c: CandidateDto) => !c.isTopThree);
   const jobTitle = jobData?.data?.title || 'Position';
 
   if (candidates.length === 0) {
@@ -582,13 +582,13 @@ const CandidatesTabContent: React.FC<{ jobId: string }> = ({ jobId }) => {
             </div>
             <div className="text-center p-4 border rounded-lg">
               <div className="text-3xl font-bold text-green-600">
-                {candidates.filter((c: any) => parseInt(c.match) >= 75).length}
+                {candidates.filter((c: CandidateDto) => parseFloat(c.match?.replace('%', '') || '0') >= 75).length}
               </div>
               <div className="text-sm text-muted-foreground">Strong Match (&gt;75%)</div>
             </div>
             <div className="text-center p-4 border rounded-lg">
               <div className="text-3xl font-bold text-primary">
-                {Math.round(candidates.reduce((sum: number, c: any) => sum + c.rating, 0) / candidates.length)}
+                {Math.round(candidates.reduce((sum: number, c: CandidateDto) => sum + c.rating, 0) / candidates.length)}
               </div>
               <div className="text-sm text-muted-foreground">Avg Rating</div>
             </div>
@@ -604,7 +604,7 @@ const CandidatesTabContent: React.FC<{ jobId: string }> = ({ jobId }) => {
             Top 3 Candidates
           </h2>
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {topCandidates.map((candidate: any) => (
+            {topCandidates.map((candidate: CandidateDto) => (
               <CandidateCardSimple
                 key={candidate.id}
                 candidate={candidate}
@@ -622,7 +622,7 @@ const CandidatesTabContent: React.FC<{ jobId: string }> = ({ jobId }) => {
           {topCandidates.length > 0 ? 'Other Candidates' : 'All Candidates'}
         </h2>
         <div className="grid md:grid-cols-2 gap-4">
-          {otherCandidates.map((candidate: any) => (
+          {otherCandidates.map((candidate: CandidateDto) => (
             <CandidateCardSimple
               key={candidate.id}
               candidate={candidate}
@@ -638,7 +638,7 @@ const CandidatesTabContent: React.FC<{ jobId: string }> = ({ jobId }) => {
 
 // Simple Candidate Card for Admin View
 const CandidateCardSimple: React.FC<{
-  candidate: any;
+  candidate: CandidateDto;
   jobId: string;
   jobTitle: string;
 }> = ({ candidate, jobId, jobTitle }) => {

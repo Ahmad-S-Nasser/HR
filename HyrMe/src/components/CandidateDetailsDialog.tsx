@@ -66,9 +66,9 @@ const CandidateDetailsDialog: React.FC<CandidateDetailsDialogProps> = ({
             } else {
                 toast.error(result.errors?.[0] || 'Failed to download CV');
             }
-        } catch (error: any) {
-            const serverError = error.response?.data?.errors?.[0];
-            toast.error(serverError || error.message || 'Failed to download CV');
+        } catch (error: unknown) {
+            const serverError = (error as { response?: { data?: { errors?: string[] } } }).response?.data?.errors?.[0];
+            toast.error(serverError || (error as Error).message || 'Failed to download CV');
         } finally {
             setIsDownloading(false);
         }
@@ -182,7 +182,7 @@ const CandidateDetailsDialog: React.FC<CandidateDetailsDialogProps> = ({
                                 </h3>
                                 <div className="bg-muted p-4 rounded-lg">
                                     <p className="text-sm leading-relaxed">
-                                        {candidate.cv?.parsedAnalysis?.justification || candidate.cv?.response}
+                                        {(candidate.cv?.parsedAnalysis?.justification as string) || candidate.cv?.response}
                                     </p>
                                 </div>
                             </div>
@@ -241,10 +241,10 @@ const CandidateDetailsDialog: React.FC<CandidateDetailsDialogProps> = ({
                                     Experience Breakdown
                                 </h3>
                                 <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                                    {Object.entries(candidate.cv.parsedAnalysis.experienceByDomain || candidate.cv.parsedAnalysis.experience_by_domain).map(([domain, years]) => (
+                                    {Object.entries((candidate.cv.parsedAnalysis.experienceByDomain || candidate.cv.parsedAnalysis.experience_by_domain) as Record<string, string | number>).map(([domain, years]) => (
                                         <div key={domain} className="bg-muted p-3 rounded-lg">
                                             <p className="text-xs text-muted-foreground capitalize">{domain}</p>
-                                            <p className="font-semibold">{years as string}</p>
+                                            <p className="font-semibold">{String(years)}</p>
                                         </div>
                                     ))}
                                 </div>
@@ -259,7 +259,7 @@ const CandidateDetailsDialog: React.FC<CandidateDetailsDialogProps> = ({
                                     Interview History
                                 </h3>
                                 <div className="space-y-2">
-                                    {candidate.interviews.map((interview: any) => (
+                                    {candidate.interviews.map((interview) => (
                                         <div key={interview.id} className="flex items-center justify-between p-3 bg-muted rounded-lg">
                                             <div>
                                                 <p className="font-semibold text-sm">{interview.title}</p>

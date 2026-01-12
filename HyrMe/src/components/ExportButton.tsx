@@ -11,8 +11,8 @@ import { exportToPDF, exportToExcel } from '@/lib/exportUtils';
 
 interface ExportButtonProps {
     title: string;
-    data?: any[];
-    fetchData?: () => Promise<any[]>;
+    data?: Record<string, unknown>[];
+    fetchData?: () => Promise<Record<string, unknown>[]>;
     headers?: string[];
     fileName?: string;
     variant?: "outline" | "default" | "ghost";
@@ -55,7 +55,7 @@ const ExportButton: React.FC<ExportButtonProps> = ({
         const bodyRows = finalData.map(item =>
             finalHeaders.map(header => {
                 // Handle nested objects or specific formatting if needed
-                const val = (item as any)[header];
+                const val = (item as Record<string, unknown>)[header];
                 if (typeof val === 'object' && val !== null) return JSON.stringify(val);
                 return val === null || val === undefined ? '' : String(val);
             })

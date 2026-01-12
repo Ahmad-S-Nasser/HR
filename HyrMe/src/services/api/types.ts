@@ -250,8 +250,7 @@ export interface ForgotPasswordCommandResult extends BaseCommandResult {
     token?: string; // For development/testing if needed
 }
 
-export interface ForgotPasswordConfirmationCommandResult extends BaseCommandResult {
-}
+export type ForgotPasswordConfirmationCommandResult = BaseCommandResult;
 
 export interface GetDashboardQueryResult extends BaseCommandResult {
     dashboard: GetDashboardVM;
@@ -581,8 +580,7 @@ export interface AssignCandidatesCommandResult extends BaseCommandResult {
     assignedCount?: number;
 }
 
-export interface UnassignCandidateCommandResult extends BaseCommandResult {
-}
+export type UnassignCandidateCommandResult = BaseCommandResult;
 
 
 
@@ -600,8 +598,7 @@ export interface UpdateQuestionCommandResult extends BaseCommandResult {
     id?: string;
 }
 
-export interface DeleteQuestionCommandResult extends BaseCommandResult {
-}
+export type DeleteQuestionCommandResult = BaseCommandResult;
 
 // Candidates Types
 
@@ -650,7 +647,7 @@ export interface CandidateCvDetailDto {
     strengths: string[];
     weaknesses: string[];
     response: string;
-    parsedAnalysis?: any; // Define more precisely if needed
+    parsedAnalysis?: Record<string, unknown>; // Replaced any with Record<string, unknown>
 }
 
 export interface CandidateDetailDto {
@@ -887,4 +884,60 @@ export interface NotificationDto {
     isRead: boolean;
     priority: NotificationPriority;
     actionUrl?: string;
+}
+
+// Candidate Profile Types based on usage in Profile.tsx
+
+export interface CandidateExperienceDto {
+    id?: string;
+    company: string;
+    position: string;
+    startDate: string;
+    endDate: string;
+    location: string;
+    description: string;
+    skills: string[];
+}
+
+export interface CandidateEducationDto {
+    id?: string;
+    institution: string;
+    degree: string;
+    startDate: string;
+    endDate: string;
+    location: string;
+    gpa?: string;
+}
+
+export interface CandidateSkillDto {
+    id?: string;
+    name: string;
+    level: number;
+    category: string;
+}
+
+export interface CandidateCertificateDto {
+    id?: string;
+    name: string;
+    issuer: string;
+    date: string;
+    credentialId?: string;
+    url?: string;
+}
+
+export interface CandidateProfileDto {
+    id?: string;
+    name: string;
+    email: string;
+    phone: string;
+    location: string;
+    title: string;
+    summary: string;
+    imageUrl?: string;
+    experience: CandidateExperienceDto[];
+    education: CandidateEducationDto[];
+    skills: CandidateSkillDto[];
+    certificates: CandidateCertificateDto[];
+    hasCv: boolean;
+    applicationCount: number;
 }

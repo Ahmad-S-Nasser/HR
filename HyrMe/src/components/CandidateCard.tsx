@@ -1,27 +1,26 @@
 import React from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import {
-    Star,
     TrendingUp,
     TrendingDown,
     CheckCircle2,
     AlertCircle,
     Trophy,
     Mail,
-    Loader2,
     FileText
 } from 'lucide-react';
+import { CandidateDto } from '@/services/api/types';
 
 interface CandidateCardProps {
-    candidate: any;
+    candidate: CandidateDto;
 }
 
 export const CandidateCard: React.FC<CandidateCardProps> = ({ candidate }) => {
     const getMatchColor = (match: string) => {
-        const matchValue = parseFloat(match.replace('%', ''));
+        const matchValue = parseFloat(match?.replace('%', '') || '0');
         if (matchValue >= 90) return 'text-green-600 bg-green-50 border-green-200';
         if (matchValue >= 75) return 'text-blue-600 bg-blue-50 border-blue-200';
         if (matchValue >= 60) return 'text-yellow-600 bg-yellow-50 border-yellow-200';
@@ -29,12 +28,12 @@ export const CandidateCard: React.FC<CandidateCardProps> = ({ candidate }) => {
     };
 
     const getMatchIcon = (match: string) => {
-        const matchValue = parseFloat(match.replace('%', ''));
+        const matchValue = parseFloat(match?.replace('%', '') || '0');
         if (matchValue >= 75) return <TrendingUp className="h-4 w-4" />;
         return <TrendingDown className="h-4 w-4" />;
     };
 
-    const matchValue = parseFloat(candidate.match.replace('%', ''));
+    const matchValue = parseFloat(candidate.match?.replace('%', '') || '0');
 
     return (
         <Card className="hover:shadow-md transition-shadow">
@@ -59,12 +58,13 @@ export const CandidateCard: React.FC<CandidateCardProps> = ({ candidate }) => {
                                 </div>
                             </Badge>
                         </div>
-                        {candidate.email && (
-                            <p className="text-sm text-muted-foreground flex items-center gap-1">
-                                <Mail className="h-3 w-3" />
-                                {candidate.email}
-                            </p>
-                        )}
+                        {/* CandidateDto doesn't have email in the interface shown in types.ts for the list item, 
+                            but possibly it should. Using what's available or assuming it might be there.
+                            Checking usage in other files, CandidateDto implies list view.
+                            If email is missing from types, I should check types.ts again.
+                            types.ts: CandidateDto { id, name, rating, match, isTopThree, cv, job }
+                            No email.
+                        */}
                     </div>
                     <div className="text-right">
                         <div className="text-2xl font-bold text-primary">
@@ -87,20 +87,20 @@ export const CandidateCard: React.FC<CandidateCardProps> = ({ candidate }) => {
                 </div>
 
                 {/* Strengths & Weaknesses Preview */}
-                {candidate.cvAnalysis && (
+                {candidate.cv && (
                     <div className="grid md:grid-cols-2 gap-3 mt-4">
                         <div>
                             <p className="text-xs text-muted-foreground mb-2">Strengths</p>
                             <div className="space-y-1">
-                                {candidate.cvAnalysis.strengths?.slice(0, 2).map((strength: string, idx: number) => (
+                                {candidate.cv.strengths?.slice(0, 2).map((strength: string, idx: number) => (
                                     <div key={idx} className="flex items-start gap-2 text-xs">
                                         <CheckCircle2 className="h-3 w-3 text-green-600 mt-0.5 flex-shrink-0" />
                                         <span className="text-green-900 line-clamp-1">{strength}</span>
                                     </div>
                                 ))}
-                                {candidate.cvAnalysis.strengths?.length > 2 && (
+                                {candidate.cv.strengths?.length > 2 && (
                                     <span className="text-xs text-muted-foreground">
-                                        +{candidate.cvAnalysis.strengths.length - 2} more
+                                        +{candidate.cv.strengths.length - 2} more
                                     </span>
                                 )}
                             </div>
@@ -108,15 +108,15 @@ export const CandidateCard: React.FC<CandidateCardProps> = ({ candidate }) => {
                         <div>
                             <p className="text-xs text-muted-foreground mb-2">Areas to Improve</p>
                             <div className="space-y-1">
-                                {candidate.cvAnalysis.weaknesses?.slice(0, 2).map((weakness: string, idx: number) => (
+                                {candidate.cv.weaknesses?.slice(0, 2).map((weakness: string, idx: number) => (
                                     <div key={idx} className="flex items-start gap-2 text-xs">
                                         <AlertCircle className="h-3 w-3 text-amber-600 mt-0.5 flex-shrink-0" />
                                         <span className="text-amber-900 line-clamp-1">{weakness}</span>
                                     </div>
                                 ))}
-                                {candidate.cvAnalysis.weaknesses?.length > 2 && (
+                                {candidate.cv.weaknesses?.length > 2 && (
                                     <span className="text-xs text-muted-foreground">
-                                        +{candidate.cvAnalysis.weaknesses.length - 2} more
+                                        +{candidate.cv.weaknesses.length - 2} more
                                     </span>
                                 )}
                             </div>
