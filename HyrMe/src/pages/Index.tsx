@@ -10,6 +10,12 @@ import { useAuth } from '@/context/AuthContext';
 import TopCandidates from '@/components/landing/TopCandidates';
 import TopCompanies from '@/components/landing/TopCompanies';
 import TopVacancies from '@/components/landing/TopVacancies';
+import LandingNavbar from '@/components/landing/LandingNavbar';
+import Hero from '@/components/landing/Hero';
+import Features from '@/components/landing/Features';
+import UseCases from '@/components/landing/UseCases';
+import ROICalculator from '@/components/landing/ROICalculator';
+import Pricing from '@/components/landing/Pricing';
 
 const Index: React.FC = () => {
   const { user } = useAuth();
