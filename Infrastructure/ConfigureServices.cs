@@ -124,12 +124,17 @@ public static class ConfigureServices
                     OnMessageReceived = context =>
                     {
                         // Look for the access token in the query string for SignalR connections
-
-                        var accessToken = context.Request.Query["token"];
+                        var accessToken = context.Request.Query["access_token"];
 
                         // If the request is for the SignalR hub, set the token
                         var path = context.HttpContext.Request.Path;
-                        if (!string.IsNullOrEmpty(accessToken) && (path.StartsWithSegments("/chathub")))
+                        if (!string.IsNullOrEmpty(accessToken) && 
+                            (path.StartsWithSegments("/chathub") || 
+                             path.StartsWithSegments("/videoStreamHub") || 
+                             path.StartsWithSegments("/analysisHub") || 
+                             path.StartsWithSegments("/interviewAnalyticsHub") ||
+                             path.StartsWithSegments("/notificationHub") ||
+                             path.StartsWithSegments("/videoAnalysisHub")))
                         {
                             context.Token = accessToken;
                         }

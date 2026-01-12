@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -9,13 +9,21 @@ import { Progress } from '@/components/ui/progress';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
-import { 
-  User, 
-  Mail, 
-  Phone, 
-  MapPin, 
-  Calendar, 
-  Briefcase, 
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  User,
+  Mail,
+  Phone,
+  MapPin,
+  Calendar,
+  Briefcase,
   GraduationCap,
   Award,
   Plus,
@@ -25,93 +33,365 @@ import {
   Download,
   Camera,
   CheckCircle,
-  AlertCircle
+  AlertCircle,
+  ChevronLeft
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import Navbar from '@/components/Navbar';
+import { aiApi, candidatesApi, authApi } from '@/services/api';
+import { API_BASE_URL_EXPORT } from '@/services/api/apiClient';
+import { isValidEmail, cn } from '@/lib/utils';
+import { PhoneInput } from '@/components/ui/phone-input';
+import { validatePhoneNumber, COUNTRIES } from '@/lib/phone-utils';
+import {
+  validateExperience,
+  validateEducation,
+  validateSkill,
+  validateCertificate
+} from '@/lib/validation/candidateValidation';
+import { useAuth } from '@/context/AuthContext';
+import { useToast } from '@/components/ui/use-toast';
 
 const Profile: React.FC = () => {
   const navigate = useNavigate();
-  const [profileCompletion] = useState(75);
+  const { user } = useAuth();
+  const { toast } = useToast();
+  const [profileCompletion, setProfileCompletion] = useState(0);
+  const [completionItems, setCompletionItems] = useState<any[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isUploading, setIsUploading] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
+  const [isImageUploading, setIsImageUploading] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const fileInputRef = React.useRef<HTMLInputElement>(null);
+  const imageInputRef = React.useRef<HTMLInputElement>(null);
+  const [selectedImageFile, setSelectedImageFile] = useState<File | null>(null);
+  const [imagePreviewUrl, setImagePreviewUrl] = useState<string | null>(null);
+  const [validationErrors, setValidationErrors] = useState<{ email?: string; phone?: string }>({});
 
   const [personalInfo, setPersonalInfo] = useState({
-    firstName: 'John',
-    lastName: 'Smith',
-    email: 'john.smith@email.com',
-    phone: '+971 50 123 4567',
-    location: 'Dubai, UAE',
-    title: 'Frontend Developer',
-    summary: 'Passionate frontend developer with 5+ years of experience in building responsive web applications using React, TypeScript, and modern web technologies.'
+    firstName: '',
+    lastName: '',
+    email: '',
+    phone: '',
+    location: '',
+    title: '',
+    summary: '',
+    imageUrl: ''
   });
 
-  const [workExperience] = useState([
-    {
-      id: 1,
-      company: 'TechCorp Solutions',
-      position: 'Senior Frontend Developer',
-      startDate: '2022-01',
-      endDate: 'Present',
-      location: 'Dubai, UAE',
-      description: 'Led the development of multiple web applications using React and TypeScript. Collaborated with cross-functional teams to deliver high-quality products.',
-      skills: ['React', 'TypeScript', 'Node.js', 'AWS']
-    },
-    {
-      id: 2,
-      company: 'Digital Agency',
-      position: 'Frontend Developer',
-      startDate: '2020-03',
-      endDate: '2021-12',
-      location: 'Abu Dhabi, UAE',
-      description: 'Developed responsive websites and web applications for various clients. Worked closely with designers to implement pixel-perfect designs.',
-      skills: ['JavaScript', 'React', 'HTML/CSS', 'jQuery']
-    }
-  ]);
+  const [workExperience, setWorkExperience] = useState<any[]>([]);
+  const [education, setEducation] = useState<any[]>([]);
+  const [skills, setSkills] = useState<any[]>([]);
+  const [certifications, setCertifications] = useState<any[]>([]);
 
-  const [education] = useState([
-    {
-      id: 1,
-      institution: 'University of Technology',
-      degree: 'Bachelor of Computer Science',
-      startDate: '2016-09',
-      endDate: '2020-06',
-      location: 'Dubai, UAE',
-      gpa: '3.8/4.0'
-    }
-  ]);
+  // Experience Modal State
+  const [isExpModalOpen, setIsExpModalOpen] = useState(false);
+  const [editingExp, setEditingExp] = useState<any>(null);
+  const [expForm, setExpForm] = useState({
+    company: '',
+    position: '',
+    startDate: '',
+    endDate: '',
+    location: '',
+    description: '',
+    skills: '' // Comma separated string for input
+  });
 
-  const [skills] = useState([
-    { name: 'React', level: 90, category: 'Frontend' },
-    { name: 'TypeScript', level: 85, category: 'Programming' },
-    { name: 'JavaScript', level: 95, category: 'Programming' },
-    { name: 'Node.js', level: 75, category: 'Backend' },
-    { name: 'HTML/CSS', level: 90, category: 'Frontend' },
-    { name: 'Git', level: 80, category: 'Tools' },
-    { name: 'AWS', level: 70, category: 'Cloud' },
-    { name: 'MongoDB', level: 65, category: 'Database' }
-  ]);
+  // Education Modal State
+  const [isEduModalOpen, setIsEduModalOpen] = useState(false);
+  const [editingEdu, setEditingEdu] = useState<any>(null);
+  const [eduForm, setEduForm] = useState({
+    institution: '',
+    degree: '',
+    startDate: '',
+    endDate: '',
+    location: '',
+    gpa: ''
+  });
 
-  const [certifications] = useState([
-    {
-      id: 1,
-      name: 'AWS Certified Developer',
-      issuer: 'Amazon Web Services',
-      date: '2023-05',
-      credentialId: 'AWS-123456'
-    },
-    {
-      id: 2,
-      name: 'React Professional Certificate',
-      issuer: 'Meta',
-      date: '2022-08',
-      credentialId: 'META-789012'
+  // Skills Modal State
+  const [isSkillModalOpen, setIsSkillModalOpen] = useState(false);
+  const [editingSkill, setEditingSkill] = useState<any>(null);
+  const [skillForm, setSkillForm] = useState({
+    name: '',
+    level: 50,
+    category: 'Programming'
+  });
+
+  // Certificate Modal State
+  const [isCertModalOpen, setIsCertModalOpen] = useState(false);
+  const [editingCert, setEditingCert] = useState<any>(null);
+  const [certForm, setCertForm] = useState({
+    name: '',
+    issuer: '',
+    date: '',
+    credentialId: '',
+    url: ''
+  });
+
+  // Validation States
+  const [expErrors, setExpErrors] = useState<Record<string, string>>({});
+  const [eduErrors, setEduErrors] = useState<Record<string, string>>({});
+  const [skillErrors, setSkillErrors] = useState<Record<string, string>>({});
+  const [certErrors, setCertErrors] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    loadProfile();
+    return () => {
+      if (imagePreviewUrl) URL.revokeObjectURL(imagePreviewUrl);
+    };
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (imagePreviewUrl) URL.revokeObjectURL(imagePreviewUrl);
+    };
+  }, [imagePreviewUrl]);
+
+  const loadProfile = async () => {
+    try {
+      setIsLoading(true);
+      const response = await candidatesApi.getCandidateProfile();
+      if (response.isSuccess && (response as any).profile) {
+        const data = (response as any).profile;
+        // Fix: Update personal info safely
+        setPersonalInfo({
+          firstName: data.name ? data.name.split(' ')[0] : '',
+          lastName: data.name ? data.name.split(' ').slice(1).join(' ') : '',
+          email: data.email || '',
+          phone: data.phone || '',
+          location: data.location || '',
+          title: data.title || '',
+          summary: data.summary || '',
+          imageUrl: data.imageUrl || ''
+        });
+
+        // Reset local image state on load
+        setSelectedImageFile(null);
+        setImagePreviewUrl(null);
+
+        setWorkExperience(data.experience || []);
+        setEducation(data.education || []);
+        setSkills(data.skills || []);
+        setCertifications(data.certificates || []);
+
+        updateCompletionStats(data);
+      }
+    } catch (error) {
+      console.error("Failed to load profile", error);
+      toast({
+        title: "Error",
+        description: "Failed to load profile data.",
+        variant: "destructive"
+      });
+    } finally {
+      setIsLoading(false);
     }
-  ]);
+  };
+
+  const updateCompletionStats = (data: any) => {
+    const hasBasicInfo = !!(data.name && data.email && data.phone && data.title && data.summary && data.location);
+    const hasExperience = (data.experience && data.experience.length > 0);
+    const hasEducation = (data.education && data.education.length > 0);
+    const hasSkills = (data.skills && data.skills.length > 0);
+    const hasCv = !!data.hasCv;
+    const hasApplications = (data.applicationCount > 0);
+
+    const items = [
+      { label: 'Basic Information', completed: hasBasicInfo },
+      { label: 'Work Experience', completed: hasExperience },
+      { label: 'Education', completed: hasEducation },
+      { label: 'Skills', completed: hasSkills },
+      { label: 'CV Uploaded', completed: hasCv },
+      { label: 'First Application', completed: hasApplications }
+    ];
+    setCompletionItems(items);
+    const completed = items.filter(i => i.completed).length;
+    setProfileCompletion(Math.round((completed / items.length) * 100));
+  };
 
   const handlePersonalInfoChange = (field: string, value: string) => {
     setPersonalInfo(prev => ({
       ...prev,
       [field]: value
     }));
+  };
+
+  const handleUploadClick = () => {
+    fileInputRef.current?.click();
+  };
+
+  const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    try {
+      setIsUploading(true);
+      const result = await candidatesApi.uploadCv(file);
+
+      if (result.isSuccess) {
+        toast({
+          title: "Success",
+          description: "CV uploaded successfully.",
+        });
+        loadProfile(); // Reload to update completion stats
+      } else {
+        toast({
+          title: "Upload Failed",
+          description: result.errors?.[0] || "Failed to upload CV.",
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      console.error("Upload error:", error);
+      toast({
+        title: "Error",
+        description: "An unexpected error occurred.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsUploading(false);
+      // Reset input
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
+    }
+  };
+
+  const handleImageUploadClick = () => {
+    imageInputRef.current?.click();
+  };
+
+  const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    // Show instant preview
+    const previewUrl = URL.createObjectURL(file);
+    setImagePreviewUrl(previewUrl);
+    setSelectedImageFile(file);
+
+    // Reset file input value so same file can be chosen again if needed
+    if (imageInputRef.current) {
+      imageInputRef.current.value = '';
+    }
+  };
+
+  const handleExportCV = async () => {
+    try {
+      setIsExporting(true);
+      const result = await candidatesApi.downloadCv();
+
+      if (result.isSuccess && result.data?.cvUrl) {
+        window.open(result.data.cvUrl, '_blank');
+        toast({
+          title: "Success",
+          description: "CV download started.",
+        });
+      } else {
+        toast({
+          title: "Export Failed",
+          description: result.errors?.[0] || "No CV found to export.",
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      console.error("Export error:", error);
+      toast({
+        title: "Error",
+        description: "Failed to export CV.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
+  const handleSaveChanges = async () => {
+    // Validate email and phone
+    const errors: { email?: string; phone?: string } = {};
+    if (!isValidEmail(personalInfo.email)) {
+      errors.email = "Please enter a valid email address.";
+    }
+    if (personalInfo.phone) {
+      const country = COUNTRIES.find((c) => personalInfo.phone.startsWith(c.dialCode));
+      if (country) {
+        if (!validatePhoneNumber(personalInfo.phone, country)) {
+          errors.phone = `Invalid ${country.name} phone number format.`;
+        }
+      } else {
+        errors.phone = "Please enter a valid phone number.";
+      }
+    }
+
+    if (Object.keys(errors).length > 0) {
+      setValidationErrors(errors);
+      toast({
+        title: "Validation Error",
+        description: "Please fix the errors before saving.",
+        variant: "destructive"
+      });
+      return;
+    }
+    setValidationErrors({});
+
+    try {
+      setIsSaving(true);
+
+      // 1. Upload new image if selected
+      if (selectedImageFile) {
+        setIsImageUploading(true);
+        const imageResult = await authApi.uploadProfileImage(selectedImageFile);
+        if (!imageResult.isSuccess) {
+          toast({
+            title: "Warning",
+            description: "Profile photo upload failed, but saving other changes.",
+            variant: "destructive"
+          });
+        }
+        setIsImageUploading(false);
+      }
+
+      const updateData = {
+        firstName: personalInfo.firstName,
+        lastName: personalInfo.lastName,
+        title: personalInfo.title,
+        summary: personalInfo.summary,
+        location: personalInfo.location,
+        phone: personalInfo.phone
+      };
+
+      const result = await candidatesApi.updateProfile(updateData);
+      if (result.isSuccess) {
+        toast({
+          title: "Success",
+          description: "Profile updated successfully."
+        });
+        loadProfile(); // Reload to ensure sync
+      } else {
+        const errorMsg = result.errorCode === 'DuplicatePhoneNumber'
+          ? "This phone number is already registered to another account."
+          : result.errorCode === 'DuplicateEmail'
+            ? "This email address is already in use."
+            : result.errors?.[0] || "Failed to update profile.";
+
+        toast({
+          title: "Error",
+          description: errorMsg,
+          variant: "destructive"
+        });
+      }
+    } catch (error) {
+      console.error(error);
+      toast({
+        title: "Error",
+        description: "An error occurred while saving.",
+        variant: "destructive"
+      });
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const getSkillColor = (level: number) => {
@@ -121,40 +401,511 @@ const Profile: React.FC = () => {
     return 'bg-muted';
   };
 
-  const completionItems = [
-    { label: 'Personal Information', completed: true },
-    { label: 'Work Experience', completed: true },
-    { label: 'Education', completed: true },
-    { label: 'Skills Assessment', completed: false },
-    { label: 'Portfolio Upload', completed: false },
-    { label: 'References', completed: false }
-  ];
+  // Experience Handlers
+  const handleOpenExpModal = (exp?: any) => {
+    setExpErrors({});
+    if (exp) {
+      setEditingExp(exp);
+      setExpForm({
+        company: exp.company,
+        position: exp.position,
+        startDate: exp.startDate,
+        endDate: exp.endDate,
+        location: exp.location,
+        description: exp.description,
+        skills: exp.skills?.join(', ') || ''
+      });
+    } else {
+      setEditingExp(null);
+      setExpForm({
+        company: '',
+        position: '',
+        startDate: '',
+        endDate: '',
+        location: '',
+        description: '',
+        skills: ''
+      });
+    }
+    setIsExpModalOpen(true);
+  };
+
+
+  const handleSaveExperience = async () => {
+    const expData = {
+      ...expForm,
+      skills: expForm.skills.split(',').map(s => s.trim()).filter(s => s !== '')
+    };
+
+    const validation = validateExperience(expData);
+    if (!validation.isValid) {
+      setExpErrors(validation.errors);
+      return;
+    }
+
+    try {
+      setIsLoading(true);
+      setExpErrors({});
+
+      let result;
+      if (editingExp) {
+        result = await candidatesApi.updateExperience({ ...expData, id: editingExp.id });
+      } else {
+        result = await candidatesApi.addExperience(expData);
+      }
+
+      if (result.isSuccess) {
+        toast({
+          title: "Success",
+          description: `Experience ${editingExp ? 'updated' : 'added'} successfully.`,
+        });
+        setIsExpModalOpen(false);
+        loadProfile();
+      } else {
+        // Handle backend validation errors
+        if (result.errors) {
+          const backendErrors: Record<string, string> = {};
+          result.errors.forEach((err: string) => {
+            if (err.includes('Position')) backendErrors.position = err;
+            if (err.includes('Company')) backendErrors.company = err;
+            if (err.includes('Start Date')) backendErrors.startDate = err;
+            if (err.includes('End Date')) backendErrors.endDate = err;
+          });
+          setExpErrors(backendErrors);
+        }
+
+        toast({
+          title: "Error",
+          description: result.errors?.[0] || "Failed to save experience.",
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      console.error(error);
+      toast({
+        title: "Error",
+        description: "An unexpected error occurred.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleDeleteExperience = async (id: string) => {
+    if (!confirm('Are you sure you want to delete this experience?')) return;
+
+    try {
+      setIsLoading(true);
+      const result = await candidatesApi.deleteExperience(id);
+      if (result.isSuccess) {
+        toast({
+          title: "Success",
+          description: "Experience deleted successfully.",
+        });
+        loadProfile();
+      } else {
+        toast({
+          title: "Error",
+          description: result.errors?.[0] || "Failed to delete experience.",
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      console.error(error);
+      toast({
+        title: "Error",
+        description: "An unexpected error occurred.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // Education Handlers
+  const handleOpenEduModal = (edu?: any) => {
+    setEduErrors({});
+    if (edu) {
+      setEditingEdu(edu);
+      setEduForm({
+        institution: edu.institution,
+        degree: edu.degree,
+        startDate: edu.startDate,
+        endDate: edu.endDate,
+        location: edu.location,
+        gpa: edu.gpa || ''
+      });
+    } else {
+      setEditingEdu(null);
+      setEduForm({
+        institution: '',
+        degree: '',
+        startDate: '',
+        endDate: '',
+        location: '',
+        gpa: ''
+      });
+    }
+    setIsEduModalOpen(true);
+  };
+
+  const handleSaveEducation = async () => {
+    const validation = validateEducation(eduForm);
+    if (!validation.isValid) {
+      setEduErrors(validation.errors);
+      return;
+    }
+
+    try {
+      setIsLoading(true);
+      setEduErrors({});
+
+      let result;
+      if (editingEdu) {
+        result = await candidatesApi.updateEducation({ ...eduForm, id: editingEdu.id });
+      } else {
+        result = await candidatesApi.addEducation(eduForm);
+      }
+
+      if (result.isSuccess) {
+        toast({
+          title: "Success",
+          description: `Education ${editingEdu ? 'updated' : 'added'} successfully.`,
+        });
+        setIsEduModalOpen(false);
+        loadProfile();
+      } else {
+        // Handle backend validation errors
+        if (result.errors) {
+          const backendErrors: Record<string, string> = {};
+          result.errors.forEach((err: string) => {
+            if (err.includes('Degree')) backendErrors.degree = err;
+            if (err.includes('Institution')) backendErrors.institution = err;
+            if (err.includes('Start Date')) backendErrors.startDate = err;
+            if (err.includes('End Date')) backendErrors.endDate = err;
+          });
+          setEduErrors(backendErrors);
+        }
+
+        toast({
+          title: "Error",
+          description: result.errors?.[0] || "Failed to save education.",
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      console.error(error);
+      toast({
+        title: "Error",
+        description: "An unexpected error occurred.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleDeleteEducation = async (id: string) => {
+    if (!confirm('Are you sure you want to delete this education entry?')) return;
+
+    try {
+      setIsLoading(true);
+      const result = await candidatesApi.deleteEducation(id);
+      if (result.isSuccess) {
+        toast({
+          title: "Success",
+          description: "Education deleted successfully.",
+        });
+        loadProfile();
+      } else {
+        toast({
+          title: "Error",
+          description: result.errors?.[0] || "Failed to delete education.",
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      console.error(error);
+      toast({
+        title: "Error",
+        description: "An unexpected error occurred.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // Skill Handlers
+  const handleOpenSkillModal = (skill?: any) => {
+    setSkillErrors({});
+    if (skill) {
+      setEditingSkill(skill);
+      setSkillForm({
+        name: skill.name,
+        level: skill.level,
+        category: skill.category
+      });
+    } else {
+      setEditingSkill(null);
+      setSkillForm({
+        name: '',
+        level: 50,
+        category: 'Programming'
+      });
+    }
+    setIsSkillModalOpen(true);
+  };
+
+  const handleSaveSkill = async () => {
+    const validation = validateSkill(skillForm);
+    if (!validation.isValid) {
+      setSkillErrors(validation.errors);
+      return;
+    }
+
+    try {
+      setIsLoading(true);
+      setSkillErrors({});
+
+      let result;
+      if (editingSkill) {
+        result = await candidatesApi.updateSkill({ ...skillForm, id: editingSkill.id });
+      } else {
+        result = await candidatesApi.addSkill(skillForm);
+      }
+
+      if (result.isSuccess) {
+        toast({
+          title: "Success",
+          description: `Skill ${editingSkill ? 'updated' : 'added'} successfully.`,
+        });
+        setIsSkillModalOpen(false);
+        loadProfile();
+      } else {
+        // Handle backend validation errors
+        if (result.errors) {
+          const backendErrors: Record<string, string> = {};
+          result.errors.forEach((err: string) => {
+            if (err.includes('Name')) backendErrors.name = err;
+            if (err.includes('Level')) backendErrors.level = err;
+          });
+          setSkillErrors(backendErrors);
+        }
+
+        toast({
+          title: "Error",
+          description: result.errors?.[0] || "Failed to save skill.",
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      console.error(error);
+      toast({
+        title: "Error",
+        description: "An unexpected error occurred.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleDeleteSkill = async (id: string) => {
+    if (!confirm('Are you sure you want to delete this skill?')) return;
+
+    try {
+      setIsLoading(true);
+      const result = await candidatesApi.deleteSkill(id);
+      if (result.isSuccess) {
+        toast({
+          title: "Success",
+          description: "Skill deleted successfully.",
+        });
+        loadProfile();
+      } else {
+        toast({
+          title: "Error",
+          description: result.errors?.[0] || "Failed to delete skill.",
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      console.error(error);
+      toast({
+        title: "Error",
+        description: "An unexpected error occurred.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // Certificate Handlers
+  const handleOpenCertModal = (cert?: any) => {
+    setCertErrors({});
+    if (cert) {
+      setEditingCert(cert);
+      setCertForm({
+        name: cert.name,
+        issuer: cert.issuer,
+        date: cert.date,
+        credentialId: cert.credentialId || '',
+        url: cert.url || ''
+      });
+    } else {
+      setEditingCert(null);
+      setCertForm({
+        name: '',
+        issuer: '',
+        date: '',
+        credentialId: '',
+        url: ''
+      });
+    }
+    setIsCertModalOpen(true);
+  };
+
+  const handleSaveCertificate = async () => {
+    const validation = validateCertificate(certForm);
+    if (!validation.isValid) {
+      setCertErrors(validation.errors);
+      return;
+    }
+
+    try {
+      setIsLoading(true);
+      setCertErrors({});
+
+      let result;
+      if (editingCert) {
+        result = await candidatesApi.updateCertificate({ ...certForm, id: editingCert.id });
+      } else {
+        result = await candidatesApi.addCertificate(certForm);
+      }
+
+      if (result.isSuccess) {
+        toast({
+          title: "Success",
+          description: `Certificate ${editingCert ? 'updated' : 'added'} successfully.`,
+        });
+        setIsCertModalOpen(false);
+        loadProfile();
+      } else {
+        // Handle backend validation errors
+        if (result.errors) {
+          const backendErrors: Record<string, string> = {};
+          result.errors.forEach((err: string) => {
+            if (err.includes('Name')) backendErrors.name = err;
+            if (err.includes('Issuer')) backendErrors.issuer = err;
+            if (err.includes('Date')) backendErrors.date = err;
+          });
+          setCertErrors(backendErrors);
+        }
+
+        toast({
+          title: "Error",
+          description: result.errors?.[0] || "Failed to save certificate.",
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      console.error(error);
+      toast({
+        title: "Error",
+        description: "An unexpected error occurred.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleDeleteCertificate = async (id: string) => {
+    if (!confirm('Are you sure you want to delete this certificate?')) return;
+
+    try {
+      setIsLoading(true);
+      const result = await candidatesApi.deleteCertificate(id);
+      if (result.isSuccess) {
+        toast({
+          title: "Success",
+          description: "Certificate deleted successfully.",
+        });
+        loadProfile();
+      } else {
+        toast({
+          title: "Error",
+          description: result.errors?.[0] || "Failed to delete certificate.",
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      console.error(error);
+      toast({
+        title: "Error",
+        description: "An unexpected error occurred.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleVerifyCertificate = (url?: string) => {
+    if (url && url !== '#') {
+      window.open(url, '_blank');
+    } else {
+      toast({
+        title: "Info",
+        description: "No verification URL provided for this certificate.",
+      });
+    }
+  };
+
 
   const completedCount = completionItems.filter(item => item.completed).length;
 
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
-      
+
       <title>My Profile | Hyrme Job Portal</title>
       <meta name="description" content="Manage your professional profile, skills, and career information." />
 
       <main className="max-w-6xl mx-auto px-6 py-8">
         {/* Header */}
         <header className="mb-8">
+          <Button
+            variant="ghost"
+            className="w-fit mb-6 text-muted-foreground hover:text-foreground h-8 px-2 -ml-2"
+            onClick={() => navigate(-1)}
+          >
+            <ChevronLeft className="w-4 h-4 mr-1" />
+            Back
+          </Button>
           <div className="flex items-center justify-between mb-6">
             <div>
               <h1 className="text-3xl font-bold text-foreground">My Profile</h1>
               <p className="text-muted-foreground mt-2">Manage your professional information and career details</p>
             </div>
             <div className="flex gap-3">
-              <Button variant="outline">
+              <input
+                type="file"
+                ref={fileInputRef}
+                className="hidden"
+                accept=".pdf,.doc,.docx"
+                onChange={handleFileChange}
+              />
+              <Button variant="outline" onClick={handleExportCV} disabled={isExporting}>
                 <Download className="h-4 w-4 mr-2" />
-                Export CV
+                {isExporting ? 'Exporting...' : 'Export CV'}
               </Button>
-              <Button className="bg-gradient-primary">
+              <Button className="bg-gradient-primary" onClick={handleUploadClick} disabled={isUploading}>
                 <Upload className="h-4 w-4 mr-2" />
-                Upload New CV
+                {isUploading ? 'Uploading...' : 'Upload New CV'}
               </Button>
             </div>
           </div>
@@ -164,11 +915,11 @@ const Profile: React.FC = () => {
             <CardContent className="p-6">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-lg font-semibold">Profile Completion</h3>
-                <span className="text-2xl font-bold text-primary">{Math.round((completedCount / completionItems.length) * 100)}%</span>
+                <span className="text-2xl font-bold text-primary">{profileCompletion}%</span>
               </div>
-              
-              <Progress value={(completedCount / completionItems.length) * 100} className="mb-4" />
-              
+
+              <Progress value={profileCompletion} className="mb-4" />
+
               <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
                 {completionItems.map((item, index) => (
                   <div key={index} className="flex items-center gap-2 text-sm">
@@ -211,18 +962,34 @@ const Profile: React.FC = () => {
                   {/* Profile Photo */}
                   <div className="flex items-center gap-6">
                     <div className="relative">
-                      <div className="w-24 h-24 bg-muted rounded-full flex items-center justify-center">
-                        <User className="h-12 w-12 text-muted-foreground" />
+                      <div className="w-24 h-24 bg-muted rounded-full flex items-center justify-center overflow-hidden">
+                        {(imagePreviewUrl || personalInfo.imageUrl) ? (
+                          <img
+                            src={imagePreviewUrl || (personalInfo.imageUrl.startsWith('http') ? personalInfo.imageUrl : `${API_BASE_URL_EXPORT}${personalInfo.imageUrl}`)}
+                            alt="Profile"
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          <User className="h-12 w-12 text-muted-foreground" />
+                        )}
                       </div>
-                      <Button size="sm" className="absolute -bottom-2 -right-2 rounded-full h-8 w-8 p-0">
+                      <Button size="sm" className="absolute -bottom-2 -right-2 rounded-full h-8 w-8 p-0" onClick={handleImageUploadClick} disabled={isImageUploading || isSaving}>
                         <Camera className="h-4 w-4" />
                       </Button>
                     </div>
                     <div>
                       <h4 className="font-semibold text-foreground">{personalInfo.firstName} {personalInfo.lastName}</h4>
                       <p className="text-muted-foreground">{personalInfo.title}</p>
-                      <Button variant="outline" size="sm" className="mt-2">
-                        Change Photo
+
+                      <input
+                        type="file"
+                        ref={imageInputRef}
+                        className="hidden"
+                        accept="image/*"
+                        onChange={handleImageChange}
+                      />
+                      <Button variant="outline" size="sm" className="mt-2" onClick={handleImageUploadClick} disabled={isImageUploading}>
+                        {isImageUploading ? 'Uploading...' : 'Change Photo'}
                       </Button>
                     </div>
                   </div>
@@ -252,17 +1019,26 @@ const Profile: React.FC = () => {
                       <Input
                         id="email"
                         type="email"
+                        className={cn(validationErrors.email && "border-destructive focus-visible:ring-destructive")}
                         value={personalInfo.email}
-                        onChange={(e) => handlePersonalInfoChange('email', e.target.value)}
+                        onChange={(e) => {
+                          handlePersonalInfoChange('email', e.target.value);
+                          if (validationErrors.email) setValidationErrors(prev => ({ ...prev, email: undefined }));
+                        }}
                       />
+                      {validationErrors.email && <p className="text-xs text-destructive mt-1">{validationErrors.email}</p>}
                     </div>
                     <div>
                       <Label htmlFor="phone">Phone Number</Label>
-                      <Input
-                        id="phone"
+                      <PhoneInput
                         value={personalInfo.phone}
-                        onChange={(e) => handlePersonalInfoChange('phone', e.target.value)}
+                        onChange={(value, isValid) => {
+                          handlePersonalInfoChange('phone', value);
+                          if (validationErrors.phone) setValidationErrors(prev => ({ ...prev, phone: undefined }));
+                        }}
+                        error={!!validationErrors.phone}
                       />
+                      {validationErrors.phone && <p className="text-xs text-destructive mt-1">{validationErrors.phone}</p>}
                     </div>
                     <div>
                       <Label htmlFor="location">Location</Label>
@@ -294,8 +1070,12 @@ const Profile: React.FC = () => {
                   </div>
 
                   <div className="flex justify-end">
-                    <Button className="bg-gradient-primary">
-                      Save Changes
+                    <Button
+                      className="bg-gradient-primary"
+                      onClick={handleSaveChanges}
+                      disabled={isSaving || isImageUploading}
+                    >
+                      {(isSaving || isImageUploading) ? 'Saving...' : 'Save Changes'}
                     </Button>
                   </div>
                 </div>
@@ -307,7 +1087,7 @@ const Profile: React.FC = () => {
           <TabsContent value="experience" className="space-y-6">
             <div className="flex items-center justify-between">
               <h3 className="text-lg font-semibold">Work Experience</h3>
-              <Button className="bg-gradient-primary">
+              <Button className="bg-gradient-primary" onClick={() => handleOpenExpModal()}>
                 <Plus className="h-4 w-4 mr-2" />
                 Add Experience
               </Button>
@@ -332,17 +1112,17 @@ const Profile: React.FC = () => {
                       </div>
                     </div>
                     <div className="flex gap-2">
-                      <Button variant="outline" size="sm">
+                      <Button variant="outline" size="sm" onClick={() => handleOpenExpModal(exp)}>
                         <Edit className="h-4 w-4" />
                       </Button>
-                      <Button variant="outline" size="sm">
+                      <Button variant="outline" size="sm" onClick={() => handleDeleteExperience(exp.id)} className="text-destructive hover:bg-destructive/10">
                         <Trash2 className="h-4 w-4" />
                       </Button>
                     </div>
                   </div>
-                  
+
                   <p className="text-muted-foreground mb-4">{exp.description}</p>
-                  
+
                   <div className="flex flex-wrap gap-2">
                     {exp.skills.map((skill, index) => (
                       <Badge key={index} variant="secondary">
@@ -359,7 +1139,7 @@ const Profile: React.FC = () => {
           <TabsContent value="education" className="space-y-6">
             <div className="flex items-center justify-between">
               <h3 className="text-lg font-semibold">Education</h3>
-              <Button className="bg-gradient-primary">
+              <Button className="bg-gradient-primary" onClick={() => handleOpenEduModal()}>
                 <Plus className="h-4 w-4 mr-2" />
                 Add Education
               </Button>
@@ -397,10 +1177,10 @@ const Profile: React.FC = () => {
                       </div>
                     </div>
                     <div className="flex gap-2">
-                      <Button variant="outline" size="sm">
+                      <Button variant="outline" size="sm" onClick={() => handleOpenEduModal(edu)}>
                         <Edit className="h-4 w-4" />
                       </Button>
-                      <Button variant="outline" size="sm">
+                      <Button variant="outline" size="sm" onClick={() => handleDeleteEducation(edu.id)} className="text-destructive hover:bg-destructive/10">
                         <Trash2 className="h-4 w-4" />
                       </Button>
                     </div>
@@ -414,7 +1194,7 @@ const Profile: React.FC = () => {
           <TabsContent value="skills" className="space-y-6">
             <div className="flex items-center justify-between">
               <h3 className="text-lg font-semibold">Skills & Expertise</h3>
-              <Button className="bg-gradient-primary">
+              <Button className="bg-gradient-primary" onClick={() => handleOpenSkillModal()}>
                 <Plus className="h-4 w-4 mr-2" />
                 Add Skill
               </Button>
@@ -431,13 +1211,16 @@ const Profile: React.FC = () => {
                       </div>
                       <div className="flex items-center gap-2">
                         <span className="text-sm font-semibold">{skill.level}%</span>
-                        <Button variant="ghost" size="sm">
+                        <Button variant="ghost" size="sm" onClick={() => handleOpenSkillModal(skill)}>
                           <Edit className="h-3 w-3" />
+                        </Button>
+                        <Button variant="ghost" size="sm" onClick={() => handleDeleteSkill(skill.id)} className="text-destructive">
+                          <Trash2 className="h-3 w-3" />
                         </Button>
                       </div>
                     </div>
                     <div className="w-full bg-muted rounded-full h-2">
-                      <div 
+                      <div
                         className={`h-2 rounded-full transition-all ${getSkillColor(skill.level)}`}
                         style={{ width: `${skill.level}%` }}
                       />
@@ -452,7 +1235,7 @@ const Profile: React.FC = () => {
           <TabsContent value="certifications" className="space-y-6">
             <div className="flex items-center justify-between">
               <h3 className="text-lg font-semibold">Certifications & Licenses</h3>
-              <Button className="bg-gradient-primary">
+              <Button className="bg-gradient-primary" onClick={() => handleOpenCertModal()}>
                 <Plus className="h-4 w-4 mr-2" />
                 Add Certification
               </Button>
@@ -479,13 +1262,13 @@ const Profile: React.FC = () => {
                       </div>
                     </div>
                     <div className="flex gap-2">
-                      <Button variant="outline" size="sm">
+                      <Button variant="outline" size="sm" onClick={() => handleVerifyCertificate(cert.url)}>
                         Verify
                       </Button>
-                      <Button variant="outline" size="sm">
+                      <Button variant="outline" size="sm" onClick={() => handleOpenCertModal(cert)}>
                         <Edit className="h-4 w-4" />
                       </Button>
-                      <Button variant="outline" size="sm">
+                      <Button variant="outline" size="sm" onClick={() => handleDeleteCertificate(cert.id)} className="text-destructive hover:bg-destructive/10">
                         <Trash2 className="h-4 w-4" />
                       </Button>
                     </div>
@@ -496,6 +1279,325 @@ const Profile: React.FC = () => {
           </TabsContent>
         </Tabs>
       </main>
+
+      {/* Experience Modal */}
+      <Dialog open={isExpModalOpen} onOpenChange={setIsExpModalOpen}>
+        <DialogContent className="sm:max-w-[500px]">
+          <DialogHeader>
+            <DialogTitle>{editingExp ? 'Edit Experience' : 'Add Experience'}</DialogTitle>
+            <DialogDescription>
+              {editingExp ? 'Update your' : 'Add a new'} work experience entry to your profile.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-4 py-4">
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="position" className="text-right">Position</Label>
+              <Input
+                id="position"
+                value={expForm.position}
+                onChange={(e) => setExpForm({ ...expForm, position: e.target.value })}
+                className={cn("col-span-3", expErrors.position && "border-destructive focus-visible:ring-destructive")}
+                placeholder="e.g. Senior Frontend Developer"
+              />
+              {expErrors.position && <p className="col-start-2 col-span-3 text-xs text-destructive">{expErrors.position}</p>}
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="company" className="text-right">Company</Label>
+              <Input
+                id="company"
+                value={expForm.company}
+                onChange={(e) => setExpForm({ ...expForm, company: e.target.value })}
+                className={cn("col-span-3", expErrors.company && "border-destructive focus-visible:ring-destructive")}
+                placeholder="e.g. TechCorp Solutions"
+              />
+              {expErrors.company && <p className="col-start-2 col-span-3 text-xs text-destructive">{expErrors.company}</p>}
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-2 items-center gap-4">
+                <Label htmlFor="startDate" className="text-right">Start Date</Label>
+                <Input
+                  id="startDate"
+                  value={expForm.startDate}
+                  onChange={(e) => setExpForm({ ...expForm, startDate: e.target.value })}
+                  className={cn(expErrors.startDate && "border-destructive focus-visible:ring-destructive")}
+                  placeholder="MM/YYYY"
+                />
+                {expErrors.startDate && <p className="col-span-2 text-xs text-destructive mt-1">{expErrors.startDate}</p>}
+              </div>
+              <div className="grid grid-cols-2 items-center gap-4">
+                <Label htmlFor="endDate" className="text-right">End Date</Label>
+                <Input
+                  id="endDate"
+                  value={expForm.endDate}
+                  onChange={(e) => setExpForm({ ...expForm, endDate: e.target.value })}
+                  className={cn(expErrors.endDate && "border-destructive focus-visible:ring-destructive")}
+                  placeholder="MM/YYYY or Present"
+                />
+                {expErrors.endDate && <p className="col-span-2 text-xs text-destructive mt-1">{expErrors.endDate}</p>}
+              </div>
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="location" className="text-right">Location</Label>
+              <Input
+                id="location"
+                value={expForm.location}
+                onChange={(e) => setExpForm({ ...expForm, location: e.target.value })}
+                className="col-span-3"
+                placeholder="e.g. Dubai, UAE"
+              />
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="description" className="text-right">Description</Label>
+              <Textarea
+                id="description"
+                value={expForm.description}
+                onChange={(e) => setExpForm({ ...expForm, description: e.target.value })}
+                className="col-span-3"
+                placeholder="Describe your role and accomplishments..."
+              />
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="skills" className="text-right">Skills</Label>
+              <Input
+                id="skills"
+                value={expForm.skills}
+                onChange={(e) => setExpForm({ ...expForm, skills: e.target.value })}
+                className="col-span-3"
+                placeholder="e.g. React, TypeScript (comma separated)"
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsExpModalOpen(false)}>Cancel</Button>
+            <Button onClick={handleSaveExperience} disabled={isLoading}>
+              {isLoading ? 'Saving...' : 'Save Changes'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Education Modal */}
+      <Dialog open={isEduModalOpen} onOpenChange={setIsEduModalOpen}>
+        <DialogContent className="sm:max-w-[500px]">
+          <DialogHeader>
+            <DialogTitle>{editingEdu ? 'Edit Education' : 'Add Education'}</DialogTitle>
+            <DialogDescription>
+              {editingEdu ? 'Update your' : 'Add a new'} education entry to your profile.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-4 py-4">
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="degree" className="text-right">Degree</Label>
+              <Input
+                id="degree"
+                value={eduForm.degree}
+                onChange={(e) => setEduForm({ ...eduForm, degree: e.target.value })}
+                className={cn("col-span-3", eduErrors.degree && "border-destructive focus-visible:ring-destructive")}
+                placeholder="e.g. Bachelor of Computer Science"
+              />
+              {eduErrors.degree && <p className="col-start-2 col-span-3 text-xs text-destructive">{eduErrors.degree}</p>}
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="institution" className="text-right">Institution</Label>
+              <Input
+                id="institution"
+                value={eduForm.institution}
+                onChange={(e) => setEduForm({ ...eduForm, institution: e.target.value })}
+                className={cn("col-span-3", eduErrors.institution && "border-destructive focus-visible:ring-destructive")}
+                placeholder="e.g. University of Technology"
+              />
+              {eduErrors.institution && <p className="col-start-2 col-span-3 text-xs text-destructive">{eduErrors.institution}</p>}
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-2 items-center gap-4">
+                <Label htmlFor="eduStartDate" className="text-right">Start Date</Label>
+                <Input
+                  id="eduStartDate"
+                  value={eduForm.startDate}
+                  onChange={(e) => setEduForm({ ...eduForm, startDate: e.target.value })}
+                  className={cn(eduErrors.startDate && "border-destructive focus-visible:ring-destructive")}
+                  placeholder="MM/YYYY"
+                />
+                {eduErrors.startDate && <p className="col-span-2 text-xs text-destructive mt-1">{eduErrors.startDate}</p>}
+              </div>
+              <div className="grid grid-cols-2 items-center gap-4">
+                <Label htmlFor="eduEndDate" className="text-right">End Date</Label>
+                <Input
+                  id="eduEndDate"
+                  value={eduForm.endDate}
+                  onChange={(e) => setEduForm({ ...eduForm, endDate: e.target.value })}
+                  className={cn(eduErrors.endDate && "border-destructive focus-visible:ring-destructive")}
+                  placeholder="MM/YYYY or Present"
+                />
+                {eduErrors.endDate && <p className="col-span-2 text-xs text-destructive mt-1">{eduErrors.endDate}</p>}
+              </div>
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="eduLocation" className="text-right">Location</Label>
+              <Input
+                id="eduLocation"
+                value={eduForm.location}
+                onChange={(e) => setEduForm({ ...eduForm, location: e.target.value })}
+                className="col-span-3"
+                placeholder="e.g. Dubai, UAE"
+              />
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="gpa" className="text-right">GPA</Label>
+              <Input
+                id="gpa"
+                value={eduForm.gpa}
+                onChange={(e) => setEduForm({ ...eduForm, gpa: e.target.value })}
+                className="col-span-3"
+                placeholder="e.g. 3.8/4.0"
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsEduModalOpen(false)}>Cancel</Button>
+            <Button onClick={handleSaveEducation} disabled={isLoading}>
+              {isLoading ? 'Saving...' : 'Save Changes'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Skills Modal */}
+      <Dialog open={isSkillModalOpen} onOpenChange={setIsSkillModalOpen}>
+        <DialogContent className="sm:max-w-[400px]">
+          <DialogHeader>
+            <DialogTitle>{editingSkill ? 'Edit Skill' : 'Add Skill'}</DialogTitle>
+            <DialogDescription>
+              {editingSkill ? 'Update your' : 'Add a new'} skill to your profile.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-4 py-4">
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="skillName" className="text-right">Skill Name</Label>
+              <Input
+                id="skillName"
+                value={skillForm.name}
+                onChange={(e) => setSkillForm({ ...skillForm, name: e.target.value })}
+                className={cn("col-span-3", skillErrors.name && "border-destructive focus-visible:ring-destructive")}
+                placeholder="e.g. React"
+              />
+              {skillErrors.name && <p className="col-start-2 col-span-3 text-xs text-destructive">{skillErrors.name}</p>}
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="skillCategory" className="text-right">Category</Label>
+              <Select
+                value={skillForm.category}
+                onValueChange={(val) => setSkillForm({ ...skillForm, category: val })}
+              >
+                <SelectTrigger className="col-span-3">
+                  <SelectValue placeholder="Select category" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Programming">Programming</SelectItem>
+                  <SelectItem value="Frontend">Frontend</SelectItem>
+                  <SelectItem value="Backend">Backend</SelectItem>
+                  <SelectItem value="Database">Database</SelectItem>
+                  <SelectItem value="Cloud">Cloud</SelectItem>
+                  <SelectItem value="Tools">Tools</SelectItem>
+                  <SelectItem value="Soft Skills">Soft Skills</SelectItem>
+                  <SelectItem value="Others">Others</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="skillLevel" className="text-right">Level (%)</Label>
+              <Input
+                id="skillLevel"
+                type="number"
+                min="0"
+                max="100"
+                value={skillForm.level}
+                onChange={(e) => setSkillForm({ ...skillForm, level: parseInt(e.target.value) || 0 })}
+                className={cn("col-span-3", skillErrors.level && "border-destructive focus-visible:ring-destructive")}
+              />
+              {skillErrors.level && <p className="col-start-2 col-span-3 text-xs text-destructive">{skillErrors.level}</p>}
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsSkillModalOpen(false)}>Cancel</Button>
+            <Button onClick={handleSaveSkill} disabled={isLoading}>
+              {isLoading ? 'Saving...' : 'Save Changes'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Certificate Modal */}
+      <Dialog open={isCertModalOpen} onOpenChange={setIsCertModalOpen}>
+        <DialogContent className="sm:max-w-[500px]">
+          <DialogHeader>
+            <DialogTitle>{editingCert ? 'Edit Certificate' : 'Add Certificate'}</DialogTitle>
+            <DialogDescription>
+              {editingCert ? 'Update your' : 'Add a new'} certification or license.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-4 py-4">
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="certName" className="text-right">Name</Label>
+              <Input
+                id="certName"
+                value={certForm.name}
+                onChange={(e) => setCertForm({ ...certForm, name: e.target.value })}
+                className={cn("col-span-3", certErrors.name && "border-destructive focus-visible:ring-destructive")}
+                placeholder="e.g. AWS Certified Developer"
+              />
+              {certErrors.name && <p className="col-start-2 col-span-3 text-xs text-destructive">{certErrors.name}</p>}
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="issuer" className="text-right">Issuer</Label>
+              <Input
+                id="issuer"
+                value={certForm.issuer}
+                onChange={(e) => setCertForm({ ...certForm, issuer: e.target.value })}
+                className={cn("col-span-3", certErrors.issuer && "border-destructive focus-visible:ring-destructive")}
+                placeholder="e.g. Amazon Web Services"
+              />
+              {certErrors.issuer && <p className="col-start-2 col-span-3 text-xs text-destructive">{certErrors.issuer}</p>}
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="certDate" className="text-right">Date</Label>
+              <Input
+                id="certDate"
+                value={certForm.date}
+                onChange={(e) => setCertForm({ ...certForm, date: e.target.value })}
+                className={cn("col-span-3", certErrors.date && "border-destructive focus-visible:ring-destructive")}
+                placeholder="e.g. 2023 or May 2023"
+              />
+              {certErrors.date && <p className="col-start-2 col-span-3 text-xs text-destructive">{certErrors.date}</p>}
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="credentialId" className="text-right">Credential ID</Label>
+              <Input
+                id="credentialId"
+                value={certForm.credentialId}
+                onChange={(e) => setCertForm({ ...certForm, credentialId: e.target.value })}
+                className="col-span-3"
+              />
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="certUrl" className="text-right">Url</Label>
+              <Input
+                id="certUrl"
+                value={certForm.url}
+                onChange={(e) => setCertForm({ ...certForm, url: e.target.value })}
+                className="col-span-3"
+                placeholder="https://..."
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsCertModalOpen(false)}>Cancel</Button>
+            <Button onClick={handleSaveCertificate} disabled={isLoading}>
+              {isLoading ? 'Saving...' : 'Save Changes'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

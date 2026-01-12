@@ -1,4 +1,5 @@
-﻿using Application.Utilities.Models;
+﻿using Application.Services.ActivityLogger;
+using Application.Utilities.Models;
 using Domain.Models;
 using Infrastructure;
 using MediatR;
@@ -44,15 +45,18 @@ namespace Application.Jobs.Commands.UpdateJob
         public string? AboutThisJob { get; set; }
         public List<string>? Responsibilities { get; set; }
         public List<string>? Qualifications { get; set; }
+        public JobType JobType { get; set; }
     }
 
     public class UpdateJobCommandHandler : IRequestHandler<UpdateJobCommand, UpdateJobCommandResult>
     {
         private readonly ApplicationDbContext _context;
+        private readonly IActivityLoggerService _logger;
 
-        public UpdateJobCommandHandler(ApplicationDbContext context)
+        public UpdateJobCommandHandler(ApplicationDbContext context, IActivityLoggerService logger)
         {
             this._context = context;
+            this._logger = logger;
         }
 
         public async Task<UpdateJobCommandResult> Handle(UpdateJobCommand request, CancellationToken cancellationToken)
@@ -129,7 +133,9 @@ namespace Application.Jobs.Commands.UpdateJob
                 job.EndExperienceRange = request.EndExperienceRange;
                 job.Email = request.Email;
                 job.Price = request.Price;
+                job.Price = request.Price;
                 job.StartExperienceRange = request.StartExperienceRange;
+                job.JobType = request.JobType;
 
                 // Update structured job description if provided
                 if (request.AboutThisJob != null)
@@ -147,6 +153,13 @@ namespace Application.Jobs.Commands.UpdateJob
 
                 _context.Job.Update(job);
                 await _context.SaveChangesAsync();
+
+                await _logger.LogAsync(
+                     action: "Updated Job",
+                     actionType: Domain.Common.ActivityLogActionType.Vacancy,
+                     details: $"Updated job '{job.Title}'",
+                     entityId: job.Id.ToString()
+                 );
 
                 return new UpdateJobCommandResult
                 {

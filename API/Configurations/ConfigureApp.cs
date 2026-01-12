@@ -11,10 +11,17 @@ namespace Configurations
             //if (app.Environment.IsDevelopment())
             //{
                 // Initialise and seed database
-                using (var scope = app.Services.CreateScope())
+                try 
                 {
-                    var initialiser = scope.ServiceProvider.GetRequiredService<ApplicationDbContextInitialiser>();
-                    initialiser.InitialiseAsync().Wait();
+                    using (var scope = app.Services.CreateScope())
+                    {
+                        var initialiser = scope.ServiceProvider.GetRequiredService<ApplicationDbContextInitialiser>();
+                        initialiser.InitialiseAsync().Wait();
+                    }
+                }
+                catch (Exception ex)
+                {
+                    app.Logger.LogCritical(ex, "Critical failure during database initialization. The application will continue to start, but DB-dependent features may fail.");
                 }
             //}
 //#if DEBUG || LOCAL || LIVESTAGE
@@ -29,6 +36,7 @@ namespace Configurations
                 c.DisplayOperationId();
                 c.DisplayRequestDuration();
                 c.EnableFilter();
+                c.InjectJavascript("/swagger-custom.js");
             });
             //#endif
             //app.UseCors("AllowSpecificOrigin");

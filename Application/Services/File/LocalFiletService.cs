@@ -58,13 +58,14 @@ namespace Application.Services.File
         }
         public async Task<GetFilesResult> GetFilesUrlAsync(string Id)
         {
-            var path = Path.Combine("wwwroot", GetUploadDirectory(Id));
+            var relativePathPrefix = GetUploadDirectory(Id);
+            var fullPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", relativePathPrefix);
 
-            if (Directory.Exists(path))
+            if (Directory.Exists(fullPath))
             {
-                var fileUrls = Directory.GetFiles(path).Select(file =>
+                var fileUrls = Directory.GetFiles(fullPath).Select(file =>
                 {
-                    var relativePath = Path.GetRelativePath("wwwroot", file);
+                    var relativePath = Path.GetRelativePath(Path.Combine(Directory.GetCurrentDirectory(), "wwwroot"), file);
                     return "/" + relativePath.Replace(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
                 }).ToList();
 
@@ -80,22 +81,28 @@ namespace Application.Services.File
             try
             {
                 List<UploadFile> results = new List<UploadFile>();
+                var relativePathPrefix = GetUploadDirectory(Id);
+                var fullDir = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", relativePathPrefix);
+
                 foreach (var file in files)
                 {
                     if (file == null || file.Length == 0)
                         return new UploadFileResult() { ErrorCode = Domain.Common.ErrorCode.BadFile, Errors = { "Bad file" }, IsSuccess = false };
-                    var filePath = Path.Combine("wwwroot", GetUploadDirectory(Id) +Guid.NewGuid().ToString() + "_" + file.FileName);
+                    
+                    var fileName = Guid.NewGuid().ToString() + "_" + file.FileName;
+                    var filePath = Path.Combine(fullDir, fileName);
 
                     using (var stream = new FileStream(filePath, FileMode.Create))
                     {
                         await file.CopyToAsync(stream);
                     }
-                    var relativePath = Path.GetRelativePath("wwwroot", filePath)
+                    
+                    var relativePath = Path.Combine(relativePathPrefix, fileName)
                                    .Replace(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
                     var browserUrl = "/" + relativePath;
 
 
-                    results.Add(new UploadFile { Url=browserUrl,FileName= Path.GetFileName(filePath) } );
+                    results.Add(new UploadFile { Url=browserUrl,FileName= fileName } );
                 }
                 return new UploadFileResult() { IsSuccess = true, UploadFiles = results };
             }
@@ -120,13 +127,16 @@ namespace Application.Services.File
 
         internal string GetUploadDirectory(string Id)
         {
-            var dir = Path.GetFullPath(".\\wwwroot");
-            string dirPath = dir + @$"\\Uploads\\{Id.ToString()}\\";
-            if (!Directory.Exists(dirPath))
+            // Normalize Id to folders - replaces / or \ with Path.DirectorySeparatorChar
+            string normalizedId = Id.Replace('/', Path.DirectorySeparatorChar).Replace('\\', Path.DirectorySeparatorChar);
+            string relativePath = Path.Combine("Uploads", normalizedId);
+            string fullPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", relativePath);
+
+            if (!Directory.Exists(fullPath))
             {
-                Directory.CreateDirectory(dirPath);
+                Directory.CreateDirectory(fullPath);
             }
-            return dirPath;
+            return relativePath;
         }
     }
 }

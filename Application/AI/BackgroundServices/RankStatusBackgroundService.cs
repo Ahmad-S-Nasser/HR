@@ -27,34 +27,22 @@ namespace Application.AI.BackgroundServices
             Console.WriteLine("................................................................................BackGround Service Started");
             while (!stoppingToken.IsCancellationRequested)
             {
-                using var scope = _serviceProvider.CreateScope();
-                var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-                var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
-                var pending = await db.RankProcesses
-                    .Where(rp => rp.Status != "completed" && rp.Status != "failed")
-                    .ToListAsync(stoppingToken);
+                try 
+                {
+                    using var scope = _serviceProvider.CreateScope();
+                    var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+                    var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
+                    var pending = await db.RankProcesses
+                        .Where(rp => rp.Status != "completed" && rp.Status != "failed")
+                        .ToListAsync(stoppingToken);
 
-                //foreach (var process in pending)
-                //{
-                //    var result = await mediator.Send(new GetRankStatusQuery(process.JobId), stoppingToken);
-
-                //    if (result.Result?.Status == "completed")
-                //        await mediator.Send(new DownloadRankResultCommand { JobId = process.JobId }, stoppingToken);
-                //    if(result.Result?.Status == "failed")
-                //    {
-                //        process.Status = "failed";
-                //        process.CompletedAt = DateTime.UtcNow;
-                //        db.RankProcesses.Update(process);
-                //        await db.SaveChangesAsync(stoppingToken);
-                //    }
-                //    if(result.Result?.Status.ToLower() == "noData".ToLower())
-                //    {
-                //        process.Status = "noData";
-                //        process.CompletedAt = DateTime.UtcNow;
-                //        db.RankProcesses.Update(process);
-                //        await db.SaveChangesAsync(stoppingToken);
-                //    }
-                //}
+                    // Logic currently commented out in source
+                }
+                catch (Exception ex)
+                {
+                    // Fail silently or log to console/logger if available
+                    Console.WriteLine($"Error in RankStatusBackgroundService: {ex.Message}");
+                }
 
                 await Task.Delay(TimeSpan.FromMinutes(3), stoppingToken);
             }

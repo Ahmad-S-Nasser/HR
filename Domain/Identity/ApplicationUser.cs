@@ -14,6 +14,7 @@ public class ApplicationUser : IdentityUser
     public string Name { get; set; }
     
     public bool IsActive { get; set; } = true;
+    public bool IsDeleted { get; set; } = false;
 
     public Guid? CompanyId { get; set; }
     
@@ -30,6 +31,29 @@ public class ApplicationUser : IdentityUser
 
     [NotMapped]
     public string Image { get; set; } 
+
+    // Notification Preferences
+    public bool AssessmentsNotificationsEnabled { get; set; } = true;
+    public bool InterviewsNotificationsEnabled { get; set; } = true;
+    public bool JobSuggestionsNotificationsEnabled { get; set; } = false;
+    public bool ApplicationUpdatesNotificationsEnabled { get; set; } = true;
+    public bool EmailNotificationsEnabled { get; set; } = true;
+    public bool SmsNotificationsEnabled { get; set; } = false;
+    public bool InAppNotificationsEnabled { get; set; } = true;
+
+    // Privacy Settings
+    public bool ProfileVisible { get; set; } = true;
+    public bool ShareWithThirdParty { get; set; } = false;
+    public bool AllowRecruiterContact { get; set; } = true;
+
+    // Preferences
+    public string Language { get; set; } = "en";
+    public string Timezone { get; set; } = "UTC";
+    public string PreferredJobTypes { get; set; } = ""; // Comma separated
+    public string PreferredDepartments { get; set; } = ""; // Comma separated
+    public decimal? MinSalary { get; set; }
+    public decimal? MaxSalary { get; set; }
+
     // hide from serialization
     [JsonIgnore]
     public override string SecurityStamp { get => base.SecurityStamp; set => base.SecurityStamp = value; }

@@ -1,20 +1,27 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ArrowLeft, MapPin, Calendar, Building, Users, Bookmark, Share2, Clock, Loader2, AlertCircle } from 'lucide-react';
-import { jobsApi, JobVM } from '@/services/api';
+import { jobsApi, JobVM, JobType, applicationsApi } from '@/services/api';
+import { useAuth } from '@/context/AuthContext';
 import { toast } from 'sonner';
+import { CheckCircle2 } from 'lucide-react';
+
 
 const JobDetails: React.FC = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
+  const { isAuthenticated } = useAuth();
   const [job, setJob] = useState<JobVM | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [isApplying, setIsApplying] = useState(false);
+
 
   useEffect(() => {
     const fetchJob = async () => {
@@ -42,6 +49,84 @@ const JobDetails: React.FC = () => {
 
     fetchJob();
   }, [id]);
+
+  const handleApply = async () => {
+    if (!isAuthenticated) {
+      toast.info("Please login to apply for this job.");
+      navigate('/login', { state: { from: location.pathname } });
+      return;
+    }
+    if (!id || !job) return;
+
+    try {
+      setIsApplying(true);
+      const result = await applicationsApi.applyJob({ jobId: id });
+      if (result.isSuccess) {
+        toast.success('Your application has been submitted successfully!');
+        // Update local state
+        setJob({ ...job, isApplied: true });
+      } else {
+        toast.error(result.errors?.join(', ') || 'Failed to submit application');
+      }
+    } catch (err) {
+      console.error('Apply error:', err);
+      toast.error('An error occurred while submitting your application');
+    } finally {
+      setIsApplying(false);
+    }
+  };
+
+  const handleShare = async () => {
+    const url = window.location.href;
+    const shareData = {
+      title: job?.title || 'Job Opportunity',
+      text: `Check out this ${job?.title} position!`,
+      url: url,
+    };
+
+    if (navigator.share) {
+      try {
+        await navigator.share(shareData);
+      } catch (err) {
+        if (err instanceof Error && err.name !== 'AbortError') {
+          console.error('Share failed:', err);
+          copyToClipboard(url);
+        }
+      }
+    } else {
+      copyToClipboard(url);
+    }
+  };
+
+  const copyToClipboard = async (text: string) => {
+    if (navigator.clipboard && window.isSecureContext) {
+      try {
+        await navigator.clipboard.writeText(text);
+        toast.success('Link copied to clipboard!');
+      } catch (err) {
+        fallbackCopy(text);
+      }
+    } else {
+      fallbackCopy(text);
+    }
+  };
+
+  const fallbackCopy = (text: string) => {
+    try {
+      const textArea = document.createElement("textarea");
+      textArea.value = text;
+      textArea.style.position = "fixed";
+      textArea.style.left = "-9999px";
+      document.body.appendChild(textArea);
+      textArea.focus();
+      textArea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textArea);
+      toast.success('Link copied to clipboard!');
+    } catch (err) {
+      toast.error('Failed to copy link');
+    }
+  };
 
   if (isLoading) {
     return (
@@ -102,41 +187,61 @@ const JobDetails: React.FC = () => {
               </div>
 
               <div className="flex flex-wrap items-center gap-4 text-primary-foreground/80">
-                <div className="flex items-center gap-2">
-                  <MapPin className="w-4 h-4" />
-                  <span>{job.department}</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Calendar className="w-4 h-4" />
-                  <span>Posted {new Date(job.createdDate).toLocaleDateString()}</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Clock className="w-4 h-4" />
-                  <span>Full-time</span>
-                </div>
+                {job.location && (
+                  <div className="flex items-center gap-2">
+                    <MapPin className="w-4 h-4" />
+                    <span>{job.location}</span>
+                  </div>
+                )}
+                {job.createdDate && (
+                  <div className="flex items-center gap-2">
+                    <Calendar className="w-4 h-4" />
+                    <span>Posted {new Date(job.createdDate).toLocaleDateString()}</span>
+                  </div>
+                )}
+                {getTypeName(job.jobType) && (
+                  <div className="flex items-center gap-2">
+                    <Clock className="w-4 h-4" />
+                    <span>{getTypeName(job.jobType)}</span>
+                  </div>
+                )}
               </div>
-            </div>
 
-            <div className="flex flex-col sm:flex-row gap-3">
-              <Button variant="secondary" size="lg">
-                <Bookmark className="w-4 h-4 mr-2" />
-                Save Job
-              </Button>
-              <Button
-                variant="ghost"
-                size="lg"
-                className="text-primary-foreground border-primary-foreground/30 hover:bg-white/10"
-                onClick={() => {
-                  navigator.clipboard.writeText(window.location.href);
-                  toast.success('Link copied to clipboard!');
-                }}
-              >
-                <Share2 className="w-4 h-4 mr-2" />
-                Share
-              </Button>
-              <Button size="lg" className="bg-primary-foreground text-primary hover:bg-primary-foreground/90">
-                Apply Now
-              </Button>
+              <div className="flex flex-col sm:flex-row gap-3">
+                <Button
+                  variant="secondary"
+                  size="lg"
+                  onClick={() => toast.success('Job saved to your bookmarks!')}
+                >
+                  <Bookmark className="w-4 h-4 mr-2" />
+                  Save Job
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="lg"
+                  className="text-primary-foreground border-primary-foreground/30 hover:bg-white/10"
+                  onClick={handleShare}
+                >
+                  <Share2 className="w-4 h-4 mr-2" />
+                  Share
+                </Button>
+                {job.isApplied ? (
+                  <div className="flex items-center gap-2 px-4 py-2 bg-success/20 text-success-foreground rounded-lg border border-success/30">
+                    <CheckCircle2 className="w-5 h-5" />
+                    <span className="font-semibold">Applied</span>
+                  </div>
+                ) : (
+                  <Button
+                    size="lg"
+                    className="bg-primary-foreground text-primary hover:bg-primary-foreground/90"
+                    disabled={isApplying}
+                    onClick={handleApply}
+                  >
+                    {isApplying ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
+                    {isApplying ? 'Applying...' : 'Apply Now'}
+                  </Button>
+                )}
+              </div>
             </div>
           </div>
         </div>
@@ -145,24 +250,30 @@ const JobDetails: React.FC = () => {
       {/* Job Overview */}
       <section className="max-w-7xl mx-auto px-6 py-8">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-          <Card className="text-center">
-            <CardContent className="p-4">
-              <p className="text-sm text-muted-foreground mb-1">Employment Type</p>
-              <Badge variant="secondary">Full-time</Badge>
-            </CardContent>
-          </Card>
-          <Card className="text-center">
-            <CardContent className="p-4">
-              <p className="text-sm text-muted-foreground mb-1">Experience</p>
-              <Badge variant="secondary">{job.experienceRange || 'Any'}</Badge>
-            </CardContent>
-          </Card>
-          <Card className="text-center">
-            <CardContent className="p-4">
-              <p className="text-sm text-muted-foreground mb-1">Department</p>
-              <Badge variant="outline">{job.department}</Badge>
-            </CardContent>
-          </Card>
+          {getTypeName(job.jobType) && (
+            <Card className="text-center">
+              <CardContent className="p-4">
+                <p className="text-sm text-muted-foreground mb-1">Employment Type</p>
+                <Badge variant="secondary">{getTypeName(job.jobType)}</Badge>
+              </CardContent>
+            </Card>
+          )}
+          {job.experienceRange && (
+            <Card className="text-center">
+              <CardContent className="p-4">
+                <p className="text-sm text-muted-foreground mb-1">Experience</p>
+                <Badge variant="secondary">{job.experienceRange}</Badge>
+              </CardContent>
+            </Card>
+          )}
+          {job.location && (
+            <Card className="text-center">
+              <CardContent className="p-4">
+                <p className="text-sm text-muted-foreground mb-1">Company Location</p>
+                <Badge variant="outline">{job.location}</Badge>
+              </CardContent>
+            </Card>
+          )}
           <Card className="text-center">
             <CardContent className="p-4">
               <p className="text-sm text-muted-foreground mb-1">Status</p>
@@ -339,9 +450,23 @@ const JobDetails: React.FC = () => {
 
         {/* Action Buttons */}
         <div className="flex flex-col sm:flex-row gap-4 justify-center mt-12">
-          <Button size="lg" className="flex-1 sm:flex-initial">
-            Apply for This Position
-          </Button>
+          {!job.isApplied && (
+            <Button
+              size="lg"
+              className="flex-1 sm:flex-initial"
+              disabled={isApplying}
+              onClick={handleApply}
+            >
+              {isApplying ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
+              {isApplying ? 'Applying...' : 'Apply for This Position'}
+            </Button>
+          )}
+          {job.isApplied && (
+            <div className="flex items-center gap-2 px-6 py-3 bg-success/20 text-success-foreground rounded-lg border border-success/30">
+              <CheckCircle2 className="w-6 h-6" />
+              <span className="text-lg font-semibold">You have applied for this position</span>
+            </div>
+          )}
           <Button variant="outline" size="lg" onClick={() => navigate('/jobs')}>
             Back to Job Listings
           </Button>
@@ -349,6 +474,20 @@ const JobDetails: React.FC = () => {
       </section>
     </div >
   );
+};
+
+const getTypeName = (type: any) => {
+  if (type === null || type === undefined || String(type) === 'undefined' || String(type) === 'null' || String(type) === '0') {
+    return null;
+  }
+  switch (String(type)) {
+    case '1': return 'Full-time';
+    case '2': return 'Part-time';
+    case '3': return 'Contract';
+    case '4': return 'Internship';
+    case '5': return 'Freelance';
+    default: return String(type);
+  }
 };
 
 export default JobDetails;

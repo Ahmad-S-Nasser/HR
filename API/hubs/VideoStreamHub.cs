@@ -7,25 +7,23 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
+using Application.Services.VideoAnalysis;
 
 namespace API.Hubs
 {
     [Authorize]
     public class VideoStreamHub : Hub
     {
-        private readonly IHttpClientFactory _httpClientFactory;
-        private readonly IConfiguration _configuration;
+        private readonly IVideoAnalysisService _videoAnalysisService;
         private readonly IHubContext<InterviewAnalyticsHub> _analyticsHub;
         private readonly ILogger<VideoStreamHub> _logger;
 
         public VideoStreamHub(
-            IHttpClientFactory httpClientFactory,
-            IConfiguration configuration,
+            IVideoAnalysisService videoAnalysisService,
             IHubContext<InterviewAnalyticsHub> analyticsHub,
             ILogger<VideoStreamHub> logger)
         {
-            _httpClientFactory = httpClientFactory;
-            _configuration = configuration;
+            _videoAnalysisService = videoAnalysisService;
             _analyticsHub = analyticsHub;
             _logger = logger;
         }
@@ -34,38 +32,44 @@ namespace API.Hubs
         {
             try
             {
-                _logger.LogInformation($"📹 Received frame for interview {interviewId}");
-
-                // Forward frame to Python AI service
-                var pythonUrl = _configuration["VideoAnalysis:PythonAIBaseUrl"] ?? "http://localhost:8000";
-                var client = _httpClientFactory.CreateClient();
-
-                var payload = new
+                if (string.IsNullOrEmpty(frameData))
                 {
-                    interview_id = interviewId,
-                    frame = frameData
-                };
+                    await Clients.Caller.SendAsync("FrameError", "Empty frame data");
+                    return;
+                }
 
-                _logger.LogInformation($"🚀 Forwarding frame to Python AI: {pythonUrl}/process-frame");
-
-                var response = await client.PostAsJsonAsync($"{pythonUrl}/process-frame", payload);
-
-                if (response.IsSuccessStatusCode)
+                var base64Part = frameData.Contains(",") ? frameData.Split(',')[1] : frameData;
+                _logger.LogDebug($"Processing frame for {interviewId}, base64 length: {base64Part.Length}");
+                
+                byte[] imageData;
+                try 
                 {
-                    var analyticsJson = await response.Content.ReadAsStringAsync();
-                    _logger.LogInformation($"✅ Received analytics from Python AI");
+                    imageData = Convert.FromBase64String(base64Part);
+                }
+                catch (FormatException ex)
+                {
+                    _logger.LogError(ex, $"Invalid base64 for interview {interviewId}");
+                    await Clients.Caller.SendAsync("FrameError", "Invalid image format received by server");
+                    return;
+                }
 
-                    // Broadcast analytics to HR dashboard via SignalR
+                var analysisResult = await _videoAnalysisService.AnalyzeFrameAsync(imageData);
+
+                if (analysisResult != null)
+                {
+                    _logger.LogInformation($"✅ Analysis complete for interview {interviewId}");
+
+                    // Broadcast analytics to HR dashboard
                     await _analyticsHub.Clients.Group($"Interview_{interviewId}")
-                        .SendAsync("ReceiveAnalytics", analyticsJson);
+                        .SendAsync("ReceiveAnalytics", JsonSerializer.Serialize(analysisResult));
 
                     // Acknowledge frame receipt to sender
                     await Clients.Caller.SendAsync("FrameAck");
                 }
                 else
                 {
-                    _logger.LogWarning($"⚠️ Python AI returned status: {response.StatusCode}");
-                    await Clients.Caller.SendAsync("FrameError", $"AI service error: {response.StatusCode}");
+                    _logger.LogWarning($"AI analysis failed for interview {interviewId}");
+                    await Clients.Caller.SendAsync("FrameError", "AI analysis returned no result");
                 }
             }
             catch (Exception ex)

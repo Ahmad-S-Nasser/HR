@@ -20,6 +20,7 @@ export const CandidateVideoInterview: React.FC = () => {
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const streamRef = useRef<MediaStream | null>(null);
     const intervalRef = useRef<number | null>(null);
+    const isProcessingRef = useRef<boolean>(false);
 
     const [isStreaming, setIsStreaming] = useState(false);
     const [error, setError] = useState<string>('');
@@ -29,6 +30,13 @@ export const CandidateVideoInterview: React.FC = () => {
     // SignalR state
     const signalRServiceRef = useRef<VideoSignalRService | null>(null);
     const [isConnected, setIsConnected] = useState(false);
+
+    // Initialize SignalR service once
+    useEffect(() => {
+        if (interviewId && !signalRServiceRef.current) {
+            signalRServiceRef.current = new VideoSignalRService(interviewId);
+        }
+    }, [interviewId]);
 
     // Fetch interview details
     const { data: interviewResponse } = useQuery({
@@ -58,23 +66,32 @@ export const CandidateVideoInterview: React.FC = () => {
         try {
             setError('');
 
-            // 1. Connect to SignalR hub
-            signalRServiceRef.current = new VideoSignalRService(interviewId!);
+            if (!signalRServiceRef.current) {
+                if (!interviewId) return;
+                signalRServiceRef.current = new VideoSignalRService(interviewId);
+            }
+
+            const service = signalRServiceRef.current;
 
             // Set up event handlers
-            signalRServiceRef.current.onFrameAck(() => {
+            service.onFrameAck(() => {
                 // Frame acknowledged
             });
 
-            signalRServiceRef.current.onFrameError((errorMsg) => {
-                console.error('Frame error:', errorMsg);
+            service.onFrameError((errorMsg) => {
+                console.error('❌ Frame error:', errorMsg);
                 setError(`Frame processing error: ${errorMsg}`);
             });
 
-            console.log('🚀 Connecting to SignalR...');
-            await signalRServiceRef.current.connect();
-            setIsConnected(true);
-            console.log('✅ SignalR connected');
+            // Handle connection state changes
+            if (service.isConnected()) {
+                setIsConnected(true);
+            } else {
+                console.log('🚀 Connecting to SignalR...');
+                await service.connect();
+                setIsConnected(true);
+                console.log('✅ SignalR connected');
+            }
 
             // 2. Request camera access
             const stream = await navigator.mediaDevices.getUserMedia({
@@ -94,7 +111,7 @@ export const CandidateVideoInterview: React.FC = () => {
             }
 
             setIsStreaming(true);
-            startFrameCapture();
+            // startFrameCapture() will be triggered by useEffect
         } catch (err) {
             setError('Error accessing camera or SignalR: ' + (err as Error).message);
             console.error('Camera/SignalR error:', err);
@@ -115,9 +132,9 @@ export const CandidateVideoInterview: React.FC = () => {
             streamRef.current = null;
         }
 
-        // Stop frame capture interval
+        // Stop frame capture timeout
         if (intervalRef.current) {
-            clearInterval(intervalRef.current);
+            clearTimeout(intervalRef.current);
             intervalRef.current = null;
         }
 
@@ -131,31 +148,70 @@ export const CandidateVideoInterview: React.FC = () => {
         setIsConnected(false);
     };
 
-    // Capture and send frames
-    const startFrameCapture = () => {
-        const intervalMs = 1000 / FRAME_RATE;
+    // Capture and send frames sequentially
+    useEffect(() => {
+        if (!isStreaming) {
+            if (intervalRef.current) {
+                clearTimeout(intervalRef.current);
+                intervalRef.current = null;
+            }
+            return;
+        }
 
-        intervalRef.current = window.setInterval(() => {
-            captureAndSendFrame();
-        }, intervalMs);
-    };
+        console.log('🎬 Starting frame capture loop');
+        const processLoop = async () => {
+            const startTime = Date.now();
+            await captureAndSendFrame();
+
+            // Maintain desired frame rate
+            const elapsed = Date.now() - startTime;
+            const targetDelay = 1000 / FRAME_RATE;
+            const actualDelay = Math.max(50, targetDelay - elapsed);
+
+            intervalRef.current = window.setTimeout(processLoop, actualDelay);
+        };
+
+        processLoop();
+
+        return () => {
+            if (intervalRef.current) {
+                clearTimeout(intervalRef.current);
+                intervalRef.current = null;
+            }
+        };
+    }, [isStreaming]);
 
     const captureAndSendFrame = async () => {
         if (!videoRef.current || !canvasRef.current || !interviewId) return;
 
         // Check SignalR connection
         if (!signalRServiceRef.current?.isConnected()) {
-            console.warn('SignalR not connected, skipping frame');
+            console.warn(`⚠️ SignalR not connected (State: ${signalRServiceRef.current?.getState()}), skipping frame`);
+            setIsConnected(false); // Sync state if it was wrong
             return;
         }
+
+        if (isProcessingRef.current) {
+            // console.log('⏳ Previous frame still processing, skipping');
+            return;
+        }
+        isProcessingRef.current = true;
 
         const video = videoRef.current;
         const canvas = canvasRef.current;
         const context = canvas.getContext('2d');
 
-        if (!context) return;
+        if (!context) {
+            isProcessingRef.current = false;
+            return;
+        }
 
-        // Set canvas dimensions to match video
+        // Set canvas dimensions to match video (ensure they are valid)
+        if (video.videoWidth === 0 || video.videoHeight === 0) {
+            isProcessingRef.current = false;
+            return;
+        }
+
         canvas.width = video.videoWidth;
         canvas.height = video.videoHeight;
 
@@ -163,21 +219,30 @@ export const CandidateVideoInterview: React.FC = () => {
         context.drawImage(video, 0, 0, canvas.width, canvas.height);
 
         // Convert canvas to Blob (JPEG format)
-        canvas.toBlob(async (blob) => {
-            if (!blob) return;
+        return new Promise<void>((resolve) => {
+            canvas.toBlob(async (blob) => {
+                if (!blob) {
+                    isProcessingRef.current = false;
+                    resolve();
+                    return;
+                }
 
-            try {
-                // Send via SignalR
-                await signalRServiceRef.current!.sendFrame(blob);
+                try {
+                    // Send via SignalR
+                    await signalRServiceRef.current!.sendFrame(blob);
 
-                // Update stats
-                setFramesSent(prev => prev + 1);
-                setLastSentTime(new Date());
-            } catch (err) {
-                console.error('Error sending frame via SignalR:', err);
-                // Don't stop streaming on individual frame errors
-            }
-        }, 'image/jpeg', 0.8); // 80% quality
+                    // Update stats
+                    setFramesSent(prev => prev + 1);
+                    setLastSentTime(new Date());
+                } catch (err) {
+                    console.error('Error sending frame via SignalR:', err);
+                    // Don't stop streaming on individual frame errors
+                } finally {
+                    isProcessingRef.current = false;
+                    resolve();
+                }
+            }, 'image/jpeg', 0.8); // 80% quality
+        });
     };
 
     // Handle end interview

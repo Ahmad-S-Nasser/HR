@@ -1,5 +1,6 @@
 ﻿using Application.Utilities.Extensions;
 using Application.Utilities.Models;
+using Domain.Models;
 using Infrastructure;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -15,7 +16,7 @@ namespace Application.Dashboard.Queries.GetDashboard
     {
         public GetDashboardVM Dashboard { get; set; } = new GetDashboardVM();
     }
-    public record GetDashboardQuery :  IRequest<GetDashboardQueryResult>
+    public record GetDashboardQuery : IRequest<GetDashboardQueryResult>
     {
         public int PageNumber { get; set; } = 1;
         public int PageSize { get; set; } = int.MaxValue;
@@ -33,6 +34,8 @@ namespace Application.Dashboard.Queries.GetDashboard
         public Guid Id { get; set; }
         public string Name { get; set; }
         public string JobTitle { get; set; }
+        public string Score { get; set; }
+        public string Status { get; set; }
     }
     public record JobTitleChartVM
     {
@@ -40,11 +43,35 @@ namespace Application.Dashboard.Queries.GetDashboard
         public double Percentage { get; set; }
         public int Count { get; set; }
     }
+
+    public record VacancyStatsVM
+    {
+        public int Total { get; set; }
+        public int Active { get; set; }
+        public int Pending { get; set; }
+    }
+
+    public record CvStatsVM
+    {
+        public int NewToday { get; set; }
+        public bool Monitoring { get; set; }
+    }
+
+    public record PendingActionVM
+    {
+        public string Type { get; set; }
+        public int Count { get; set; }
+        public string Label { get; set; }
+    }
+
     public record GetDashboardVM
     {
         public List<TotalChartVM> Totals { get; set; } = new List<TotalChartVM>();
         public BasePaginatedList<TopCandidatesVM> TopCandidates { get; set; }
         public List<JobTitleChartVM> JobTitles { get; set; } = new List<JobTitleChartVM>();
+        public VacancyStatsVM Vacancies { get; set; }
+        public CvStatsVM Cvs { get; set; }
+        public List<PendingActionVM> PendingActions { get; set; } = new List<PendingActionVM>();
 
     }
 
@@ -75,19 +102,37 @@ namespace Application.Dashboard.Queries.GetDashboard
                     Low = chartData.Count(x => x.MatchValue < 50)
                 };
 
-                var topCandidates = await _context.Candidates
+                var totalVacancies = await _context.Job.CountAsync();
+                var activeVacancies = await _context.Job.CountAsync(j => j.Status == JobStatus.Published);
+                var pendingVacancies = await _context.Job.CountAsync(j => j.Status == JobStatus.Pending || j.Status == JobStatus.Created);
+
+                var totalCandidates = await _context.Candidates.CountAsync();
+                var newCandidatesToday = await _context.Candidates
+                    .Where(c => c.CreatedDate >= DateTime.UtcNow.Date)
+                    .CountAsync();
+
+                var pendingAssessments = await _context.AssessmentCandidates
+                    .CountAsync(a => a.Status == AssessmentCandidateStatus.Assigned || a.Status == AssessmentCandidateStatus.InProgress);
+
+                var pendingInterviews = await _context.Interviews
+                    .CountAsync(i => i.Status == InterviewStatus.Scheduled || i.Status == InterviewStatus.InProgress);
+
+                var dbTopCandidates = await _context.Candidates
                     .Include(c => c.CandidateCv)
                     .Include(c => c.TopCandidate)
                     .Where(c => c.TopCandidate != null)
-                    .Select(c => new TopCandidatesVM
-                    {
-                        Id = c.Id,
-                        Name = c.Name,
-                        JobTitle = c.CandidateCv.JobTitle
-                    })
-                    .ToPaginatedListAsync(request.PageNumber, request.PageSize);
+                    .OrderByDescending(c => c.Match)
+                    .Take(5)
+                    .ToListAsync();
 
-                var totalCandidates = await _context.CandidateCvs.CountAsync();
+                var topCandidatesVMs = dbTopCandidates.Select(c => new TopCandidatesVM
+                {
+                    Id = c.Id,
+                    Name = c.Name,
+                    JobTitle = c.CandidateCv?.JobTitle ?? "Unknown",
+                    Score = c.Match,
+                    Status = "Active"
+                }).ToList();
 
                 var jobTitles = await _context.CandidateCvs
                     .GroupBy(cv => cv.JobTitle)
@@ -107,9 +152,25 @@ namespace Application.Dashboard.Queries.GetDashboard
                     Dashboard = new GetDashboardVM
                     {
                         Totals = new List<TotalChartVM> { result },
-                        TopCandidates = topCandidates,
-                        JobTitles = jobTitles
-
+                        TopCandidates = new BasePaginatedList<TopCandidatesVM>(topCandidatesVMs, topCandidatesVMs.Count, 1, 5),
+                        JobTitles = jobTitles,
+                        Vacancies = new VacancyStatsVM
+                        {
+                            Total = totalVacancies,
+                            Active = activeVacancies,
+                            Pending = pendingVacancies
+                        },
+                        Cvs = new CvStatsVM
+                        {
+                            NewToday = newCandidatesToday,
+                            Monitoring = true
+                        },
+                        PendingActions = new List<PendingActionVM>
+                        {
+                            new PendingActionVM { Type = "assessment", Count = pendingAssessments, Label = "Pending Assessments" },
+                            new PendingActionVM { Type = "interview", Count = pendingInterviews, Label = "Pending Interviews" },
+                            new PendingActionVM { Type = "email", Count = 0, Label = "Pending Emails" }
+                        }
                     }
                 };
 

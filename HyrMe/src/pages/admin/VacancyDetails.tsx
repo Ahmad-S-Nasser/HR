@@ -139,8 +139,48 @@ const VacancyDetails: React.FC = () => {
   };
 
   const copyToClipboard = (text: string) => {
-    navigator.clipboard.writeText(text);
-    toast.success('Link copied to clipboard!');
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text)
+        .then(() => toast.success('Link copied to clipboard!'))
+        .catch(() => toast.error('Failed to copy link'));
+    } else {
+      // Fallback
+      try {
+        const textArea = document.createElement("textarea");
+        textArea.value = text;
+        textArea.style.position = "fixed";
+        textArea.style.left = "-9999px";
+        document.body.appendChild(textArea);
+        textArea.focus();
+        textArea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textArea);
+        toast.success('Link copied to clipboard!');
+      } catch (err) {
+        toast.error('Failed to copy link');
+      }
+    }
+  };
+
+  const handleShare = async () => {
+    if (!vacancy) return;
+    const url = `${window.location.origin}/careers/${vacancy.id}`;
+
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: vacancy.title,
+          text: `Check out this ${vacancy.title} position!`,
+          url: url,
+        });
+      } catch (err) {
+        if (err instanceof Error && err.name !== 'AbortError') {
+          copyToClipboard(url);
+        }
+      }
+    } else {
+      copyToClipboard(url);
+    }
   };
 
   // Loading state
@@ -210,7 +250,7 @@ const VacancyDetails: React.FC = () => {
                 </Button>
               )}
 
-              <Button variant="outline">
+              <Button variant="outline" onClick={handleShare}>
                 <Share className="h-4 w-4 mr-2" />
                 Share
               </Button>

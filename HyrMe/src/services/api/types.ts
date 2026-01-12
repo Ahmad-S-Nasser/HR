@@ -32,6 +32,14 @@ export enum JobStatus {
     Archived = "Archived"
 }
 
+export enum JobType {
+    FullTime = 1,
+    PartTime = 2,
+    Contract = 3,
+    Internship = 4,
+    Freelance = 5
+}
+
 // Job DTO from GetJobQuery
 export interface JobVM {
     id: string;
@@ -51,6 +59,9 @@ export interface JobVM {
     responsibilities?: string[];
     qualifications?: string[];
     emailSubject?: string;
+    jobType?: JobType;
+    location?: string;
+    isApplied?: boolean;
 }
 
 // Job List DTO from GetJobsQuery
@@ -71,13 +82,52 @@ export interface JobListVM {
     aboutThisJob?: string;
     responsibilities?: string[];
     qualifications?: string[];
+    jobType?: JobType;
+    location?: string;
+    isApplied?: boolean;
+    applicationStatus?: string;
 }
 
 // Paginated Query
 export interface BasePaginatedQuery {
     pageNumber?: number;
     pageSize?: number;
+    filters?: FilteredQuery[];
+    sorts?: SortedQuery[];
     searchTerm?: string;
+}
+
+export interface FilteredQuery {
+    propertyName?: string;
+    values: string[];
+    type: FilterType;
+    operator: FilterOperator;
+}
+
+export interface SortedQuery {
+    propertyName: string;
+    direction: SortDirection;
+}
+
+export enum FilterType {
+    Equals = 1,
+    NotEquals,
+    Range,
+    Contains,
+    LessThan,
+    LessThanOrEqual,
+    GreaterThan,
+    GreaterThanOrEqual
+}
+
+export enum FilterOperator {
+    And = 1,
+    Or
+}
+
+export enum SortDirection {
+    ASC = 1,
+    DESC = 2
 }
 
 // Paginated List
@@ -130,6 +180,7 @@ export interface CreateJobRequest {
     aboutThisJob?: string;
     responsibilities?: string[];
     qualifications?: string[];
+    jobType?: JobType;
 }
 
 export interface UpdateJobRequest {
@@ -146,6 +197,7 @@ export interface UpdateJobRequest {
     aboutThisJob?: string;
     responsibilities?: string[];
     qualifications?: string[];
+    jobType?: JobType;
 }
 
 export interface ChangeJobStatusRequest {
@@ -153,24 +205,9 @@ export interface ChangeJobStatusRequest {
     status: JobStatus;
 }
 
-export interface GetJobsRequest {
-    pageNumber?: number;
-    pageSize?: number;
-    searchTerm?: string;
-    filters?: FilteredQuery[];
-    sorts?: SortedQuery[];
-}
-
-export interface FilteredQuery {
-    propertyName: string;
-    values: string[];
-    type: number;
-    operator: number;
-}
-
-export interface SortedQuery {
-    propertyName: string;
-    direction: 'ASC' | 'DESC';
+export interface GetJobsRequest extends BasePaginatedQuery {
+    publishedOnly?: boolean;
+    excludeApplied?: boolean;
 }
 
 // Auth Types
@@ -199,14 +236,159 @@ export interface RegisterCommandResult extends BaseCommandResult {
     token?: string;
 }
 
+export interface ForgotPasswordRequest {
+    email: string;
+}
+
+export interface ForgotPasswordConfirmationRequest {
+    email: string;
+    token: string;
+    password: string;
+}
+
+export interface ForgotPasswordCommandResult extends BaseCommandResult {
+    token?: string; // For development/testing if needed
+}
+
+export interface ForgotPasswordConfirmationCommandResult extends BaseCommandResult {
+}
+
+export interface GetDashboardQueryResult extends BaseCommandResult {
+    dashboard: GetDashboardVM;
+}
+
+export interface GetDashboardVM {
+    totals: TotalChartVM[];
+    topCandidates: BasePaginatedList<TopCandidatesVM>;
+    jobTitles: JobTitleChartVM[];
+    vacancies: VacancyStatsVM;
+    cvs: CvStatsVM;
+    pendingActions: PendingActionVM[];
+}
+
+export interface TotalChartVM {
+    verGood: number;
+    good: number;
+    medium: number;
+    low: number;
+}
+
+export interface TopCandidatesVM {
+    id: string;
+    name: string;
+    jobTitle: string;
+    score: string;
+    status: string;
+}
+
+export interface JobTitleChartVM {
+    jobTitle: string;
+    percentage: number;
+    count: number;
+}
+
+export interface VacancyStatsVM {
+    total: number;
+    active: number;
+    pending: number;
+}
+
+export interface CvStatsVM {
+    newToday: number;
+    monitoring: boolean;
+}
+
+export interface PendingActionVM {
+    type: string;
+    count: number;
+    label: string;
+}
+
 export interface UserInfo {
+    id: string;
     sub: string; // username
     jti: string; // user id
     email: string;
-    roles: string | string[];
+    name: string;
+    phoneNumber?: string;
+    roles: string[];
+    assessmentsNotificationsEnabled?: boolean;
+    interviewsNotificationsEnabled?: boolean;
+    jobSuggestionsNotificationsEnabled?: boolean;
+    applicationUpdatesNotificationsEnabled?: boolean;
+    emailNotificationsEnabled?: boolean;
+    smsNotificationsEnabled?: boolean;
+    inAppNotificationsEnabled?: boolean;
+    profileVisible?: boolean;
+    shareWithThirdParty?: boolean;
+    allowRecruiterContact?: boolean;
+    language?: string;
+    timezone?: string;
+    preferredJobTypes?: string;
+    preferredDepartments?: string;
+    minSalary?: number;
+    maxSalary?: number;
     exp: number;
     iss: string;
     aud: string;
+}
+
+export interface GetUserInfoQueryResult extends BaseCommandResult {
+    userInfo: UserInfo;
+}
+
+export interface UpdateUserRequest {
+    id: string;
+    name: string;
+    email?: string;
+    phoneNumber?: string;
+    roles?: string[];
+    assessmentsNotificationsEnabled?: boolean;
+    interviewsNotificationsEnabled?: boolean;
+    jobSuggestionsNotificationsEnabled?: boolean;
+    applicationUpdatesNotificationsEnabled?: boolean;
+    emailNotificationsEnabled?: boolean;
+    smsNotificationsEnabled?: boolean;
+    inAppNotificationsEnabled?: boolean;
+    profileVisible?: boolean;
+    shareWithThirdParty?: boolean;
+    allowRecruiterContact?: boolean;
+    language?: string;
+    timezone?: string;
+    preferredJobTypes?: string;
+    preferredDepartments?: string;
+    minSalary?: number;
+    maxSalary?: number;
+}
+
+export interface SystemSetting {
+    id?: string;
+    primaryColor: string;
+    secondaryColor: string;
+    logoUrl: string;
+    companyName: string;
+    emailNotificationsEnabled: boolean;
+    smsNotificationsEnabled: boolean;
+    inAppNotificationsEnabled: boolean;
+    weeklyReportsEnabled: boolean;
+    applicationAlertsEnabled: boolean;
+    systemUpdatesEnabled: boolean;
+    autoPublishVacancies: boolean;
+    defaultVacancyDuration: number;
+    maxApplicationsPerJob: number;
+    requireAssessment: boolean;
+    allowRemoteWork: boolean;
+    autoArchiveExpired: boolean;
+    dataRetentionPeriod: number;
+    anonymizeData: boolean;
+    shareAnalytics: boolean;
+    allowDataExport: boolean;
+    gdprCompliance: boolean;
+    auditLogging: boolean;
+}
+
+export interface GetSystemSettingsResult extends BaseCommandResult {
+    data?: SystemSetting;
 }
 
 // AI Generation Types
@@ -445,8 +627,45 @@ export interface CandidateDto {
     match: string;
     isTopThree: boolean;
     cv?: CandidateCvAnalysisDto;
+    job?: JobSummaryDto;
 }
 
+export interface JobSummaryDto {
+    id: string;
+    title: string;
+    department: string;
+}
+
+export interface InterviewSummaryDto {
+    id: string;
+    title: string;
+    scheduledDate: string;
+    status: string;
+    type: string;
+}
+
+export interface CandidateCvDetailDto {
+    fileName: string;
+    jobTitle: string;
+    strengths: string[];
+    weaknesses: string[];
+    response: string;
+    parsedAnalysis?: any; // Define more precisely if needed
+}
+
+export interface CandidateDetailDto {
+    id: string;
+    name: string;
+    email?: string;
+    rating: number;
+    match: string;
+    cvStatus: string;
+    appliedDate: string;
+    isTopThree: boolean;
+    cv: CandidateCvDetailDto;
+    interviews: InterviewSummaryDto[];
+    job: JobSummaryDto;
+}
 
 
 export interface GetCandidatesRequest {
@@ -474,6 +693,7 @@ export interface MyCandidateAnalysisDto {
 
 export interface GetMyAnalysisRequest extends BasePaginatedQuery {
     jobId?: string;
+    excludeApplied?: boolean;
 }
 
 // Interview Types
@@ -621,4 +841,50 @@ export interface GenerateInterviewQuestionsRequest {
 
 export interface GenerateInterviewQuestionsCommandResult extends BaseCommandResult {
     questions?: InterviewQuestionDto[];
+}
+
+// Job Application Types
+export interface CreateApplicationRequest {
+    jobId: string;
+    coverLetter?: string;
+}
+
+export interface CreateApplicationResult extends BaseCommandResult {
+    id?: string;
+}
+
+export interface MyApplicationVM {
+    id: string;
+    jobId: string;
+    jobTitle: string;
+    companyName: string;
+    appliedDate: string;
+    status: string;
+    nextStep?: string;
+}
+
+// Notification Types
+export enum NotificationType {
+    AssessmentAssigned = 'AssessmentAssigned',
+    InterviewScheduled = 'InterviewScheduled',
+    ApplicationReceived = 'ApplicationReceived',
+    StatusUpdate = 'StatusUpdate',
+    General = 'General'
+}
+
+export enum NotificationPriority {
+    Low = 'Low',
+    Medium = 'Medium',
+    High = 'High'
+}
+
+export interface NotificationDto {
+    id: string;
+    type: NotificationType;
+    title: string;
+    message: string;
+    timestamp: string;
+    isRead: boolean;
+    priority: NotificationPriority;
+    actionUrl?: string;
 }

@@ -1,3 +1,4 @@
+using Application.Services.ActivityLogger;
 using Application.Utilities.Models;
 using Domain.Models;
 using Infrastructure;
@@ -40,10 +41,12 @@ namespace Application.Interviews.Commands.ScheduleInterview
     public class ScheduleInterviewCommandHandler : IRequestHandler<ScheduleInterviewCommand, ScheduleInterviewCommandResult>
     {
         private readonly ApplicationDbContext _context;
+        private readonly IActivityLoggerService _logger;
 
-        public ScheduleInterviewCommandHandler(ApplicationDbContext context)
+        public ScheduleInterviewCommandHandler(ApplicationDbContext context, IActivityLoggerService logger)
         {
             _context = context;
+            _logger = logger;
         }
 
         public async Task<ScheduleInterviewCommandResult> Handle(ScheduleInterviewCommand request, CancellationToken cancellationToken)
@@ -86,6 +89,13 @@ namespace Application.Interviews.Commands.ScheduleInterview
 
                 _context.Interviews.Add(interview);
                 await _context.SaveChangesAsync(cancellationToken);
+
+                await _logger.LogAsync(
+                     action: "Scheduled Interview",
+                     actionType: Domain.Common.ActivityLogActionType.Interview,
+                     details: $"Scheduled interview for candidate '{request.CandidateId}'",
+                     entityId: interview.Id.ToString()
+                 );
 
                 return new ScheduleInterviewCommandResult
                 {

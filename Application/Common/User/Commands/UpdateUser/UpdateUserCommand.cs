@@ -29,8 +29,7 @@ namespace Application.Common.User.Commands.UpdateUser
     }
     public record UpdateUserCommand : IRequest<UpdateUserCommandResult>
     {
-        [Required]
-        public string Id { get; set; }
+        public string? Id { get; set; }
         //[Trim]
         //public string? UserName { get; set;}
         [Trim]
@@ -42,8 +41,7 @@ namespace Application.Common.User.Commands.UpdateUser
 
 
 
-        //[RegularExpression(@"^\+?[0-9][0-9\s.-]{8,14}$", ErrorMessage =nameof(ErrorCode.InvalidPhoneNumber))]
-        //[Required(ErrorMessage = nameof(ErrorCode.FieldRequired))]
+        [RegularExpression(@"^\+?[0-9][0-9\s.-]{8,14}$", ErrorMessage = nameof(ErrorCode.InvalidPhoneNumber))]
         public string? PhoneNumber { get; set; }
 
 
@@ -52,6 +50,27 @@ namespace Application.Common.User.Commands.UpdateUser
 
         public List<string>? Roles { get; set; } = new List<string>();
 
+        // Notification Preferences
+        public bool? AssessmentsNotificationsEnabled { get; set; }
+        public bool? InterviewsNotificationsEnabled { get; set; }
+        public bool? JobSuggestionsNotificationsEnabled { get; set; }
+        public bool? ApplicationUpdatesNotificationsEnabled { get; set; }
+        public bool? EmailNotificationsEnabled { get; set; }
+        public bool? SmsNotificationsEnabled { get; set; }
+        public bool? InAppNotificationsEnabled { get; set; }
+
+        // Privacy Settings
+        public bool? ProfileVisible { get; set; }
+        public bool? ShareWithThirdParty { get; set; }
+        public bool? AllowRecruiterContact { get; set; }
+
+        // Preferences
+        public string? Language { get; set; }
+        public string? Timezone { get; set; }
+        public string? PreferredJobTypes { get; set; } // Comma separated from frontend
+        public string? PreferredDepartments { get; set; } // Comma separated from frontend
+        public decimal? MinSalary { get; set; }
+        public decimal? MaxSalary { get; set; }
     }
 
     public sealed class UpdateUserCommandHandler : IRequestHandler<UpdateUserCommand, UpdateUserCommandResult>
@@ -106,6 +125,17 @@ namespace Application.Common.User.Commands.UpdateUser
                     
                     if (!string.IsNullOrEmpty(request.Email))
                     {
+                        var emailAttr = new EmailAddressAttribute();
+                        if (!emailAttr.IsValid(request.Email))
+                        {
+                            await trans.RollbackAsync(cancellationToken);
+                            return new UpdateUserCommandResult()
+                            {
+                                ErrorCode = ErrorCode.InvalidEmailAddress,
+                                IsSuccess = false
+                            };
+                        }
+
                         if (await _userManager.Users.FirstOrDefaultAsync(x => x.Email.Trim().ToLower() == request.Email.Trim().ToLower() && userId != x.Id) != null)
                         {
                             await trans.RollbackAsync(cancellationToken);
@@ -129,8 +159,26 @@ namespace Application.Common.User.Commands.UpdateUser
                     
                     user.PhoneNumber = request.PhoneNumber;
 
+                    if (request.AssessmentsNotificationsEnabled.HasValue) user.AssessmentsNotificationsEnabled = request.AssessmentsNotificationsEnabled.Value;
+                    if (request.InterviewsNotificationsEnabled.HasValue) user.InterviewsNotificationsEnabled = request.InterviewsNotificationsEnabled.Value;
+                    if (request.JobSuggestionsNotificationsEnabled.HasValue) user.JobSuggestionsNotificationsEnabled = request.JobSuggestionsNotificationsEnabled.Value;
+                    if (request.ApplicationUpdatesNotificationsEnabled.HasValue) user.ApplicationUpdatesNotificationsEnabled = request.ApplicationUpdatesNotificationsEnabled.Value;
+                    if (request.EmailNotificationsEnabled.HasValue) user.EmailNotificationsEnabled = request.EmailNotificationsEnabled.Value;
+                    if (request.SmsNotificationsEnabled.HasValue) user.SmsNotificationsEnabled = request.SmsNotificationsEnabled.Value;
+                    if (request.InAppNotificationsEnabled.HasValue) user.InAppNotificationsEnabled = request.InAppNotificationsEnabled.Value;
 
-                    //if(!isSystemAdmin) user.Name = request.Name;
+                    if (request.ProfileVisible.HasValue) user.ProfileVisible = request.ProfileVisible.Value;
+                    if (request.ShareWithThirdParty.HasValue) user.ShareWithThirdParty = request.ShareWithThirdParty.Value;
+                    if (request.AllowRecruiterContact.HasValue) user.AllowRecruiterContact = request.AllowRecruiterContact.Value;
+
+                    if (!string.IsNullOrEmpty(request.Language)) user.Language = request.Language;
+                    if (!string.IsNullOrEmpty(request.Timezone)) user.Timezone = request.Timezone;
+                    if (request.PreferredJobTypes != null) user.PreferredJobTypes = request.PreferredJobTypes;
+                    if (request.PreferredDepartments != null) user.PreferredDepartments = request.PreferredDepartments;
+                    if (request.MinSalary.HasValue) user.MinSalary = request.MinSalary.Value;
+                    if (request.MaxSalary.HasValue) user.MaxSalary = request.MaxSalary.Value;
+
+                    user.Name = request.Name;
                     
                     user.ModifiedDate = DateTime.UtcNow;
                     var result = await _userManager.UpdateAsync(user);
@@ -165,7 +213,7 @@ namespace Application.Common.User.Commands.UpdateUser
                     }
                     if(request.Images != null)
                     {
-                        await _attachmentService.UploadFilesAsync(Path.Combine("profiles",request.Id),request.Images);
+                        await _attachmentService.UploadFilesAsync(Path.Combine("profiles/pic",request.Id),request.Images);
                     }
 
                     await trans.CommitAsync(cancellationToken);

@@ -1,6 +1,6 @@
 import { apiClient } from './api/apiClient';
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'https://localhost:7022/api';
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'https://localhost:7022';
 
 export interface AIAnalysisResult {
     faceDetected: boolean;

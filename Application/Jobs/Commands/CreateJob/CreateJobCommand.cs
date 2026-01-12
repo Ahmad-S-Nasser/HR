@@ -1,4 +1,5 @@
 ﻿using Application.AI.Commands.GenerateJobDescription;
+using Application.Services.ActivityLogger;
 using Application.Utilities.Models;
 using Domain.Models;
 using Infrastructure;
@@ -48,17 +49,20 @@ namespace Application.Jobs.Commands.CreateJob
         public string? AboutThisJob { get; set; }
         public List<string>? Responsibilities { get; set; }
         public List<string>? Qualifications { get; set; }
+        public JobType JobType { get; set; } = JobType.FullTime;
     }
 
     public class CreateJobCommandHandler : IRequestHandler<CreateJobCommand, CreateJobCommandResult>
     {
         private readonly ApplicationDbContext _context;
         private readonly IMediator _mediator;
+        private readonly IActivityLoggerService _logger;
 
-        public CreateJobCommandHandler(ApplicationDbContext context, IMediator mediator)
+        public CreateJobCommandHandler(ApplicationDbContext context, IMediator mediator, IActivityLoggerService logger)
         {
             this._context = context;
             this._mediator = mediator;
+            this._logger = logger;
         }
 
         public async Task<CreateJobCommandResult> Handle(CreateJobCommand request, CancellationToken cancellationToken)
@@ -134,7 +138,8 @@ namespace Application.Jobs.Commands.CreateJob
                     Price = request.Price,
                     StartExperienceRange = request.StartExperienceRange,
                     Status = JobStatus.Created,
-                    EmailSubject = $"{request.Title.ToLower().Replace(" ", "-")}"
+                    EmailSubject = $"{request.Title.ToLower().Replace(" ", "-")}",
+                    JobType = request.JobType
                 };
 
                 // If structured description is provided, use it directly
@@ -160,6 +165,13 @@ namespace Application.Jobs.Commands.CreateJob
                 await _context.SaveChangesAsync(cancellationToken);
                 
                 await transaction.CommitAsync(cancellationToken);
+
+                await _logger.LogAsync(
+                    action: "Created Job",
+                    actionType: Domain.Common.ActivityLogActionType.Vacancy,
+                    details: $"Created job '{job.Title}'",
+                    entityId: job.Id.ToString()
+                );
 
                 return new CreateJobCommandResult
                 {

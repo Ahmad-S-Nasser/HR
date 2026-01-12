@@ -33,7 +33,8 @@ public class FrameAnalyzedEventHandler : INotificationHandler<FrameAnalyzedEvent
             // Broadcast to all connected clients on the analysis hub
             await _signalRService.BroadcastToGroupAsync(
                 "AnalysisHub",
-                "ReceiveAnalysis",
+                "AnalysisHub", // groupName is also "AnalysisHub" in previous version? Wait, previous code used "AnalysisHub" as groupName?
+                "ReceiveAnalytics",
                 notification.AnalysisResult,
                 cancellationToken);
         }

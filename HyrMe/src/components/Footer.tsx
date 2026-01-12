@@ -1,5 +1,6 @@
 import React from 'react';
 import { Separator } from '@/components/ui/separator';
+import { Link } from 'react-router-dom';
 import { Shield, FileText, Mail } from 'lucide-react';
 
 const Footer: React.FC = () => {
@@ -9,17 +10,17 @@ const Footer: React.FC = () => {
     {
       icon: <Shield className="w-4 h-4" />,
       label: 'Privacy Policy',
-      href: '#privacy',
+      href: '/legal?tab=privacy',
     },
     {
       icon: <FileText className="w-4 h-4" />,
       label: 'Terms of Use',
-      href: '#terms',
+      href: '/legal?tab=terms',
     },
     {
       icon: <Mail className="w-4 h-4" />,
       label: 'Contact Support',
-      href: '#contact',
+      href: '/help?tab=contact',
     },
   ];
 
@@ -41,16 +42,16 @@ const Footer: React.FC = () => {
           {/* Navigation Links */}
           <nav className="flex items-center gap-8">
             {footerLinks.map((link, index) => (
-              <a
+              <Link
                 key={index}
-                href={link.href}
+                to={link.href}
                 className="flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors group"
               >
                 <span className="group-hover:scale-110 transition-transform">
                   {link.icon}
                 </span>
                 <span className="text-sm font-medium">{link.label}</span>
-              </a>
+              </Link>
             ))}
           </nav>
         </div>
@@ -60,8 +61,8 @@ const Footer: React.FC = () => {
         <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-muted-foreground">
           <p>© {currentYear} Job Portal. All rights reserved.</p>
           <p className="flex items-center gap-2">
-            Made with 
-            <span className="text-destructive animate-pulse">♥</span> 
+            Made with
+            <span className="text-destructive animate-pulse">♥</span>
             for job seekers everywhere
           </p>
         </div>

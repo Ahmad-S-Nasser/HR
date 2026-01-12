@@ -32,7 +32,7 @@ namespace API.Controllers
         /// <param name="command">The job creation command.</param>
         /// <returns>Result of job creation.</returns>
         [HttpPost("CreateJob")]
-        [Authorize(Roles = $"{Roles.ADMIN}")]
+        [Authorize(Roles = $"{Roles.ADMIN},{Roles.HR}")]
         public async Task<ActionResult<CreateJobCommandResult>> CreateJob([FromBody] CreateJobCommand command)
         {
             return await this.HandleCommandResult(_mediator.Send(command));
@@ -44,7 +44,7 @@ namespace API.Controllers
         /// <param name="command">The job update command.</param>
         /// <returns>Result of job update.</returns>
         [HttpPut("UpdateJob")]
-        [Authorize(Roles = $"{Roles.ADMIN}")]
+        [Authorize(Roles = $"{Roles.ADMIN},{Roles.HR}")]
         public async Task<ActionResult<UpdateJobCommandResult>> UpdateJob([FromBody] UpdateJobCommand command)
         {
             return await this.HandleCommandResult(_mediator.Send(command));
@@ -56,7 +56,7 @@ namespace API.Controllers
         /// <param name="command">The change job status command.</param>
         /// <returns>Result of status change.</returns>
         [HttpPatch("ChangeJobStatus")]
-        [Authorize(Roles = $"{Roles.ADMIN}")]
+        [Authorize(Roles = $"{Roles.ADMIN},{Roles.HR}")]
         public async Task<ActionResult<ChangeJobStatusCommandResult>> ChangeJobStatus([FromBody] ChangeJobStatusCommand command)
         {
             return await this.HandleCommandResult(_mediator.Send(command));
@@ -68,7 +68,7 @@ namespace API.Controllers
         /// <param name="command">The delete job command.</param>
         /// <returns>Result of job deletion.</returns>
         [HttpDelete("DeleteJob")]
-        [Authorize(Roles = $"{Roles.ADMIN}")]
+        [Authorize(Roles = $"{Roles.ADMIN},{Roles.HR}")]
         public async Task<ActionResult<DeleteJobCommandResult>> DeleteJob([FromBody] DeleteJobCommand command)
         {
             return await this.HandleCommandResult(_mediator.Send(command));

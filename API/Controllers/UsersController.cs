@@ -1,9 +1,14 @@
 using Application.Common.User.Commands.ChangePassword;
 using Application.Common.User.Commands.ForgotPassword;
+using Application.Common.User.Commands.ForgotPasswordConfirmation;
 using Application.Common.User.Commands.Login;
 using Application.Common.User.Commands.Logout;
 using Application.Common.User.Commands.Register;
 using Application.Common.User.Commands.UpdateUser;
+using Application.Common.User.Queries.GetUserInfo;
+using Application.Common.User.Commands.DeactivateUser;
+using Application.Common.User.Commands.DeleteUser;
+using Application.Common.User.Queries.ExportUserData;
 using Application.Utilities.Models;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -55,8 +60,51 @@ public class UsersController : ControllerBase
         return await _mediator.Send(command);
     }
 
+    [HttpPost("ConfirmForgotPassword")]
+    [AllowAnonymous]
+    public async Task<ActionResult<ForgotPasswordConfirmationCommandResult>> ConfirmForgotPassword([FromBody] ForgotPasswordConfirmationCommand command)
+    {
+        return await _mediator.Send(command);
+    }
+
     [HttpPut("UpdateUser")]
     public async Task<ActionResult<UpdateUserCommandResult>> UpdateUser([FromBody] UpdateUserCommand command)
+    {
+        return await _mediator.Send(command);
+    }
+
+    [HttpGet("GetUserInfo")]
+    public async Task<ActionResult<GetUserInfoQueryResult>> GetUserInfo([FromQuery] GetUserInfoQuery query)
+    {
+        return await _mediator.Send(query);
+    }
+
+    [HttpPost("LogoutAllDevices")]
+    public async Task<ActionResult<LogoutAllDevicesCommandResult>> LogoutAllDevices([FromBody] LogoutAllDevicesCommand command)
+    {
+        return await _mediator.Send(command);
+    }
+
+    [HttpPost("DeactivateUser")]
+    public async Task<ActionResult<DeactivateUserCommandResult>> DeactivateUser([FromBody] DeactivateUserCommand command)
+    {
+        return await _mediator.Send(command);
+    }
+
+    [HttpDelete("DeleteUser")]
+    public async Task<ActionResult<DeleteUserCommandResult>> DeleteUser([FromQuery] string userId)
+    {
+        return await _mediator.Send(new DeleteUserCommand { UserId = userId });
+    }
+
+    [HttpGet("ExportUserData")]
+    public async Task<ActionResult<ExportUserDataQueryResult>> ExportUserData()
+    {
+        return await _mediator.Send(new ExportUserDataQuery());
+    }
+
+    [HttpPost("UploadProfileImage")]
+    public async Task<ActionResult<Application.Common.User.Commands.UploadProfileImage.UploadProfileImageCommandResult>> UploadProfileImage([FromForm] Application.Common.User.Commands.UploadProfileImage.UploadProfileImageCommand command)
     {
         return await _mediator.Send(command);
     }

@@ -1,4 +1,5 @@
 ﻿using Application.Dashboard.Queries.GetDashboard;
+using Application.Dashboard.Queries.GetApplicantDashboard;
 using Common;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -23,6 +24,12 @@ namespace API.Controllers
         public async Task<ActionResult<GetDashboardQueryResult>> GetDashboard([FromQuery] GetDashboardQuery query)
         {
           return await this.HandleCommandResult(_mediator.Send(query));
+        }
+
+        [HttpGet("GetApplicantDashboard")]
+        public async Task<ActionResult<GetApplicantDashboardQueryResult>> GetApplicantDashboard()
+        {
+            return await this.HandleCommandResult(_mediator.Send(new GetApplicantDashboardQuery()));
         }
     }
 }

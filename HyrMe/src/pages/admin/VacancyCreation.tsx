@@ -7,7 +7,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Sparkles, RefreshCw, Save, Eye, Send, Loader2 } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { jobsApi, CreateJobRequest, UpdateJobRequest } from '@/services/api';
+import { jobsApi, CreateJobRequest, UpdateJobRequest, JobStatus } from '@/services/api';
 import { toast } from 'sonner';
 
 const VacancyCreation: React.FC = () => {
@@ -290,8 +290,22 @@ const VacancyCreation: React.FC = () => {
           ...request
         };
         result = await jobsApi.updateJob(updateRequest);
+
         if (result.isSuccess) {
-          toast.success('Vacancy updated successfully!');
+          if (publish) {
+            const publishResult = await jobsApi.changeJobStatus({
+              id: id,
+              status: JobStatus.Published
+            });
+
+            if (publishResult.isSuccess) {
+              toast.success('Vacancy updated and published successfully!');
+            } else {
+              toast.warning('Vacancy updated, but failed to publish: ' + (publishResult.errors?.join(', ') || 'Unknown error'));
+            }
+          } else {
+            toast.success('Vacancy updated successfully!');
+          }
           navigate(`/admin/vacancies/${id}`);
         } else {
           toast.error(result.errors?.join(', ') || 'Failed to update vacancy');
@@ -300,7 +314,22 @@ const VacancyCreation: React.FC = () => {
         // Create new job
         result = await jobsApi.createJob(request);
         if (result.isSuccess) {
-          toast.success(publish ? 'Vacancy created and published!' : 'Vacancy saved as draft!');
+          const newId = result.id; // Assuming createJob result contains the new ID
+
+          if (publish && newId) {
+            const publishResult = await jobsApi.changeJobStatus({
+              id: newId,
+              status: JobStatus.Published
+            });
+
+            if (publishResult.isSuccess) {
+              toast.success('Vacancy created and published!');
+            } else {
+              toast.warning('Vacancy created but failed to publish.');
+            }
+          } else {
+            toast.success('Vacancy saved as draft!');
+          }
           navigate('/admin/vacancies');
         } else {
           toast.error(result.errors?.join(', ') || 'Failed to create vacancy');

@@ -21,7 +21,7 @@ public record CreateCompanyCommand : IRequest<CreateCompanyCommandResult>
     // Company Information
     public string Name { get; set; }
     public string Domain { get; set; }
-    public IFormFile LogoFile { get; set; }
+    public IFormFile? LogoFile { get; set; }
     public string Industry { get; set; }
     public string Size { get; set; }
     public string Address { get; set; }
@@ -79,18 +79,6 @@ public class CreateCompanyCommandHandler : IRequestHandler<CreateCompanyCommand,
                 };
             }
 
-            // Check if user email already exists
-            var existingUser = await _userManager.FindByEmailAsync(request.UserEmail);
-            if (existingUser != null)
-            {
-                return new CreateCompanyCommandResult
-                {
-                    IsSuccess = false,
-                    ErrorCode = Domain.Common.ErrorCode.Error,
-                    Errors = new List<string> { "A user with this email already exists" }
-                };
-            }
-
             // Get current admin user for audit trail
             var currentUser = await _userService.GetCurrentUserAsync();
 
@@ -128,37 +116,61 @@ public class CreateCompanyCommandHandler : IRequestHandler<CreateCompanyCommand,
                 }
             }
 
-            // Create Company Admin User
-            var newUser = new ApplicationUser
-            {
-                Id = Guid.NewGuid().ToString(),
-                Name = request.UserName ?? request.UserEmail.Split('@')[0],
-                Email = request.UserEmail,
-                UserName = request.UserEmail,
-                PhoneNumber = request.UserPhoneNumber,
-                CompanyId = company.Id,
-                EmailConfirmed = true,
-                LockoutEnabled = false
-            };
-
-            var result = await _userManager.CreateAsync(newUser, request.UserPassword);
+            // Create or Link Company Admin User
+            ApplicationUser newUser = await _userManager.FindByEmailAsync(request.UserEmail);
             
-            if (!result.Succeeded)
+            if (newUser != null)
             {
-                // Rollback company creation if user creation fails
-                _context.Companies.Remove(company);
-                await _context.SaveChangesAsync(cancellationToken);
-                
-                return new CreateCompanyCommandResult
+                // If user exists, we only update their company if they don't have one or if they are the one creating it
+                // For now, let's allow updating the existing user's company
+                newUser.CompanyId = company.Id;
+                var updateResult = await _userManager.UpdateAsync(newUser);
+                if (!updateResult.Succeeded)
                 {
-                    IsSuccess = false,
-                    ErrorCode = Domain.Common.ErrorCode.Error,
-                    Errors = result.Errors.Select(e => e.Description).ToList()
+                    return new CreateCompanyCommandResult
+                    {
+                        IsSuccess = false,
+                        ErrorCode = Domain.Common.ErrorCode.Error,
+                        Errors = updateResult.Errors.Select(e => e.Description).ToList()
+                    };
+                }
+            }
+            else
+            {
+                newUser = new ApplicationUser
+                {
+                    Id = Guid.NewGuid().ToString(),
+                    Name = request.UserName ?? request.UserEmail.Split('@')[0],
+                    Email = request.UserEmail,
+                    UserName = request.UserEmail,
+                    PhoneNumber = request.UserPhoneNumber,
+                    CompanyId = company.Id,
+                    EmailConfirmed = true,
+                    LockoutEnabled = false
                 };
+
+                var result = await _userManager.CreateAsync(newUser, request.UserPassword);
+                
+                if (!result.Succeeded)
+                {
+                    // Rollback company creation if user creation fails
+                    _context.Companies.Remove(company);
+                    await _context.SaveChangesAsync(cancellationToken);
+                    
+                    return new CreateCompanyCommandResult
+                    {
+                        IsSuccess = false,
+                        ErrorCode = Domain.Common.ErrorCode.Error,
+                        Errors = result.Errors.Select(e => e.Description).ToList()
+                    };
+                }
             }
 
-            // Assign HR role to the new user
-            await _userManager.AddToRoleAsync(newUser, "HR");
+            // Ensure user has HR role
+            if (!await _userManager.IsInRoleAsync(newUser, "HR"))
+            {
+                await _userManager.AddToRoleAsync(newUser, "HR");
+            }
 
             return new CreateCompanyCommandResult
             {

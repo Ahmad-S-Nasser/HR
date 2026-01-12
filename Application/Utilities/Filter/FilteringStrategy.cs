@@ -64,6 +64,14 @@ namespace Application.Utilities.Filter
             {
                 return InnerGetComparer<TEntity, string, string>(filter.PropertyName, filter.Type, filter.Values);
             }
+            if (propertyType.IsAssignableFrom(typeof(double)))
+            {
+                if (Nullable.GetUnderlyingType(propertyType) != null && Nullable.GetUnderlyingType(propertyType).IsAssignableFrom(typeof(double)))
+                {
+                    return GetNullableDoubleFilter<TEntity>(filter.PropertyName, filter.Values);
+                }
+                return InnerGetComparer<TEntity, double?, double>(filter.PropertyName, filter.Type, filter.Values.Select(v => !string.IsNullOrWhiteSpace(v) ? new double?(double.Parse(v, CultureInfo.InvariantCulture)) : null));
+            }
             if (propertyType.IsAssignableFrom(typeof(int)))
             {
                 if (Nullable.GetUnderlyingType(propertyType).IsAssignableFrom(typeof(int)))
@@ -217,7 +225,7 @@ namespace Application.Utilities.Filter
             // Check if property is not null
             var nullCheck = Expression.NotEqual(propertyExp, Expression.Constant(null));
 
-            Type underlyingType = Nullable.GetUnderlyingType(typeof(int?));
+            Type underlyingType = typeof(int);
 
             var intValues = values
                 .Where(v => !string.IsNullOrWhiteSpace(v))
@@ -231,6 +239,47 @@ namespace Application.Utilities.Filter
                 .MakeGenericMethod(underlyingType);
 
             // Create an expression for the nullable int's Value property
+            var propertyValueExp = Expression.Property(propertyExp, "Value");
+
+            // Apply Contains to the underlying type's Value property only if the property is not null
+            var containsCall = Expression.Condition(
+                nullCheck,
+                Expression.Call(null, containsMethod!, arrayExpression, propertyValueExp),
+                Expression.Constant(false)
+            );
+
+            var lambda = Expression.Lambda<Func<TEntity, bool>>(containsCall, parameterExp);
+
+            return lambda;
+        }
+
+        private Expression<Func<TEntity, bool>> GetNullableDoubleFilter<TEntity>(string propertyName, IEnumerable<string> values)
+        {
+            if (values == null || !values.Any())
+            {
+                return entity => true;
+            }
+
+            var parameterExp = Expression.Parameter(typeof(TEntity), "entity");
+            var propertyExp = Expression.Property(parameterExp, propertyName);
+
+            // Check if property is not null
+            var nullCheck = Expression.NotEqual(propertyExp, Expression.Constant(null));
+
+            Type underlyingType = typeof(double);
+
+            var doubleValues = values
+                .Where(v => !string.IsNullOrWhiteSpace(v))
+                .Select(v => double.Parse(v, CultureInfo.InvariantCulture));
+
+            var arrayExpression = Expression.NewArrayInit(underlyingType, doubleValues.Select(value => Expression.Constant(value, underlyingType)));
+
+            // Apply Contains only if the property is not null
+            var containsMethod = typeof(Enumerable).GetMethods()?
+                .FirstOrDefault(method => method.Name == "Contains" && method.GetParameters().Length == 2)?
+                .MakeGenericMethod(underlyingType);
+
+            // Create an expression for the nullable double's Value property
             var propertyValueExp = Expression.Property(propertyExp, "Value");
 
             // Apply Contains to the underlying type's Value property only if the property is not null
@@ -481,23 +530,52 @@ namespace Application.Utilities.Filter
         private static Expression<Func<TEntity, bool>> BuildContainsExpression<TEntity, TPropertyPassed>(
             TPropertyPassed[] values, Expression propertyRef, ParameterExpression parameter)
         {
-
-            var containsMethod = typeof(TPropertyPassed).GetMethod("Contains", new[] { typeof(string) });
-
-            Expression containsAccumulator = null;
-            foreach (var value in values)
+            if (typeof(TPropertyPassed) != typeof(string))
             {
-                var constantRef = Expression.Constant(value);
-                var containsExpression = Expression.Call(propertyRef, containsMethod, constantRef);
-                containsAccumulator = containsAccumulator != null ? Expression.Or(containsAccumulator, containsExpression) : containsExpression;
-            }
+                var containsMethod = typeof(TPropertyPassed).GetMethod("Contains", new[] { typeof(string) });
+                Expression containsAccumulator = null;
+                foreach (var value in values)
+                {
+                    var constantRef = Expression.Constant(value);
+                    var containsExpression = Expression.Call(propertyRef, containsMethod, constantRef);
+                    containsAccumulator = containsAccumulator != null ? Expression.Or(containsAccumulator, containsExpression) : containsExpression;
+                }
 
-            if (containsAccumulator == null)
+                if (containsAccumulator == null)
+                {
+                    throw new ArgumentException("No values were provided", "values");
+                }
+
+                return Expression.Lambda<Func<TEntity, bool>>(containsAccumulator, parameter);
+            }
+            else
             {
-                throw new ArgumentException("No values were provided", "values");
-            }
+                // EF Core cannot translate string.Contains(string, StringComparison)
+                // Using .ToLower().Contains(value.ToLower()) for translatable case-insensitive matching
+                var toLowerMethod = typeof(string).GetMethod("ToLower", Type.EmptyTypes);
+                var containsMethod = typeof(string).GetMethod("Contains", new[] { typeof(string) });
+                
+                Expression containsAccumulator = null;
+                foreach (var value in values)
+                {
+                    if (value == null) continue;
+                    
+                    var constantRef = Expression.Constant(value.ToString().ToLower());
+                    var propertyToLower = Expression.Call(propertyRef, toLowerMethod);
+                    var containsExpression = Expression.Call(propertyToLower, containsMethod, constantRef);
+                    
+                    containsAccumulator = containsAccumulator != null 
+                        ? Expression.Or(containsAccumulator, containsExpression) 
+                        : containsExpression;
+                }
 
-            return Expression.Lambda<Func<TEntity, bool>>(containsAccumulator, parameter);
+                if (containsAccumulator == null)
+                {
+                    throw new ArgumentException("No values were provided", "values");
+                }
+
+                return Expression.Lambda<Func<TEntity, bool>>(containsAccumulator, parameter);
+            }
         }
 
         private Expression<Func<TEntity, bool>> GetBoolFilter<TEntity>(string propertyName, IEnumerable<string> values)

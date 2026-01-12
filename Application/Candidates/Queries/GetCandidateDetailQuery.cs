@@ -18,6 +18,8 @@ namespace Application.Candidates.Queries
         public string? Email { get; set; }
         public int Rating { get; set; }
         public string Match { get; set; }
+        public string CvStatus { get; set; }
+        public DateTime AppliedDate { get; set; }
         public bool IsTopThree { get; set; }
         public CandidateCvDetailDto Cv { get; set; }
         public List<InterviewSummaryDto> Interviews { get; set; }
@@ -167,6 +169,8 @@ namespace Application.Candidates.Queries
                     Email = candidate.Email,
                     Rating = candidate.Rating,
                     Match = candidate.Match,
+                    CvStatus = CalculateCvStatus(candidate.Match),
+                    AppliedDate = candidate.CreatedDate,
                     IsTopThree = candidate.TopCandidate != null,
                     Cv = new CandidateCvDetailDto
                     {
@@ -200,6 +204,24 @@ namespace Application.Candidates.Queries
                     ErrorCode = Domain.Common.ErrorCode.Error,
                     Errors = new List<string> { ex.Message }
                 };
+            }
+        }
+
+        private string CalculateCvStatus(string match)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(match)) return "Medium";
+                var score = double.Parse(match.Trim('%'));
+                if (score >= 90) return "Very Good";
+                if (score >= 70) return "Good";
+                if (score >= 50) return "Medium";
+                return "Low";
+            }
+            catch
+            {
+                // Fallback
+                return "Medium";
             }
         }
     }

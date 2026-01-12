@@ -22,6 +22,7 @@ using Duende.IdentityServer.Extensions;
 using Domain.Common.Constants;
 using Application.Utilities.Models;
 using Application.AI.Commands.StartRankProcess;
+using Application.Services.ActivityLogger;
 
 namespace Application.Common.User.Commands.Login
 {
@@ -57,14 +58,22 @@ namespace Application.Common.User.Commands.Login
         private readonly JWT _jwt;
         private readonly IHttpContextAccessor _httpContext;
         private readonly IMediator _mediator;
+        private readonly IActivityLoggerService _activityLogger;
 
-        public LoginCommandHandler(SignInManager<ApplicationUser> signInManager, ILogger<LoginCommandHandler> logger, IOptions<JWT> jwt, IHttpContextAccessor httpContext, IMediator mediator)
+        public LoginCommandHandler(
+            SignInManager<ApplicationUser> signInManager, 
+            ILogger<LoginCommandHandler> logger, 
+            IOptions<JWT> jwt, 
+            IHttpContextAccessor httpContext, 
+            IMediator mediator,
+            IActivityLoggerService activityLogger)
         {
             _signInManager = signInManager;
             _logger = logger;
             _httpContext = httpContext;
             this._mediator = mediator;
             _jwt = jwt.Value;
+            _activityLogger = activityLogger;
         }
 
 
@@ -80,11 +89,31 @@ namespace Application.Common.User.Commands.Login
                 );
                 if (User == null) return new LoginCommandResult() { IsSuccess = false, ErrorCode = ErrorCode.UserNotFound };
 
+                if (!User.IsActive || User.IsDeleted)
+                {
+                    return new LoginCommandResult()
+                    {
+                        IsSuccess = false,
+                        ErrorCode = ErrorCode.InvalidLogin,
+                        Errors = { "User account is deactivated or deleted." }
+                    };
+                }
+
                 var result = await _signInManager.CheckPasswordSignInAsync(User, request.Password, lockoutOnFailure: true);
                 if (result.Succeeded)
                 {
                     await _signInManager.UserManager.UpdateAsync(User);
                     _logger.LogInformation("User logged in.");
+
+                    await _activityLogger.LogAsync(
+                        action: "User Login",
+                        actionType: ActivityLogActionType.User,
+                        details: $"User {User.UserName} logged in successfully",
+                        severity: ActivityLogSeverity.Low,
+                        userId: User.Id,
+                        entityId: User.Id,
+                        entityType: "User"
+                    );
 
                     var token = await CreateJwtToken(User);
 
@@ -126,7 +155,7 @@ namespace Application.Common.User.Commands.Login
             catch (Exception ex)
             {
                 _logger.LogError(ex.Message, ex);
-                return new LoginCommandResult() { IsSuccess = false, ErrorCode = ErrorCode.Error };
+                return new LoginCommandResult() { IsSuccess = false, ErrorCode = ErrorCode.Error, Errors = {ex.ToString() } };
             }
         }
 
@@ -155,6 +184,7 @@ namespace Application.Common.User.Commands.Login
                 new Claim(JwtRegisteredClaimNames.Sub,user.UserName),
                 new Claim(JwtRegisteredClaimNames.Jti,user.Id),
                 new Claim(JwtRegisteredClaimNames.Email,user.Email),
+                new Claim("name", user.Name),
                 new Claim("uss",user.SecurityStamp)
             }
             .Union(userClaims)

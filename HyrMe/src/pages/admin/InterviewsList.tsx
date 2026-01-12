@@ -47,6 +47,7 @@ import { interviewsApi } from '@/services/api/interviewsApi';
 import { InterviewListVM, InterviewStatus, InterviewRound } from '@/services/api/types';
 import { format } from 'date-fns';
 import { useToast } from '@/hooks/use-toast';
+import ExportButton from '@/components/ExportButton';
 
 const InterviewsList: React.FC = () => {
     const navigate = useNavigate();
@@ -129,6 +130,35 @@ const InterviewsList: React.FC = () => {
         }
     };
 
+    const fetchAllInterviewsForExport = async () => {
+        try {
+            const request: any = {
+                pageNumber: 1,
+                pageSize: 1000
+            };
+            if (statusFilter !== 'all') request.status = statusFilter;
+            if (roundFilter !== 'all') request.round = roundFilter;
+
+            const result = await interviewsApi.getInterviews(request);
+            if (result.isSuccess && result.data?.items) {
+                return result.data.items.map(i => ({
+                    Title: i.title,
+                    'Job Title': i.jobTitle,
+                    'Candidate Name': i.candidateName,
+                    'Scheduled Date': format(new Date(i.scheduledDate), 'MMM d, yyyy h:mm a'),
+                    Duration: `${i.duration}m`,
+                    Round: i.round,
+                    Type: i.type,
+                    Status: i.status
+                }));
+            }
+            return [];
+        } catch (error) {
+            console.error("Error fetching interviews for export:", error);
+            return [];
+        }
+    };
+
     const filteredInterviews = interviews.filter(interview =>
         interview.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
         interview.candidateName.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -142,9 +172,16 @@ const InterviewsList: React.FC = () => {
                     <h1 className="text-3xl font-bold tracking-tight text-gray-900">Interviews</h1>
                     <p className="text-muted-foreground mt-2">Manage and schedule candidate interviews</p>
                 </div>
-                <Button onClick={() => navigate('/admin/interviews/create')} className="bg-primary hover:bg-primary/90">
-                    <Plus className="mr-2 h-4 w-4" /> Schedule Interview
-                </Button>
+                <div className="flex items-center gap-3">
+                    <ExportButton
+                        title="Interviews Report"
+                        fetchData={fetchAllInterviewsForExport}
+                        fileName={`Interviews_${new Date().toISOString().split('T')[0]}`}
+                    />
+                    <Button onClick={() => navigate('/admin/interviews/create')} className="bg-primary hover:bg-primary/90">
+                        <Plus className="mr-2 h-4 w-4" /> Schedule Interview
+                    </Button>
+                </div>
             </div>
 
             <Card className="border-none shadow-sm">

@@ -7,7 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Activity, Eye, Smile, Target, User, Navigation, Wifi, WifiOff } from 'lucide-react';
 
-const SIGNALR_HUB_URL = import.meta.env.VITE_API_BASE_URL?.replace('/api', '') + '/analysisHub' || 'https://localhost:7022/analysisHub';
+const SIGNALR_HUB_URL = (import.meta.env.VITE_API_URL || 'https://localhost:7022') + '/interviewAnalyticsHub';
 
 export const InterviewAnalyticsDashboard: React.FC = () => {
     const { id: interviewId } = useParams<{ id: string }>();
@@ -36,23 +36,48 @@ export const InterviewAnalyticsDashboard: React.FC = () => {
             // Start connection
             connection
                 .start()
-                .then(() => {
+                .then(async () => {
                     console.log('SignalR Connected!');
                     setIsConnected(true);
                     setError('');
+
+                    // Join the interview group to receive updates
+                    if (interviewId) {
+                        await connection.invoke('JoinInterview', interviewId);
+                        console.log(`Joined interview group: Interview_${interviewId}`);
+                    }
                 })
                 .catch((err) => {
                     console.error('SignalR Connection Error: ', err);
                     setError('Failed to connect to SignalR Hub: ' + err.message);
                 });
 
-            // Listen for AI analysis results
-            connection.on('ReceiveAnalysis', (result: AIAnalysisResult) => {
-                console.log('Received analysis:', result);
-                setLatestAnalysis(result);
+            // Listen for AI analysis results (backend sends JSON string via ReceiveAnalytics)
+            connection.on('ReceiveAnalytics', (jsonData: string) => {
+                console.log('Received analytics:', jsonData);
+                try {
+                    const parsed = typeof jsonData === 'string' ? JSON.parse(jsonData) : jsonData;
 
-                // Add to history (keep last 10)
-                setAnalysisHistory((prev) => [result, ...prev].slice(0, 10));
+                    // Map PascalCase from backend to camelCase for frontend
+                    const result: AIAnalysisResult = {
+                        faceDetected: parsed.FaceDetected ?? parsed.faceDetected ?? false,
+                        emotion: parsed.Emotion ?? parsed.emotion ?? 'unknown',
+                        attentionScore: parsed.AttentionScore ?? parsed.attentionScore ?? 0,
+                        eyeContact: parsed.EyeContact ?? parsed.eyeContact ?? false,
+                        headPose: parsed.HeadPose ?? parsed.headPose ?? 'unknown',
+                        frameWidth: parsed.FrameWidth ?? parsed.frameWidth ?? 0,
+                        frameHeight: parsed.FrameHeight ?? parsed.frameHeight ?? 0,
+                        confidence: parsed.Confidence ?? parsed.confidence ?? 0,
+                        timestamp: parsed.Timestamp ?? parsed.timestamp ?? new Date().toISOString(),
+                    };
+
+                    setLatestAnalysis(result);
+
+                    // Add to history (keep last 10)
+                    setAnalysisHistory((prev) => [result, ...prev].slice(0, 10));
+                } catch (e) {
+                    console.error('Error parsing analytics:', e);
+                }
             });
 
             // Handle reconnection
@@ -73,10 +98,13 @@ export const InterviewAnalyticsDashboard: React.FC = () => {
 
             // Cleanup
             return () => {
+                if (interviewId && connection.state === signalR.HubConnectionState.Connected) {
+                    connection.invoke('LeaveInterview', interviewId).catch(() => { });
+                }
                 connection.stop();
             };
         }
-    }, [connection]);
+    }, [connection, interviewId]);
 
     const getEmotionColor = (emotion: string): string => {
         const colors: Record<string, string> = {

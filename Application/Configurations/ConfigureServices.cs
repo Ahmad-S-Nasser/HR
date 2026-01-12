@@ -6,10 +6,12 @@ using Application.Services.Notificationsd;
 using Application.Services.SignalR;
 using Application.Services.UserService;
 using Application.Services.VideoAnalysis;
+using Application.Services.ActivityLogger;
 using FluentValidation;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using System.Reflection;
+using Application.Services.Notification;
 
 namespace Application.Configurations
 {
@@ -50,6 +52,8 @@ namespace Application.Configurations
             services.AddScoped<ISignalRBroadcastService, SignalRBroadcastService>();
 
             services.AddScoped<IEmailService, EmailService>();
+            services.AddScoped<IActivityLoggerService, ActivityLoggerService>();
+            services.AddScoped<INotificationService, NotificationService>();
 
             return services;
         }

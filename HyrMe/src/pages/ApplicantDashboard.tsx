@@ -18,106 +18,89 @@ import {
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import Navbar from '@/components/Navbar';
+import { candidatesApi, interviewsApi, jobsApi, applicationsApi, aiApi } from '@/services/api';
+import { useAuth } from '@/context/AuthContext';
 
 const ApplicantDashboard: React.FC = () => {
   const navigate = useNavigate();
+  const { user } = useAuth();
 
-  const mockData = {
-    profile: {
-      completeness: 85,
-      name: 'John Smith',
-      title: 'Frontend Developer',
-      location: 'Dubai, UAE',
-      email: 'john.smith@email.com',
-      phone: '+971 50 123 4567'
-    },
-    applications: {
-      total: 12,
-      pending: 5,
-      inReview: 4,
-      interviews: 2,
-      rejected: 1
-    },
-    recentApplications: [
-      {
-        id: 1,
-        jobTitle: 'Senior Frontend Developer',
-        company: 'TechCorp Solutions',
-        status: 'Interview Scheduled',
-        appliedDate: '2025-01-10',
-        nextStep: 'Technical Interview on Jan 15, 2025'
-      },
-      {
-        id: 2,
-        jobTitle: 'React Developer',
-        company: 'Innovation Labs',
-        status: 'Assessment Pending',
-        appliedDate: '2025-01-08',
-        nextStep: 'Complete technical assessment'
-      },
-      {
-        id: 3,
-        jobTitle: 'UI/UX Developer',
-        company: 'Creative Agency',
-        status: 'Under Review',
-        appliedDate: '2025-01-05',
-        nextStep: 'Awaiting HR feedback'
+  const [isLoading, setIsLoading] = React.useState(true);
+  const [dashboardData, setDashboardData] = React.useState<any>(null);
+  const [recommendations, setRecommendations] = React.useState<any[]>([]);
+  const [recentApplications, setRecentApplications] = React.useState<any[]>([]);
+
+  // Fetch real recommendations and applications
+  React.useEffect(() => {
+    const fetchData = async () => {
+      try {
+        setIsLoading(true);
+
+        // Fetch Real Dashboard Data (Stats & Completeness)
+        const dashboardResult = await aiApi.getApplicantDashboard();
+        if (dashboardResult.isSuccess && dashboardResult.dashboard) {
+          setDashboardData(dashboardResult.dashboard);
+          // Set recent applications from dashboard if available
+          if (dashboardResult.dashboard.recentApplications?.length > 0) {
+            setRecentApplications(dashboardResult.dashboard.recentApplications);
+          }
+        }
+
+        // Fetch Recommendations (Analysis > 50%)
+        const analysisResult = await candidatesApi.getMyAnalysis({
+          pageSize: 10,
+          excludeApplied: true
+        });
+        if (analysisResult.isSuccess && analysisResult.data) {
+          const highMatchJobs = analysisResult.data.items
+            .filter(item => item.rating > 50)
+            .map(item => ({
+              id: `analysis-${item.id}`,
+              title: item.jobTitle,
+              company: 'Hyrme Company',
+              match: item.rating,
+              salary: 'Compatible',
+              location: 'Remote',
+              jobId: item.jobId
+            }));
+          setRecommendations(highMatchJobs);
+        }
+
+        // If dashboard didn't have applications, try falling back to specific calls
+        if (!dashboardResult.dashboard?.recentApplications?.length) {
+          const applicationsResult = await applicationsApi.getMyApplications({ pageSize: 5 });
+          if (applicationsResult.isSuccess && applicationsResult.data) {
+            const apps = applicationsResult.data.items.map(app => ({
+              id: `app-${app.id}`,
+              jobId: app.jobId,
+              jobTitle: app.jobTitle,
+              company: app.companyName,
+              status: app.status,
+              appliedDate: app.appliedDate,
+              nextStep: app.nextStep || 'Awaiting Update'
+            }));
+            setRecentApplications(apps);
+          }
+        }
+
+      } catch (err) {
+        console.error('Failed to fetch dashboard data:', err);
+      } finally {
+        setIsLoading(false);
       }
-    ],
-    recommendations: [
-      {
-        id: 1,
-        title: 'Full Stack Developer',
-        company: 'Digital Solutions',
-        match: 95,
-        salary: 'AED 18,000 - 25,000',
-        location: 'Dubai, UAE'
-      },
-      {
-        id: 2,
-        title: 'React Native Developer',
-        company: 'Mobile First Co.',
-        match: 88,
-        salary: 'AED 15,000 - 20,000',
-        location: 'Remote'
-      },
-      {
-        id: 3,
-        title: 'Frontend Team Lead',
-        company: 'Enterprise Corp',
-        match: 82,
-        salary: 'AED 22,000 - 30,000',
-        location: 'Abu Dhabi, UAE'
-      }
-    ],
-    upcomingEvents: [
-      {
-        id: 1,
-        type: 'Interview',
-        title: 'Technical Interview - TechCorp Solutions',
-        date: '2025-01-15',
-        time: '10:00 AM'
-      },
-      {
-        id: 2,
-        type: 'Assessment',
-        title: 'Complete Assessment - Innovation Labs',
-        date: '2025-01-17',
-        time: 'Due by 6:00 PM'
-      }
-    ],
-    stats: {
-      profileViews: 156,
-      applicationRate: 75,
-      responseRate: 60
-    }
-  };
+    };
+
+    fetchData();
+  }, []);
 
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'Interview Scheduled': return 'bg-primary text-primary-foreground';
-      case 'Assessment Pending': return 'bg-warning text-warning-foreground';
-      case 'Under Review': return 'bg-secondary text-secondary-foreground';
+      case 'Assessment Pending':
+      case 'Pending': return 'bg-warning text-warning-foreground';
+      case 'Under Review':
+      case 'In Review': return 'bg-secondary text-secondary-foreground';
+      case 'Applied': return 'bg-blue-500 text-white';
       case 'Rejected': return 'bg-destructive text-destructive-foreground';
       default: return 'bg-muted text-muted-foreground';
     }
@@ -141,7 +124,7 @@ const ApplicantDashboard: React.FC = () => {
         <header className="mb-8">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-3xl font-bold text-foreground">Welcome back, {mockData.profile.name}!</h1>
+              <h1 className="text-3xl font-bold text-foreground">Welcome back, {user?.name || 'Applicant'}!</h1>
               <p className="text-muted-foreground mt-2">Here's an overview of your job search progress</p>
             </div>
             <div className="flex gap-3">
@@ -181,19 +164,19 @@ const ApplicantDashboard: React.FC = () => {
               <CardContent>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
                   <div className="text-center p-4 border rounded-lg">
-                    <div className="text-2xl font-bold text-primary">{mockData.applications.total}</div>
+                    <div className="text-2xl font-bold text-primary">{dashboardData?.applications?.total || 0}</div>
                     <div className="text-sm text-muted-foreground">Total Applications</div>
                   </div>
                   <div className="text-center p-4 border rounded-lg">
-                    <div className="text-2xl font-bold text-warning">{mockData.applications.pending}</div>
+                    <div className="text-2xl font-bold text-warning">{dashboardData?.applications?.pending || 0}</div>
                     <div className="text-sm text-muted-foreground">Pending</div>
                   </div>
                   <div className="text-center p-4 border rounded-lg">
-                    <div className="text-2xl font-bold text-secondary">{mockData.applications.inReview}</div>
+                    <div className="text-2xl font-bold text-secondary">{dashboardData?.applications?.inReview || 0}</div>
                     <div className="text-sm text-muted-foreground">In Review</div>
                   </div>
                   <div className="text-center p-4 border rounded-lg">
-                    <div className="text-2xl font-bold text-success">{mockData.applications.interviews}</div>
+                    <div className="text-2xl font-bold text-success">{dashboardData?.applications?.interviews || 0}</div>
                     <div className="text-sm text-muted-foreground">Interviews</div>
                   </div>
                 </div>
@@ -216,25 +199,37 @@ const ApplicantDashboard: React.FC = () => {
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
-                  {mockData.recentApplications.map((app) => (
+
+                  {recentApplications.map((app) => (
                     <div key={app.id} className="flex items-center justify-between p-4 border rounded-lg hover:bg-muted/50 transition-colors">
                       <div className="flex-1">
                         <h4 className="font-semibold text-foreground">{app.jobTitle}</h4>
                         <p className="text-sm text-muted-foreground">{app.company}</p>
-                        <p className="text-xs text-muted-foreground mt-1">Applied on {new Date(app.appliedDate).toLocaleDateString()}</p>
+                        <p className="text-xs text-muted-foreground mt-1">Activity: {new Date(app.appliedDate).toLocaleDateString()}</p>
                         <p className="text-sm text-primary mt-1">{app.nextStep}</p>
                       </div>
                       <div className="flex items-center gap-3">
                         <Badge className={getStatusColor(app.status)}>
                           {app.status}
                         </Badge>
-                        <Button variant="outline" size="sm">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => {
+                            if (app.type === 'interview') {
+                              navigate(`/interview/${app.originalId}`);
+                            } else if (app.jobId) {
+                              navigate(`/job/${app.jobId}`);
+                            }
+                          }}
+                        >
                           <Eye className="h-4 w-4 mr-1" />
                           View
                         </Button>
                       </div>
                     </div>
                   ))}
+
                 </div>
               </CardContent>
             </Card>
@@ -250,33 +245,47 @@ const ApplicantDashboard: React.FC = () => {
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
-                  {mockData.recommendations.map((job) => (
-                    <div key={job.id} className="flex items-center justify-between p-4 border rounded-lg hover:bg-muted/50 transition-colors">
-                      <div className="flex-1">
-                        <div className="flex items-center gap-2 mb-1">
-                          <h4 className="font-semibold text-foreground">{job.title}</h4>
-                          <div className="flex items-center gap-1">
-                            <Star className={`h-4 w-4 ${getMatchColor(job.match)}`} />
-                            <span className={`text-sm font-medium ${getMatchColor(job.match)}`}>
-                              {job.match}% match
-                            </span>
+                  {recommendations.length > 0 ? (
+                    recommendations.map((job) => (
+                      <div key={job.id} className="flex items-center justify-between p-4 border rounded-lg hover:bg-muted/50 transition-colors">
+                        <div className="flex-1">
+                          <div className="flex items-center gap-2 mb-1">
+                            <h4 className="font-semibold text-foreground">{job.title}</h4>
+                            <div className="flex items-center gap-1">
+                              <Star className={`h-4 w-4 ${getMatchColor(job.match)}`} />
+                              <span className={`text-sm font-medium ${getMatchColor(job.match)}`}>
+                                {job.match}% match
+                              </span>
+                            </div>
                           </div>
+                          <p className="text-sm text-muted-foreground">{job.company}</p>
+                          <p className="text-sm text-primary">{job.salary}</p>
+                          <p className="text-xs text-muted-foreground">{job.location}</p>
                         </div>
-                        <p className="text-sm text-muted-foreground">{job.company}</p>
-                        <p className="text-sm text-primary">{job.salary}</p>
-                        <p className="text-xs text-muted-foreground">{job.location}</p>
+                        <div className="flex gap-2">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => navigate(`/job/${job.jobId}`)}
+                          >
+                            <Eye className="h-4 w-4 mr-1" />
+                            View
+                          </Button>
+                          <Button
+                            size="sm"
+                            className="bg-gradient-primary"
+                            onClick={() => navigate(`/job/${job.jobId}`)}
+                          >
+                            Apply
+                          </Button>
+                        </div>
                       </div>
-                      <div className="flex gap-2">
-                        <Button variant="outline" size="sm">
-                          <Eye className="h-4 w-4 mr-1" />
-                          View
-                        </Button>
-                        <Button size="sm" className="bg-gradient-primary">
-                          Apply
-                        </Button>
-                      </div>
+                    ))
+                  ) : (
+                    <div className="text-center py-6 text-muted-foreground">
+                      No high-match jobs found (&gt;50%).
                     </div>
-                  ))}
+                  )}
                 </div>
                 <Button
                   variant="outline"
@@ -306,30 +315,26 @@ const ApplicantDashboard: React.FC = () => {
                   <div>
                     <div className="flex justify-between items-center mb-2">
                       <span className="text-sm text-muted-foreground">Profile Strength</span>
-                      <span className="text-sm font-semibold">{mockData.profile.completeness}%</span>
+                      <span className="text-sm font-semibold">{dashboardData?.profile?.completeness || 0}%</span>
                     </div>
-                    <Progress value={mockData.profile.completeness} className="h-2" />
+                    <Progress value={dashboardData?.profile?.completeness || 0} className="h-2" />
                   </div>
 
                   <div className="text-sm text-muted-foreground">
                     <p className="mb-2">Complete your profile to get better job matches:</p>
                     <ul className="space-y-1">
-                      <li className="flex items-center gap-2">
-                        <CheckCircle className="h-3 w-3 text-success" />
-                        <span>Basic Information ✓</span>
-                      </li>
-                      <li className="flex items-center gap-2">
-                        <CheckCircle className="h-3 w-3 text-success" />
-                        <span>Work Experience ✓</span>
-                      </li>
-                      <li className="flex items-center gap-2">
-                        <AlertCircle className="h-3 w-3 text-warning" />
-                        <span>Skills Assessment</span>
-                      </li>
-                      <li className="flex items-center gap-2">
-                        <AlertCircle className="h-3 w-3 text-warning" />
-                        <span>Portfolio Upload</span>
-                      </li>
+                      {dashboardData?.profile?.checklist?.map((item: any, index: number) => (
+                        <li key={index} className="flex items-center gap-2">
+                          {item.isCompleted ? (
+                            <CheckCircle className="h-3 w-3 text-success" />
+                          ) : (
+                            <AlertCircle className={`h-3 w-3 text-${item.severity || 'warning'}`} />
+                          )}
+                          <span>{item.label} {item.isCompleted ? '✓' : ''}</span>
+                        </li>
+                      )) || (
+                          <p>Loading checklist...</p>
+                        )}
                     </ul>
                   </div>
 
@@ -354,23 +359,9 @@ const ApplicantDashboard: React.FC = () => {
               </CardHeader>
               <CardContent>
                 <div className="space-y-3">
-                  {mockData.upcomingEvents.map((event) => (
-                    <div key={event.id} className="p-3 border rounded-lg">
-                      <div className="flex items-center gap-2 mb-2">
-                        <Badge variant="outline">{event.type}</Badge>
-                        <span className="text-xs text-muted-foreground">
-                          {new Date(event.date).toLocaleDateString()} at {event.time}
-                        </span>
-                      </div>
-                      <p className="text-sm font-medium">{event.title}</p>
-                    </div>
-                  ))}
-
-                  {mockData.upcomingEvents.length === 0 && (
-                    <div className="text-center py-4">
-                      <p className="text-sm text-muted-foreground">No upcoming events</p>
-                    </div>
-                  )}
+                  <div className="text-center py-4">
+                    <p className="text-sm text-muted-foreground">Feature coming soon: Sync with your calendar</p>
+                  </div>
                 </div>
 
                 <Button
@@ -395,15 +386,15 @@ const ApplicantDashboard: React.FC = () => {
                 <div className="space-y-4">
                   <div className="flex justify-between items-center">
                     <span className="text-sm text-muted-foreground">Profile Views</span>
-                    <span className="font-semibold text-primary">{mockData.stats.profileViews}</span>
+                    <span className="font-semibold text-primary">0</span>
                   </div>
                   <div className="flex justify-between items-center">
                     <span className="text-sm text-muted-foreground">Application Rate</span>
-                    <span className="font-semibold">{mockData.stats.applicationRate}%</span>
+                    <span className="font-semibold">0%</span>
                   </div>
                   <div className="flex justify-between items-center">
                     <span className="text-sm text-muted-foreground">Response Rate</span>
-                    <span className="font-semibold">{mockData.stats.responseRate}%</span>
+                    <span className="font-semibold">0%</span>
                   </div>
                 </div>
 

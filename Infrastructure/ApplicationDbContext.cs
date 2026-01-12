@@ -97,6 +97,26 @@ public class ApplicationDbContext : ApiAuthorizationDbContext<ApplicationUser>
             .OnDelete(DeleteBehavior.Restrict); // Or SetNull/Cascade depending on requirement
 
 
+        // JobApplication Relationships
+        modelBuilder.Entity<JobApplication>()
+            .HasOne(ja => ja.Job)
+            .WithMany()
+            .HasForeignKey(ja => ja.JobId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<JobApplication>()
+            .HasOne(ja => ja.Candidate)
+            .WithMany()
+            .HasForeignKey(ja => ja.CandidateId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+
+        modelBuilder.Entity<ActivityLog>()
+            .HasOne(a => a.User)
+            .WithMany()
+            .HasForeignKey(a => a.UserId)
+            .OnDelete(DeleteBehavior.SetNull);
+
         base.OnModelCreating(modelBuilder);
     }
     
@@ -129,7 +149,17 @@ public class ApplicationDbContext : ApiAuthorizationDbContext<ApplicationUser>
     public DbSet<Interviewer> Interviewers { get; set; }
     public DbSet<InterviewAnalysis> InterviewAnalyses { get; set; }
     public DbSet<InterviewFrameAnalysis> InterviewFrameAnalyses { get; set; }
+    public DbSet<JobApplication> JobApplications { get; set; }
+    public DbSet<SystemSetting> SystemSettings { get; set; }
     public DbSet<Company> Companies { get; set; }
+    public DbSet<CandidateExperience> CandidateExperiences { get; set; }
+    public DbSet<CandidateEducation> CandidateEducations { get; set; }
+    public DbSet<CandidateSkill> CandidateSkills { get; set; }
+    public DbSet<CandidateCertificate> CandidateCertificates { get; set; }
+    public DbSet<ActivityLog> ActivityLogs { get; set; }
+    public DbSet<Notification> Notifications { get; set; }
+
+
 
 
 }

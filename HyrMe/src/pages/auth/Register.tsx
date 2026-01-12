@@ -6,6 +6,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Loader2 } from 'lucide-react';
+import { isValidEmail, cn } from '@/lib/utils';
+import { PhoneInput } from '@/components/ui/phone-input';
+import { validatePhoneNumber, COUNTRIES } from '@/lib/phone-utils';
 
 const Register: React.FC = () => {
     const navigate = useNavigate();
@@ -19,12 +22,16 @@ const Register: React.FC = () => {
     });
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState('');
+    const [validationErrors, setValidationErrors] = useState<{ email?: string; phoneNumber?: string }>({});
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         setFormData({
             ...formData,
             [e.target.id]: e.target.value
         });
+        if (validationErrors[e.target.id as keyof typeof validationErrors]) {
+            setValidationErrors(prev => ({ ...prev, [e.target.id]: undefined }));
+        }
     };
 
     const handleSubmit = async (e: React.FormEvent) => {
@@ -35,6 +42,27 @@ const Register: React.FC = () => {
             setError('Passwords do not match');
             return;
         }
+
+        const vErrors: { email?: string; phoneNumber?: string } = {};
+        if (!isValidEmail(formData.email)) {
+            vErrors.email = "Please enter a valid email address.";
+        }
+        if (formData.phoneNumber) {
+            const country = COUNTRIES.find((c) => formData.phoneNumber.startsWith(c.dialCode));
+            if (country) {
+                if (!validatePhoneNumber(formData.phoneNumber, country)) {
+                    vErrors.phoneNumber = `Invalid ${country.name} phone number format.`;
+                }
+            } else {
+                vErrors.phoneNumber = "Please enter a valid phone number.";
+            }
+        }
+
+        if (Object.keys(vErrors).length > 0) {
+            setValidationErrors(vErrors);
+            return;
+        }
+        setValidationErrors({});
 
         setIsLoading(true);
         try {
@@ -51,12 +79,7 @@ const Register: React.FC = () => {
             if (user && user.roles) {
                 const roles = Array.isArray(user.roles) ? user.roles : [user.roles];
                 if (roles.includes('Admin') || roles.includes('HR')) {
-                    // Check if user has a company (this logic might need backend support in login response)
-                    // For now, if they just registered as Admin/HR, assume they need to create a company
-                    // Or we could ask during registration. 
-                    // Let's assume for this flow, all new registrations via this form are potentially new companies
-                    // unless they were invited (which uses a different flow).
-                    navigate('/register-company');
+                    navigate('/admin');
                     return;
                 }
             }
@@ -96,20 +119,35 @@ const Register: React.FC = () => {
                                 id="email"
                                 type="email"
                                 placeholder="m@example.com"
+                                className={cn(validationErrors.email && "border-destructive focus-visible:ring-destructive")}
                                 value={formData.email}
                                 onChange={handleChange}
                                 required
                             />
+                            {validationErrors.email && <p className="text-xs text-destructive mt-1">{validationErrors.email}</p>}
                         </div>
                         <div className="space-y-2">
                             <Label htmlFor="phoneNumber">Phone Number</Label>
-                            <Input
-                                id="phoneNumber"
-                                type="tel"
-                                placeholder="+1234567890"
+                            <PhoneInput
                                 value={formData.phoneNumber}
-                                onChange={handleChange}
+                                onChange={(value, isValid) => {
+                                    setFormData(prev => ({ ...prev, phoneNumber: value }));
+                                    if (!isValid && value) {
+                                        // We can optionally set a specific error immediately or wait for submit
+                                        // For now, let's clear the error if it becomes valid or user is typing
+                                        if (validationErrors.phoneNumber) {
+                                            setValidationErrors(prev => ({ ...prev, phoneNumber: undefined }));
+                                        }
+                                    }
+                                    // Store validity to check on submit? 
+                                    // Actually, we should probably validate the final value using the utility on submit
+                                    // or trust the 'isValid' flag if we store it.
+                                    // For simplicity in this refactor, let's just update the value.
+                                    // The existing submit validation calls 'isValidPhone' which we will need to update or replace.
+                                }}
+                                error={!!validationErrors.phoneNumber}
                             />
+                            {validationErrors.phoneNumber && <p className="text-xs text-destructive mt-1">{validationErrors.phoneNumber}</p>}
                         </div>
                         <div className="space-y-2">
                             <Label htmlFor="password">Password</Label>

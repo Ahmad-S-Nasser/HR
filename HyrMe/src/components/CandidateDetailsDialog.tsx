@@ -23,7 +23,8 @@ import {
 } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { candidatesApi } from '@/services/api/candidatesApi';
-import { Loader2 } from 'lucide-react';
+import { toast } from 'sonner';
+import { Download, Loader2 } from 'lucide-react';
 
 interface CandidateDetailsDialogProps {
     open: boolean;
@@ -38,6 +39,8 @@ const CandidateDetailsDialog: React.FC<CandidateDetailsDialogProps> = ({
     candidateId,
     onScheduleInterview
 }) => {
+    const [isDownloading, setIsDownloading] = React.useState(false);
+
     const { data, isLoading, error } = useQuery({
         queryKey: ['candidateDetails', candidateId],
         queryFn: () => candidatesApi.getCandidateDetails(candidateId),
@@ -45,6 +48,31 @@ const CandidateDetailsDialog: React.FC<CandidateDetailsDialogProps> = ({
     });
 
     const candidate = data?.data;
+
+    const handleDownloadCv = async () => {
+        if (!candidateId) return;
+        try {
+            setIsDownloading(true);
+            const result = await candidatesApi.downloadCv(candidateId);
+            if (result.isSuccess && result.data?.cvUrl) {
+                const link = document.createElement('a');
+                link.href = result.data.cvUrl;
+                link.target = '_blank';
+                link.download = result.data.fileName || 'cv.pdf';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                toast.success('CV download started');
+            } else {
+                toast.error(result.errors?.[0] || 'Failed to download CV');
+            }
+        } catch (error: any) {
+            const serverError = error.response?.data?.errors?.[0];
+            toast.error(serverError || error.message || 'Failed to download CV');
+        } finally {
+            setIsDownloading(false);
+        }
+    };
 
     const getMatchColor = (match: string) => {
         const matchValue = parseFloat(match?.replace('%', '') || '0');
@@ -103,8 +131,8 @@ const CandidateDetailsDialog: React.FC<CandidateDetailsDialogProps> = ({
                             </div>
                             <div className="text-right">
                                 <div className="text-4xl font-bold text-primary">
-                                    {candidate.rating}
-                                    <span className="text-lg text-muted-foreground">/100</span>
+                                    {(candidate.rating || 0).toFixed(1)}
+                                    <span className="text-lg text-muted-foreground">/10</span>
                                 </div>
                                 <Badge className={`mt-2 ${getMatchColor(candidate.match)}`}>
                                     {candidate.match} Match
@@ -153,7 +181,9 @@ const CandidateDetailsDialog: React.FC<CandidateDetailsDialogProps> = ({
                                     AI Justification
                                 </h3>
                                 <div className="bg-muted p-4 rounded-lg">
-                                    <p className="text-sm leading-relaxed">{candidate.cv.parsedAnalysis.justification}</p>
+                                    <p className="text-sm leading-relaxed">
+                                        {candidate.cv?.parsedAnalysis?.justification || candidate.cv?.response}
+                                    </p>
                                 </div>
                             </div>
                         )}
@@ -204,14 +234,14 @@ const CandidateDetailsDialog: React.FC<CandidateDetailsDialogProps> = ({
                         </div>
 
                         {/* Experience by Domain */}
-                        {candidate.cv?.parsedAnalysis?.experienceByDomain && (
+                        {(candidate.cv?.parsedAnalysis?.experienceByDomain || candidate.cv?.parsedAnalysis?.experience_by_domain) && (
                             <div>
                                 <h3 className="font-semibold text-lg mb-3 flex items-center gap-2">
                                     <FileText className="h-5 w-5" />
                                     Experience Breakdown
                                 </h3>
                                 <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                                    {Object.entries(candidate.cv.parsedAnalysis.experienceByDomain).map(([domain, years]) => (
+                                    {Object.entries(candidate.cv.parsedAnalysis.experienceByDomain || candidate.cv.parsedAnalysis.experience_by_domain).map(([domain, years]) => (
                                         <div key={domain} className="bg-muted p-3 rounded-lg">
                                             <p className="text-xs text-muted-foreground capitalize">{domain}</p>
                                             <p className="font-semibold">{years as string}</p>
@@ -246,7 +276,7 @@ const CandidateDetailsDialog: React.FC<CandidateDetailsDialogProps> = ({
 
                         {/* CV File Info */}
                         {candidate.cv?.fileName && (
-                            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 flex items-center justify-between">
                                 <div className="flex items-center gap-2 text-blue-900">
                                     <FileText className="h-5 w-5" />
                                     <div>
@@ -254,6 +284,20 @@ const CandidateDetailsDialog: React.FC<CandidateDetailsDialogProps> = ({
                                         <p className="text-xs">{candidate.cv.fileName}</p>
                                     </div>
                                 </div>
+                                <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    className="text-blue-600 hover:text-blue-800 hover:bg-blue-100"
+                                    onClick={handleDownloadCv}
+                                    disabled={isDownloading}
+                                >
+                                    {isDownloading ? (
+                                        <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                                    ) : (
+                                        <Download className="h-4 w-4 mr-2" />
+                                    )}
+                                    Download
+                                </Button>
                             </div>
                         )}
 

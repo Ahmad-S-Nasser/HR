@@ -13,6 +13,7 @@ interface AuthContextType {
     register: (data: RegisterRequest) => Promise<UserInfo | null>;
     logout: () => void;
     hasRole: (role: string) => boolean;
+    refreshUser: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -99,6 +100,23 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         return user.roles === role;
     };
 
+    const refreshUser = async () => {
+        try {
+            const result = await authApi.getUserInfo();
+            if (result.isSuccess && result.userInfo) {
+                // Merge info from token with info from database if necessary, 
+                // but usually the token is the source of truth for basic session info.
+                // However, for profile updates, we want the live data.
+                setUser(prevUser => ({
+                    ...prevUser,
+                    ...result.userInfo
+                }));
+            }
+        } catch (error) {
+            console.error('Refresh user error:', error);
+        }
+    };
+
     return (
         <AuthContext.Provider value={{
             user,
@@ -108,7 +126,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             login,
             register,
             logout,
-            hasRole
+            hasRole,
+            refreshUser
         }}>
             {children}
         </AuthContext.Provider>

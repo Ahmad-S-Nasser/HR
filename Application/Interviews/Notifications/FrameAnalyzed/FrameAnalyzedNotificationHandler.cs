@@ -30,11 +30,12 @@ public class FrameAnalyzedNotificationHandler : INotificationHandler<FrameAnalyz
             notification.AnalysisResult.AttentionScore);
 
         // Broadcast to interview-specific SignalR room
-        var roomName = $"interview_{notification.InterviewId}";
+        var roomName = $"Interview_{notification.InterviewId}";
         
         await _signalRService.BroadcastToGroupAsync(
+            "InterviewAnalyticsHub",
             roomName,
-            "ReceiveAnalysis",
+            "ReceiveAnalytics",
             notification.AnalysisResult,
             cancellationToken);
     }

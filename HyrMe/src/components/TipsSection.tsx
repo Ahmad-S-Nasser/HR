@@ -1,4 +1,5 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Lightbulb, UserCheck, Target, TrendingUp, ExternalLink } from 'lucide-react';
@@ -10,6 +11,7 @@ interface Tip {
 }
 
 const TipsSection: React.FC = () => {
+  const navigate = useNavigate();
   const tips: Tip[] = [
     {
       icon: <UserCheck className="w-6 h-6" />,
@@ -74,7 +76,7 @@ const TipsSection: React.FC = () => {
             <p className="text-muted-foreground mb-6 max-w-md">
               Visit our comprehensive help center for detailed guides, FAQs, and support resources.
             </p>
-            <Button variant="accent" size="lg">
+            <Button variant="accent" size="lg" onClick={() => navigate('/help')}>
               Help Center & FAQ
               <ExternalLink className="ml-2 w-4 h-4" />
             </Button>

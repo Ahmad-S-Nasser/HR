@@ -10,6 +10,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Users, Plus, MoreHorizontal, UserCheck, UserX, RotateCcw, Trash2, Mail } from 'lucide-react';
+import { isValidEmail, cn } from '@/lib/utils';
 
 interface HRAccount {
   id: string;
@@ -32,7 +33,7 @@ const HRAccountManagement: React.FC = () => {
   const fetchUsers = async () => {
     try {
       setLoading(true);
-      const result = await import('@/services/api/companiesApi').then(m => m.companiesApi.getCompanyUsers());
+      const result = await import('@/services/api/companiesApi').then(m => m.companiesApi.getCompanyUsers('HR'));
       if (result && result.isSuccess && Array.isArray(result.data)) {
         setHrAccounts(result.data.map((u: any) => ({
           id: u.id,
@@ -58,8 +59,15 @@ const HRAccountManagement: React.FC = () => {
   });
 
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
+  const [validationErrors, setValidationErrors] = useState<{ email?: string }>({});
 
   const handleAddHrAccount = async () => {
+    if (!isValidEmail(newHrAccount.email)) {
+      setValidationErrors({ email: "Please enter a valid email address." });
+      return;
+    }
+    setValidationErrors({});
+
     if (newHrAccount.name && newHrAccount.email && newHrAccount.role) {
       try {
         await import('@/services/api/companiesApi').then(m => m.companiesApi.inviteUser({
@@ -137,10 +145,15 @@ const HRAccountManagement: React.FC = () => {
                 <Input
                   id="email"
                   type="email"
+                  className={cn(validationErrors.email && "border-destructive focus-visible:ring-destructive")}
                   value={newHrAccount.email}
-                  onChange={(e) => setNewHrAccount({ ...newHrAccount, email: e.target.value })}
+                  onChange={(e) => {
+                    setNewHrAccount({ ...newHrAccount, email: e.target.value });
+                    if (validationErrors.email) setValidationErrors({});
+                  }}
                   placeholder="Enter email address"
                 />
+                {validationErrors.email && <p className="text-xs text-destructive mt-1">{validationErrors.email}</p>}
               </div>
               <div className="space-y-2">
                 <Label htmlFor="role">Role</Label>

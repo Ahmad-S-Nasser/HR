@@ -16,10 +16,14 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import { toast } from 'sonner';
 
+import { useNotifications } from '@/hooks/useNotifications';
+
 const Navbar: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { isAuthenticated, logout } = useAuth();
+  const { isAuthenticated, logout, hasRole, user } = useAuth();
+  const { unreadCount } = useNotifications();
+  const isCandidate = hasRole('Candidate');
 
   const isActive = (path: string) => {
     if (path === '/') return location.pathname === '/';
@@ -45,88 +49,117 @@ const Navbar: React.FC = () => {
     { path: '/jobs', label: 'Find Jobs', icon: Search },
     { path: '/dashboard', label: 'Dashboard', icon: BarChart3, protected: true },
     { path: '/applications', label: 'My Applications', icon: FileText, protected: true },
-    { path: '/notifications', label: 'Notifications', icon: Bell, badge: 3, protected: true }
+    { path: '/notifications', label: 'Notifications', icon: Bell, badge: unreadCount, protected: true }
   ];
 
   return (
-    <nav className="bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-b sticky top-0 z-50">
-      <div className="max-w-7xl mx-auto px-6">
-        <div className="flex items-center justify-between h-16">
+    <nav className="bg-background/80 backdrop-blur-md sticky top-0 z-50 w-full border-b border-border/40">
+      <div className="container mx-auto px-4 md:px-8">
+        <div className="flex items-center justify-between h-16 md:h-20">
 
-          {/* Logo */}
+          {/* Logo Section */}
           <div
-            className="flex items-center gap-3 cursor-pointer"
+            className="flex items-center gap-2.5 group cursor-pointer"
             onClick={() => navigate('/')}
           >
-            <img
-              src="/lovable-uploads/00fdb391-732a-47d0-b1aa-cf4f4ec6c384.png"
-              alt="Hyrme Logo"
-              className="h-8 w-8"
-            />
-            <span className="font-bold text-xl text-foreground">Hyrme</span>
+            <div className="p-1.5 rounded-xl bg-primary/10 group-hover:bg-primary/20 transition-colors">
+              <img
+                src="/lovable-upload/00fdb391-732a-47d0-b1aa-cf4f4ec6c384.png"
+                alt="Hyrme Logo"
+                className="h-7 w-7 md:h-8 md:w-8 object-contain"
+              />
+            </div>
+            <span className="font-bold text-xl md:text-2xl tracking-tight text-foreground">
+              Hyrme
+            </span>
           </div>
 
-          {/* Navigation Links */}
-          <div className="hidden md:flex items-center space-x-1">
+          {/* Desktop Navigation */}
+          <div className="hidden lg:flex items-center space-x-1">
             {navItems.map((item) => (
               <Button
                 key={item.path}
-                variant={isActive(item.path) ? "default" : "ghost"}
+                variant="ghost"
                 size="sm"
                 onClick={() => item.protected ? handleProtectedNavigation(item.path) : navigate(item.path)}
-                className={`relative ${isActive(item.path)
-                  ? 'bg-primary text-primary-foreground'
-                  : 'hover:bg-muted'
+                className={`relative px-4 py-2 text-sm font-medium transition-all duration-200 group flex items-center gap-2 overflow-visible ${isActive(item.path)
+                  ? 'text-primary hover:text-primary hover:bg-transparent'
+                  : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
                   }`}
               >
-                <item.icon className="h-4 w-4 mr-2" />
+                <item.icon className={`h-4 w-4 transition-transform duration-200 ${isActive(item.path) ? 'scale-110' : 'group-hover:scale-110'}`} />
                 {item.label}
-                {item.badge && (
+                {isActive(item.path) && (
+                  <span className="absolute bottom-0 left-4 right-4 h-0.5 bg-primary rounded-full" />
+                )}
+                {isAuthenticated && item.badge !== undefined && item.badge > 0 && (
                   <Badge
                     variant="destructive"
-                    className="absolute -top-1 -right-1 h-5 w-5 p-0 text-xs"
+                    className="absolute -top-1.5 -right-1.5 h-4 w-4 flex items-center justify-center p-0 text-[10px] shadow-sm border-2 border-background animate-in zoom-in duration-200"
                   >
-                    {item.badge}
+                    {item.badge > 99 ? '99+' : item.badge}
                   </Badge>
                 )}
               </Button>
             ))}
           </div>
 
-          {/* User Actions */}
-          <div className="flex items-center gap-3">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => handleProtectedNavigation('/admin')}
-            >
-              Company Portal
-            </Button>
-
-            {isAuthenticated ? (
-              <>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => navigate('/settings')}
-                >
-                  <User className="h-4 w-4 mr-2" />
-                  Profile
-                </Button>
-
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={handleLogout}
-                >
-                  <LogOut className="h-4 w-4" />
-                </Button>
-              </>
-            ) : (
+          {/* Actions Section */}
+          <div className="flex items-center gap-3 md:gap-4">
+            {(!isAuthenticated || !isCandidate) && (
               <Button
                 variant="ghost"
                 size="sm"
+                onClick={() => handleProtectedNavigation('/admin')}
+                className="hidden sm:flex items-center gap-2 font-medium text-muted-foreground hover:text-primary hover:bg-primary/5 transition-all group"
+              >
+                <div className="p-1 rounded-md bg-muted group-hover:bg-primary/10 transition-colors">
+                  <Building2 className="h-4 w-4" />
+                </div>
+                Company Portal
+              </Button>
+            )}
+
+            <div className="h-8 w-px bg-border/60 mx-1 hidden md:block" />
+
+            {isAuthenticated ? (
+              <div className="flex items-center gap-1.5 md:gap-2">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => navigate('/profile')}
+                  className={`rounded-full px-3 md:px-4 flex items-center gap-2 h-10 ${isActive('/profile') ? 'bg-muted' : ''}`}
+                >
+                  <div className="h-7 w-7 rounded-full bg-gradient-to-tr from-primary/20 to-secondary/20 flex items-center justify-center text-primary border border-primary/10">
+                    <User className="h-4 w-4" />
+                  </div>
+                  <span className="hidden md:inline font-medium text-sm">{user?.name || 'Profile'}</span>
+                </Button>
+
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => navigate('/settings')}
+                  className={`h-10 w-10 rounded-full transition-colors ${isActive('/settings') ? 'bg-muted text-primary' : 'text-muted-foreground hover:text-foreground hover:bg-muted'}`}
+                  title="Settings"
+                >
+                  <Settings className="h-[18px] w-[18px]" />
+                </Button>
+
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={handleLogout}
+                  className="h-10 w-10 rounded-full text-muted-foreground hover:text-destructive hover:bg-destructive/5"
+                  title="Logout"
+                >
+                  <LogOut className="h-[18px] w-[18px]" />
+                </Button>
+              </div>
+            ) : (
+              <Button
                 onClick={() => navigate('/login')}
+                className="rounded-full px-6 font-semibold shadow-lg shadow-primary/20 hover:shadow-primary/30 active:scale-95 transition-all h-10"
               >
                 Login
               </Button>
@@ -149,18 +182,28 @@ const Navbar: React.FC = () => {
             >
               <div className="relative">
                 <item.icon className="h-4 w-4" />
-                {item.badge && (
+                {isAuthenticated && item.badge !== undefined && item.badge > 0 && (
                   <Badge
                     variant="destructive"
-                    className="absolute -top-1 -right-1 h-4 w-4 p-0 text-xs"
+                    className="absolute -top-2 -right-2 h-4 w-4 p-0 text-[10px] flex items-center justify-center border border-background animate-in zoom-in duration-200"
                   >
-                    {item.badge}
+                    {item.badge > 99 ? '99+' : item.badge}
                   </Badge>
                 )}
               </div>
               <span className="text-xs mt-1">{item.label}</span>
             </Button>
           ))}
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => navigate('/profile')}
+            className={`flex flex-col h-auto py-2 px-3 ${isActive('/profile') ? 'text-primary' : 'text-muted-foreground'
+              }`}
+          >
+            <User className="h-4 w-4" />
+            <span className="text-xs mt-1">Profile</span>
+          </Button>
           <Button
             variant="ghost"
             size="sm"

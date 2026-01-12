@@ -6,6 +6,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/context/AuthContext";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import Login from "@/pages/auth/Login";
+import ForgotPassword from "@/pages/auth/ForgotPassword";
 import Register from "@/pages/auth/Register";
 import CompanyRegistration from "@/pages/auth/CompanyRegistration";
 import Unauthorized from "@/pages/Unauthorized";
@@ -18,6 +19,8 @@ import Assessment from "./pages/Assessment";
 import Interview from "./pages/Interview";
 import Settings from "./pages/Settings";
 import NotFound from "./pages/NotFound";
+import HelpCenter from "./pages/HelpCenter";
+import Legal from "./pages/Legal";
 import AdminLayout from "./components/AdminLayout";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import AllVacancies from "./pages/admin/AllVacancies";
@@ -66,12 +69,15 @@ const App = () => (
             <Route path="/" element={<Index />} />
             <Route path="/welcome" element={<ApplicantHome />} />
             <Route path="/login" element={<Login />} />
+            <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/register" element={<Register />} />
             <Route path="/register-company" element={<CompanyRegistration />} />
             <Route path="/unauthorized" element={<Unauthorized />} />
             <Route path="/jobs" element={<JobSearch />} />
             <Route path="/job/:id" element={<JobDetails />} />
             <Route path="/careers/:id" element={<JobDetails />} /> {/* Public vacancy link */}
+            <Route path="/help" element={<HelpCenter />} />
+            <Route path="/legal" element={<Legal />} />
 
             {/* Protected Applicant Routes */}
             <Route element={<ProtectedRoute />}>

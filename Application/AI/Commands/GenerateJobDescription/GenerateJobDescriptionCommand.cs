@@ -9,6 +9,7 @@ using System.Text.Json.Serialization;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Net.Http.Json;
+using Microsoft.Extensions.Configuration;
 
 namespace Application.AI.Commands.GenerateJobDescription
 {
@@ -80,12 +81,16 @@ namespace Application.AI.Commands.GenerateJobDescription
     {
         private readonly HttpClient _httpClient;
         private readonly ApplicationDbContext _context;
+        private readonly IConfiguration _configuration;
 
-        public GenerateJobDescriptionCommandHandler(HttpClient httpClient, ApplicationDbContext context)
+        public GenerateJobDescriptionCommandHandler(HttpClient httpClient, ApplicationDbContext context, IConfiguration configuration)
         {
             _httpClient = httpClient;
             _context = context;
-            _httpClient.BaseAddress = new Uri("http://localhost:8000");
+            _configuration = configuration;
+            
+            var baseUrl = _configuration["AIService:JobDescriptionBaseUrl"] ?? "http://localhost:8000";
+            _httpClient.BaseAddress = new Uri(baseUrl);
         }
 
         public async Task<GenerateJobDescriptionCommandResult> Handle(GenerateJobDescriptionCommand request, CancellationToken cancellationToken)
@@ -93,6 +98,7 @@ namespace Application.AI.Commands.GenerateJobDescription
             try
             {
                 request.JdInput.Email = "t-hajar.alshafai@zewailcity.edu.eg";
+                //request.JdInput.Email = "hr@hxl.global";
                 var payload = new { jd_input = request.JdInput };
                 var response = await _httpClient.PostAsJsonAsync("/jd-only", payload, cancellationToken);
 

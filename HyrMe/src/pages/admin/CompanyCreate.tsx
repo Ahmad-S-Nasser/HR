@@ -10,6 +10,7 @@ import { Building2, MapPin, User, ArrowLeft, Save } from 'lucide-react';
 import { companiesApi } from '@/services/api/companiesApi';
 import { API_BASE_URL_EXPORT } from '@/services/api/apiClient';
 import { toast } from 'sonner';
+import { isValidEmail, isValidPhone, cn } from '@/lib/utils';
 
 const CompanyCreate: React.FC = () => {
     const navigate = useNavigate();
@@ -34,6 +35,7 @@ const CompanyCreate: React.FC = () => {
         userPassword: '',
         userPhoneNumber: ''
     });
+    const [validationErrors, setValidationErrors] = useState<{ userEmail?: string; userPhoneNumber?: string }>({});
 
     const handleInputChange = (field: string, value: string) => {
         setCompanyData(prev => ({ ...prev, [field]: value }));
@@ -61,6 +63,21 @@ const CompanyCreate: React.FC = () => {
             toast.error('Company name, user email, and password are required');
             return;
         }
+
+        const errors: { userEmail?: string; userPhoneNumber?: string } = {};
+        if (!isValidEmail(companyData.userEmail)) {
+            errors.userEmail = "Please enter a valid email address.";
+        }
+        if (companyData.userPhoneNumber && !isValidPhone(companyData.userPhoneNumber)) {
+            errors.userPhoneNumber = "Please enter a valid phone number.";
+        }
+
+        if (Object.keys(errors).length > 0) {
+            setValidationErrors(errors);
+            toast.error('Please fix the invalid fields before saving.');
+            return;
+        }
+        setValidationErrors({});
 
         try {
             setIsSaving(true);
@@ -273,10 +290,15 @@ const CompanyCreate: React.FC = () => {
                                 <Input
                                     id="userEmail"
                                     type="email"
+                                    className={cn(validationErrors.userEmail && "border-destructive focus-visible:ring-destructive")}
                                     value={companyData.userEmail}
-                                    onChange={(e) => handleInputChange('userEmail', e.target.value)}
+                                    onChange={(e) => {
+                                        handleInputChange('userEmail', e.target.value);
+                                        if (validationErrors.userEmail) setValidationErrors(prev => ({ ...prev, userEmail: undefined }));
+                                    }}
                                     placeholder="admin@company.com"
                                 />
+                                {validationErrors.userEmail && <p className="text-xs text-destructive mt-1">{validationErrors.userEmail}</p>}
                             </div>
 
                             <div className="space-y-2">
@@ -294,10 +316,15 @@ const CompanyCreate: React.FC = () => {
                                 <Label htmlFor="userPhoneNumber">Phone Number</Label>
                                 <Input
                                     id="userPhoneNumber"
+                                    className={cn(validationErrors.userPhoneNumber && "border-destructive focus-visible:ring-destructive")}
                                     value={companyData.userPhoneNumber}
-                                    onChange={(e) => handleInputChange('userPhoneNumber', e.target.value)}
+                                    onChange={(e) => {
+                                        handleInputChange('userPhoneNumber', e.target.value);
+                                        if (validationErrors.userPhoneNumber) setValidationErrors(prev => ({ ...prev, userPhoneNumber: undefined }));
+                                    }}
                                     placeholder="+1234567890"
                                 />
+                                {validationErrors.userPhoneNumber && <p className="text-xs text-destructive mt-1">{validationErrors.userPhoneNumber}</p>}
                             </div>
                         </div>
                     </CardContent>

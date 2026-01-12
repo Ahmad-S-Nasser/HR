@@ -16,9 +16,10 @@ builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(Assembly.Get
 builder.Services.AddSignalR();
 
 // Add HTTP Client for Python AI Service
+var pythonAIBaseUrl = builder.Configuration["PythonAI:BaseUrl"] ?? "http://localhost:8000";
 builder.Services.AddHttpClient<PythonAIService>(client =>
 {
-    client.BaseAddress = new Uri("http://localhost:8000");
+    client.BaseAddress = new Uri(pythonAIBaseUrl);
     client.Timeout = TimeSpan.FromSeconds(30);
 });
 
