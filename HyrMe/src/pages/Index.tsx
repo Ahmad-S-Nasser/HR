@@ -7,6 +7,9 @@ import Footer from '@/components/Footer';
 import Navbar from '@/components/Navbar';
 
 import { useAuth } from '@/context/AuthContext';
+import TopCandidates from '@/components/landing/TopCandidates';
+import TopCompanies from '@/components/landing/TopCompanies';
+import TopVacancies from '@/components/landing/TopVacancies';
 
 const Index: React.FC = () => {
   const { user } = useAuth();
@@ -14,29 +17,19 @@ const Index: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-background font-sans selection:bg-primary/20">
-      {/* SEO Meta Tags */}
-      <title>HireMeAI | The Future of Automated Recruitment</title>
-      <meta
-        name="description"
-        content="HireMeAI helps companies save 80% of hiring time with AI-automated sourcing, screening, and interviewing."
-      />
+      <LandingNavbar />
 
-      {/* Navbar */}
-      <Navbar />
+      <main>
+        <Hero />
+        <TopCompanies />
+        <Features />
+        <TopCandidates />
+        <TopVacancies />
+        <UseCases />
+        <ROICalculator />
+        <Pricing />
+      </main>
 
-      {/* Welcome Header */}
-      <WelcomeHeader applicantName={firstName} />
-
-      {/* Quick Action Cards */}
-      <ActionCards />
-
-      {/* Progress Tracker */}
-      <ProgressTracker />
-
-      {/* Tips & Guidance */}
-      <TipsSection />
-
-      {/* Footer */}
       <Footer />
     </div>
   );
