@@ -17,7 +17,7 @@ namespace API.Controllers
     [ApiExplorerSettings(GroupName = "Entity")]
     [Route("api/[controller]")]
     [ApiController]
-    
+    [Authorize]
     public class JobsController : ControllerBase
     {
         private readonly IMediator _mediator;
@@ -81,7 +81,7 @@ namespace API.Controllers
         /// <param name="query">The job ID.</param>
         /// <returns>Job details.</returns>
         [HttpGet("GetJob")]
-        [AllowAnonymous]
+        [Authorize]
         public async Task<ActionResult<BaseQueryResult<JobVM>>> GetJob([FromQuery]GetJobQuery query)
         {
             return await this.HandleCommandResult(_mediator.Send(query));

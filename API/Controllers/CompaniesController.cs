@@ -13,7 +13,6 @@ using Microsoft.AspNetCore.Mvc;
 namespace API.Controllers;
 
 [ApiExplorerSettings(GroupName = "Entity")]
-[Route("[controller]")]
 [Route("api/[controller]")]
 [ApiController]
 [Authorize]
@@ -26,13 +25,15 @@ public class CompaniesController : ControllerBase
         this._mediator = mediator;
     }
 
-    [HttpGet("GetCompany")]
-    public async Task<ActionResult<BaseQueryResult<CompanyDto>>> Get([FromQuery] Guid? id)
+    [HttpGet("{id}")]
+    [Authorize]
+    public async Task<ActionResult<BaseQueryResult<CompanyDto>>> Get([FromRoute] Guid id)
     {
         return await _mediator.Send(new GetCompanyQuery { Id = id });
     }
 
-    [HttpGet("GetAll")]
+    [HttpGet]
+    [AllowAnonymous]
     public async Task<ActionResult<BaseQueryResult<BasePaginatedList<CompanyListItemDto>>>> GetAll([FromQuery] GetCompaniesQuery query)
     {
         return await _mediator.Send(query);

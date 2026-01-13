@@ -27,6 +27,7 @@ namespace API.Controllers
         }
 
         [HttpGet("GetCandidates")]
+        [AllowAnonymous]
         public async Task<ActionResult<BaseQueryResult<BasePaginatedList<CandidateDto>>>> GetCandidates([FromQuery]GetCandidatesQuery query)
         {
             return await this.HandleCommandResult(_mediator.Send(query));
@@ -57,6 +58,7 @@ namespace API.Controllers
         }
 
         [HttpGet("{id}/details")]
+        [Authorize]
         public async Task<ActionResult<BaseQueryResult<CandidateDetailDto>>> GetCandidateDetails(Guid id)
         {
             var query = new GetCandidateDetailQuery(id);
@@ -76,6 +78,7 @@ namespace API.Controllers
         }
 
         [HttpGet("{id}/DownloadCv")]
+        [Authorize]
         public async Task<ActionResult<Application.Candidates.Queries.DownloadCv.DownloadCvQueryResult>> DownloadCandidateCv(Guid id)
         {
             return await this.HandleCommandResult(_mediator.Send(new Application.Candidates.Queries.DownloadCv.DownloadCvQuery(id)));

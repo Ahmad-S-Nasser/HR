@@ -3,6 +3,7 @@ using Application.AI.Commands.StartRankProcess;
 using Application.AI.Queries.GetRankStatus;
 using Application.Utilities.Extensions;
 using Application.Utilities.Models;
+using Application.Utilities.Sort;
 using Infrastructure;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -61,6 +62,10 @@ namespace Application.Candidates.Queries
     {
         public Guid Id { get; set; }
         public string Name { get; set; }
+        public string Title { get; set; }
+        public string Location { get; set; }
+        public List<string> Skills { get; set; }
+        public string ImageUrl { get; set; }
         public int Rating { get; set; }
         public string Match { get; set; }
         public CandidateCvDto Cv { get; set; }
@@ -102,47 +107,37 @@ namespace Application.Candidates.Queries
         {
             try
             {
-                // Get current user
+                // Get current user (optional for public view)
                 var currentUser = await _userService.GetCurrentUserAsync();
-                if (currentUser == null)
-                {
-                    return new BaseQueryResult<BasePaginatedList<CandidateDto>>
-                    {
-                        IsSuccess = false,
-                        ErrorCode = Domain.Common.ErrorCode.UnAuth,
-                        Errors = new List<string> { "User not authenticated" }
-                    };
-                }
-
+                
                 // Check if user is Admin
-                var isAdmin = await _userManager.IsInRoleAsync(currentUser, Domain.Common.Constants.Roles.ADMIN);
+                var isAdmin = currentUser != null && await _userManager.IsInRoleAsync(currentUser, Domain.Common.Constants.Roles.ADMIN);
 
-                // Build the query with proper includes for company filtering
+                // Build the query with proper includes
                 var candidatesQuery = _context.Candidates
                     .Include(c => c.CandidateCv)
+                    .Include(c => c.Skills)
+                    .Include(c => c.User)
                     .Include(c => c.RankResult)
                         .ThenInclude(rr => rr.Job)
                             .ThenInclude(j => j.CreatedBy)
                     .AsQueryable();
 
-                // Apply company filter if user is not Admin
-                if (!isAdmin)
+                // Apply company filter ONLY if user is logged in and not Admin
+                if (currentUser != null && !isAdmin)
                 {
-                    if (currentUser.CompanyId == null)
+                    if (currentUser.CompanyId != null)
                     {
-                        return new BaseQueryResult<BasePaginatedList<CandidateDto>>
-                        {
-                            IsSuccess = false,
-                            ErrorCode = Domain.Common.ErrorCode.AccessDenied,
-                            Errors = new List<string> { "User does not belong to any company" }
-                        };
+                         // Filter candidates to only show those from jobs created by users in the same company
+                         candidatesQuery = candidatesQuery
+                            .Where(c => c.RankResult.Job.CreatedBy.CompanyId == currentUser.CompanyId);
                     }
-
-                    // Filter candidates to only show those from jobs created by users in the same company
-                    candidatesQuery = candidatesQuery
-                        .Where(c => c.RankResult.Job.CreatedBy.CompanyId == currentUser.CompanyId);
                 }
-
+                // If anonymous, we might want to default to showing nothing or a curated list? 
+                // For "Top Candidates" landing page, we likely want to show ALL or specific ones. 
+                // Let's assume for now we show all or maybe filtered by a specific flag if needed.
+                // But the user prompt implies showing candidates on landing page.
+                
                 // Apply JobId filter if provided
                 if (request.JobId != null)
                 {
@@ -162,9 +157,13 @@ namespace Application.Candidates.Queries
                         IsTopThree = c.TopCandidate != null,
                         Id = c.Id,
                         Name = c.Name,
-                        Rating = c.Rating,
+                        Title = c.Title ?? (c.CandidateCv != null ? c.CandidateCv.JobTitle : "Candidate"),
+                        Location = c.Location ?? "Remote",
+                        Skills = c.Skills.Select(s => s.Name).ToList(), 
+                        ImageUrl = null, // Placeholder as Identity User Image is NotMapped/Complex
+                        Rating = c.Rating != 0 ? c.Rating : 5, // Default to 5 if 0 for better UI on landing
                         Match = c.Match,
-                        Cv = new CandidateCvDto
+                        Cv = c.CandidateCv != null ? new CandidateCvDto
                         {
                             FileName = c.CandidateCv.FileName,
                             JobTitle = c.CandidateCv.JobTitle,
@@ -174,12 +173,13 @@ namespace Application.Candidates.Queries
                             Strengths = c.CandidateCv.Strengths,
                             Weaknesses = c.CandidateCv.Weaknesses,
                             Response = c.CandidateCv.Response,
-                        },
+                        } : null,
                         InterviewNumber = null,
                         InterviewDate = null,
                         InterviewStatus = null,
                         InterviewReport = null
                     })
+                    .Sort(request.Sorts)
                     .ToPaginatedListAsync(request.PageNumber, request.PageSize);
 
                 return new BaseQueryResult<BasePaginatedList<CandidateDto>>

@@ -39,6 +39,11 @@ namespace Application.Jobs.Queries.GetJobs
         public DateTime? StatusChangedDate { get; set; }
         public DateTime? CreatedDate { get; set; }
 
+        // Company Details
+        public string? CompanyName { get; set; }
+        public string? CompanyLogoUrl { get; set; }
+        public int ApplicantsCount { get; set; }
+
         // Structured Job Description
         public string? AboutThisJob { get; set; }
         public List<string>? Responsibilities { get; set; }
@@ -64,6 +69,9 @@ namespace Application.Jobs.Queries.GetJobs
         public JobStatus Status { get; set; }
         public DateTime? StatusChangedDate { get; set; }
         public DateTime? CreatedDate { get; set; }
+        public string? CompanyName { get; set; }
+        public string? CompanyLogoUrl { get; set; }
+        public int ApplicantsCount { get; set; }
         public string? AboutThisJob { get; set; }
         public string? ResponsibilitiesJson { get; set; }
         public string? QualificationsJson { get; set; }
@@ -87,7 +95,9 @@ namespace Application.Jobs.Queries.GetJobs
             try
             {
                 // First get the paginated data from DB
-                var dbJobs =  _context.Job
+                IQueryable<JobListDbDto> dbJobs =  _context.Job
+                    .Include(j => j.CreatedBy)
+                        .ThenInclude(u => u.Company)
                     .Search(request.SearchTerm)
                     .Select(j => new JobListDbDto
                     {
@@ -103,6 +113,9 @@ namespace Application.Jobs.Queries.GetJobs
                         Status = j.Status,
                         StatusChangedDate = j.StatusChangedDate,
                         CreatedDate = j.CreatedDate,
+                        CompanyName = j.CreatedBy.Company.Name,
+                        CompanyLogoUrl = j.CreatedBy.Company.LogoUrl,
+                        ApplicantsCount = _context.JobApplications.Count(ja => ja.JobId == j.Id),
                         AboutThisJob = j.AboutThisJob,
                         ResponsibilitiesJson = j.Responsibilities,
                         QualificationsJson = j.Qualifications,
@@ -153,6 +166,9 @@ namespace Application.Jobs.Queries.GetJobs
                     Status = dbJob.Status,
                     StatusChangedDate = dbJob.StatusChangedDate,
                     CreatedDate = dbJob.CreatedDate,
+                    CompanyName = dbJob.CompanyName,
+                    CompanyLogoUrl = dbJob.CompanyLogoUrl,
+                    ApplicantsCount = dbJob.ApplicantsCount,
                     AboutThisJob = dbJob.AboutThisJob,
                     Responsibilities = TryDeserializeJsonArray(dbJob.ResponsibilitiesJson),
                     Qualifications = TryDeserializeJsonArray(dbJob.QualificationsJson),
@@ -180,7 +196,7 @@ namespace Application.Jobs.Queries.GetJobs
                 {
                     IsSuccess = false,
                     ErrorCode = Domain.Common.ErrorCode.Error,
-                    Errors = { ex.Message }
+                    Errors = new List<string> { ex.Message }
                 };
             }
         }

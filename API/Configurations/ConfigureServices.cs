@@ -88,7 +88,8 @@ public static class ConfigureServices
                            "https://hiremeai-001-site1.qtempurl.com",
                            "http://hiremeai-001-site1.qtempurl.com:8080", 
                            "https://hiremeai-001-site1.qtempurl.com:8080",
-                           "http://localhost:8080", 
+                           "http://localhost:8080",
+                           "http://localhost:8081",
                            "http://localhost:5173", 
                            "https://localhost:7022",
                            "http://37.61.221.77:2000"

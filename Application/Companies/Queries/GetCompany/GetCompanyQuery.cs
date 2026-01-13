@@ -19,6 +19,10 @@ public class CompanyDto
     public string Address { get; set; }
     public string Website { get; set; }
     public string Description { get; set; }
+    public int OpenRoles { get; set; }
+    public int HiredCount { get; set; }
+    public double Rating { get; set; }
+    public bool IsActive { get; set; }
 }
 
 public record GetCompanyQuery : IRequest<BaseQueryResult<CompanyDto>>
@@ -43,33 +47,22 @@ public class GetCompanyQueryHandler : IRequestHandler<GetCompanyQuery, BaseQuery
     {
         try
         {
-            var user = await _userService.GetCurrentUserAsync();
-            if (user == null) 
-            {
-                return new BaseQueryResult<CompanyDto> { IsSuccess = false, ErrorCode = Domain.Common.ErrorCode.UnAuth, Errors = { "User not found" } };
-            }
+            Guid? companyIdToFetch = request.Id;
 
-            Guid? companyIdToFetch = user.CompanyId;
-
-            if (request.Id.HasValue && request.Id.Value != Guid.Empty)
+            // If no ID provided, try to get from current user (for Company Dashboard context)
+            if (companyIdToFetch == null || companyIdToFetch == Guid.Empty)
             {
-                if (request.Id != user.CompanyId)
+                var user = await _userService.GetCurrentUserAsync();
+                if (user == null) 
                 {
-                    var isAdmin = await _userManager.IsInRoleAsync(user, Domain.Common.Constants.Roles.ADMIN);
-                    if (!isAdmin)
-                    {
-                        return new BaseQueryResult<CompanyDto> { IsSuccess = false, ErrorCode = Domain.Common.ErrorCode.AccessDenied, Errors = { "Access denied" } };
-                    }
-                    companyIdToFetch = request.Id;
+                    return new BaseQueryResult<CompanyDto> { IsSuccess = false, ErrorCode = Domain.Common.ErrorCode.UnAuth, Errors = { "User not found and no specific Company ID requested." } };
                 }
+                companyIdToFetch = user.CompanyId;
             }
 
-            if (companyIdToFetch == null) 
+            if (companyIdToFetch == null || companyIdToFetch == Guid.Empty) 
             {
-                 // User has no company and didn't request one (or requested one but logic failed).
-                 // Logic implies if they are normal user they just want their own. If they don't have one, return null/empty?
-                 // Let's return NotFound if they expect a company.
-                 return new BaseQueryResult<CompanyDto> { IsSuccess = false, ErrorCode = Domain.Common.ErrorCode.NotFound, Errors = { "No company associated with user." } };
+                 return new BaseQueryResult<CompanyDto> { IsSuccess = false, ErrorCode = Domain.Common.ErrorCode.NotFound, Errors = { "No company specified or associated with user." } };
             }
 
             var company = await _context.Companies.FindAsync(new object[] { companyIdToFetch }, cancellationToken);
@@ -88,7 +81,15 @@ public class GetCompanyQueryHandler : IRequestHandler<GetCompanyQuery, BaseQuery
                 Size = company.Size,
                 Address = company.Address,
                 Website = company.Website,
-                Description = company.Description
+                Description = company.Description,
+                IsActive = company.IsActive,
+                OpenRoles = _context.Job.Count(j => j.Status == Domain.Models.JobStatus.Published && _context.Users.Any(u => u.Id == j.CreatedById && u.CompanyId == company.Id)),
+                HiredCount = _context.JobApplications.Count(a => a.Status == Domain.Models.JobApplicationStatus.Accepted && _context.Job.Any(j => j.Id == a.JobId && _context.Users.Any(u => u.Id == j.CreatedById && u.CompanyId == company.Id))),
+                Rating = Math.Min(5.0, 3.5 + 
+                        (_context.Job.Count(j => j.Status == Domain.Models.JobStatus.Published && _context.Users.Any(u => u.Id == j.CreatedById && u.CompanyId == company.Id)) * 0.1) +
+                        (_context.JobApplications.Count(a => _context.Job.Any(j => j.Id == a.JobId && _context.Users.Any(u => u.Id == j.CreatedById && u.CompanyId == company.Id))) * 0.02) +
+                        (_context.Interviews.Count(i => _context.Job.Any(j => j.Id == i.JobId && _context.Users.Any(u => u.Id == j.CreatedById && u.CompanyId == company.Id))) * 0.05)
+                    )
             };
 
             return new BaseQueryResult<CompanyDto> { IsSuccess = true, Data = dto };

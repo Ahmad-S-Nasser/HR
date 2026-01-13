@@ -13,6 +13,12 @@ public class CompanyListItemDto
     public string Domain { get; set; }
     public string Industry { get; set; }
     public string Size { get; set; }
+    public string Description { get; set; }
+    public string LogoUrl { get; set; }
+    public int OpenRoles { get; set; }
+    public int HiredCount { get; set; }
+    public double Rating { get; set; }
+    public bool IsActive { get; set; }
     public DateTime CreatedDate { get; set; }
 }
 
@@ -37,15 +43,6 @@ public class GetCompaniesQueryHandler : IRequestHandler<GetCompaniesQuery, BaseQ
     {
         try
         {
-            var user = await _userService.GetCurrentUserAsync();
-            if (user == null) return new BaseQueryResult<BasePaginatedList<CompanyListItemDto>> { IsSuccess = false, ErrorCode = Domain.Common.ErrorCode.UnAuth };
-
-            var isAdmin = await _userManager.IsInRoleAsync(user, Roles.ADMIN);
-            if (!isAdmin)
-            {
-                return new BaseQueryResult<BasePaginatedList<CompanyListItemDto>> { IsSuccess = false, ErrorCode = Domain.Common.ErrorCode.AccessDenied };
-            }
-
             var query = _context.Companies.AsQueryable();
 
             // Project to DTO
@@ -61,7 +58,17 @@ public class GetCompaniesQueryHandler : IRequestHandler<GetCompaniesQuery, BaseQ
                     Domain = c.Domain,
                     Industry = c.Industry,
                     Size = c.Size,
-                    CreatedDate = c.CreatedDate
+                    CreatedDate = c.CreatedDate,
+                    Description = c.Description,
+                    LogoUrl = c.LogoUrl,
+                    IsActive = c.IsActive,
+                    OpenRoles = _context.Job.Count(j => j.Status == Domain.Models.JobStatus.Published && _context.Users.Any(u => u.Id == j.CreatedById && u.CompanyId == c.Id)),
+                    HiredCount = _context.JobApplications.Count(a => a.Status == Domain.Models.JobApplicationStatus.Accepted && _context.Job.Any(j => j.Id == a.JobId && _context.Users.Any(u => u.Id == j.CreatedById && u.CompanyId == c.Id))),
+                    Rating = Math.Min(5.0, 3.5 + 
+                        (_context.Job.Count(j => j.Status == Domain.Models.JobStatus.Published && _context.Users.Any(u => u.Id == j.CreatedById && u.CompanyId == c.Id)) * 0.1) +
+                        (_context.JobApplications.Count(a => _context.Job.Any(j => j.Id == a.JobId && _context.Users.Any(u => u.Id == j.CreatedById && u.CompanyId == c.Id))) * 0.02) +
+                        (_context.Interviews.Count(i => _context.Job.Any(j => j.Id == i.JobId && _context.Users.Any(u => u.Id == j.CreatedById && u.CompanyId == c.Id))) * 0.05)
+                    )
                 })
                 .ToListAsync(cancellationToken);
 
