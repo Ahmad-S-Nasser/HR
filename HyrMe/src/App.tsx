@@ -54,6 +54,8 @@ import { CandidateInterviews } from './pages/CandidateInterviews';
 import CandidateCVAnalysis from './pages/CandidateCVAnalysis';
 import Candidates from './pages/admin/Candidates';
 import CandidateDetails from './pages/admin/CandidateDetails';
+import CompanyDetails from "./pages/CompanyDetails";
+import CandidatePublicDetails from "./pages/CandidateDetails";
 
 const queryClient = new QueryClient();
 
@@ -76,6 +78,8 @@ const App = () => (
             <Route path="/jobs" element={<JobSearch />} />
             <Route path="/job/:id" element={<JobDetails />} />
             <Route path="/careers/:id" element={<JobDetails />} /> {/* Public vacancy link */}
+            <Route path="/company/:id" element={<CompanyDetails />} />
+            <Route path="/candidate/:id" element={<CandidateDetails />} />
             <Route path="/help" element={<HelpCenter />} />
             <Route path="/legal" element={<Legal />} />
 

@@ -1,6 +1,6 @@
 
 import { apiClient } from './apiClient';
-import { BaseCommandResult, BaseQueryResult, CompanyDto } from './types';
+import { BaseCommandResult, BaseQueryResult, CompanyDto, BasePaginatedList } from './types';
 
 export interface CreateCompanyRequest {
     // Company Information
@@ -77,6 +77,12 @@ export const companiesApi = {
         return response.data;
     },
 
+    // Public API for Landing Page
+    getPublicCompany: async (id: string): Promise<BaseQueryResult<CompanyDto>> => {
+        const response = await apiClient.get<BaseQueryResult<CompanyDto>>(`api/Companies/${id}`);
+        return response.data;
+    },
+
     updateCompany: async (data: UpdateCompanyRequest): Promise<BaseCommandResult> => {
         const formData = new FormData();
         if (data.id) formData.append('id', data.id);
@@ -100,6 +106,12 @@ export const companiesApi = {
     // Admin List
     getCompanies: async (pageNumber: number, pageSize: number): Promise<any> => {
         const response = await apiClient.get(`api/Companies/GetAll?PageNumber=${pageNumber}&PageSize=${pageSize}`);
+        return response.data;
+    },
+
+    // Public List for Landing Page
+    getPublicCompanies: async (pageNumber: number, pageSize: number): Promise<BaseQueryResult<BasePaginatedList<CompanyDto>>> => {
+        const response = await apiClient.get<BaseQueryResult<BasePaginatedList<CompanyDto>>>(`api/Companies?PageNumber=${pageNumber}&PageSize=${pageSize}`);
         return response.data;
     },
 

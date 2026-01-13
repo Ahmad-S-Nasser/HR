@@ -1,4 +1,5 @@
 export * from './types';
+export { companiesApi } from './companiesApi';
 export { default as jobsApi } from './jobsApi';
 export { default as authApi } from './authApi';
 export { default as assessmentsApi } from './assessmentsApi';
