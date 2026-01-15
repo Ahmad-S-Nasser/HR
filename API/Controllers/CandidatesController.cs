@@ -66,6 +66,7 @@ namespace API.Controllers
         }
 
         [HttpPost("UploadCv")]
+        [Authorize]
         public async Task<ActionResult<Application.Candidates.Commands.UploadCv.UploadCvCommandResult>> UploadCv([FromForm] Application.Candidates.Commands.UploadCv.UploadCvCommand command)
         {
              return await this.HandleCommandResult(_mediator.Send(command));
@@ -79,7 +80,7 @@ namespace API.Controllers
         }
 
         [HttpGet("{id}/DownloadCv")]
-        [Authorize]
+        [AllowAnonymous]
         public async Task<ActionResult<Application.Candidates.Queries.DownloadCv.DownloadCvQueryResult>> DownloadCandidateCv(Guid id)
         {
             return await this.HandleCommandResult(_mediator.Send(new Application.Candidates.Queries.DownloadCv.DownloadCvQuery(id)));
