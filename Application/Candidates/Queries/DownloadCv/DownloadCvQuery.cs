@@ -50,25 +50,47 @@ namespace Application.Candidates.Queries.DownloadCv
 
                 if (request.CandidateId.HasValue)
                 {
-                    // Admin or HR user requesting a specific CV
-                    var isAdmin = await _userManager.IsInRoleAsync(currentUser, Domain.Common.Constants.Roles.ADMIN);
-
                     candidate = await _context.Candidates
                         .Include(c => c.CandidateCv)
                         .Include(c => c.RankResult)
                             .ThenInclude(rr => rr.Job)
                                 .ThenInclude(j => j.CreatedBy)
                         .FirstOrDefaultAsync(c => c.Id == request.CandidateId.Value, cancellationToken);
-
+                        
                     if (candidate == null)
                     {
                         return new DownloadCvQueryResult { IsSuccess = false, ErrorCode = Domain.Common.ErrorCode.NotFound, Errors = { "Candidate not found" } };
                     }
+                    
+                    // Standardize access control using Guard Clauses
+                    bool isPublic = candidate.CandidateCv != null && candidate.CandidateCv.IsPublic;
 
-                    // Check if Admin or HR from same company
-                    if (!isAdmin && currentUser.CompanyId != candidate.RankResult?.Job?.CreatedBy?.CompanyId)
+                    if (!isPublic)
                     {
-                        return new DownloadCvQueryResult { IsSuccess = false, ErrorCode = Domain.Common.ErrorCode.AccessDenied, Errors = { "Access denied" } };
+                        // 1. Authentication Check
+                        if (currentUser == null)
+                        {
+                            return new DownloadCvQueryResult 
+                            { 
+                                IsSuccess = false, 
+                                ErrorCode = Domain.Common.ErrorCode.UnAuth, 
+                                Errors = { "Authentication required for private CV" } 
+                            };
+                        }
+
+                        // 2. Authorization Check (RBAC)
+                        var isAdmin = await _userManager.IsInRoleAsync(currentUser, Domain.Common.Constants.Roles.ADMIN);
+                        var jobCompanyId = candidate.RankResult?.Job?.CreatedBy?.CompanyId;
+
+                        if (!isAdmin && currentUser.CompanyId != jobCompanyId)
+                        {
+                            return new DownloadCvQueryResult 
+                            { 
+                                IsSuccess = false, 
+                                ErrorCode = Domain.Common.ErrorCode.AccessDenied, 
+                                Errors = { "Access denied" } 
+                            };
+                        }
                     }
                 }
                 else

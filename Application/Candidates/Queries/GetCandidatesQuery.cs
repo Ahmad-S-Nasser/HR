@@ -133,6 +133,12 @@ namespace Application.Candidates.Queries
                             .Where(c => c.RankResult.Job.CreatedBy.CompanyId == currentUser.CompanyId);
                     }
                 }
+                
+                // If anonymous, only show Public CVs
+                if (currentUser == null)
+                {
+                    candidatesQuery = candidatesQuery.Where(c => c.CandidateCv != null && c.CandidateCv.IsPublic);
+                }
                 // If anonymous, we might want to default to showing nothing or a curated list? 
                 // For "Top Candidates" landing page, we likely want to show ALL or specific ones. 
                 // Let's assume for now we show all or maybe filtered by a specific flag if needed.
