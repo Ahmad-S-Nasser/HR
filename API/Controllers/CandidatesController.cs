@@ -58,7 +58,7 @@ namespace API.Controllers
         }
 
         [HttpGet("{id}/details")]
-        [Authorize]
+        [AllowAnonymous]
         public async Task<ActionResult<BaseQueryResult<CandidateDetailDto>>> GetCandidateDetails(Guid id)
         {
             var query = new GetCandidateDetailQuery(id);
