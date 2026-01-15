@@ -1,4 +1,5 @@
 using Application.Utilities.Models;
+using Domain.Models;
 using Infrastructure;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -34,6 +35,8 @@ namespace Application.Candidates.Queries
         public List<string> Weaknesses { get; set; }
         public string Response { get; set; }
         public AiAnalysisDto? ParsedAnalysis { get; set; }
+
+        public bool IsPublic { get; set; }
     }
 
     public record AiAnalysisDto
@@ -86,18 +89,17 @@ namespace Application.Candidates.Queries
             try
             {
                 // Get current user for authorization
-                var currentUser = await _userService.GetCurrentUserAsync();
-                if (currentUser == null)
-                {
-                    return new BaseQueryResult<CandidateDetailDto>
-                    {
-                        IsSuccess = false,
-                        ErrorCode = Domain.Common.ErrorCode.UnAuth,
-                        Errors = new List<string> { "User not authenticated" }
-                    };
-                }
 
-                var isAdmin = await _userManager.IsInRoleAsync(currentUser, Domain.Common.Constants.Roles.ADMIN);
+                //if (currentUser == null)
+                //{
+                //    return new BaseQueryResult<CandidateDetailDto>
+                //    {
+                //        IsSuccess = false,
+                //        ErrorCode = Domain.Common.ErrorCode.UnAuth,
+                //        Errors = new List<string> { "User not authenticated" }
+                //    };
+                //}
+                
 
                 // Fetch candidate with all related data
                 var candidate = await _context.Candidates
@@ -121,15 +123,15 @@ namespace Application.Candidates.Queries
                 }
 
                 // Check authorization
-                if (!isAdmin && currentUser.CompanyId != candidate.RankResult?.Job?.CreatedBy?.CompanyId)
-                {
-                    return new BaseQueryResult<CandidateDetailDto>
-                    {
-                        IsSuccess = false,
-                        ErrorCode = Domain.Common.ErrorCode.AccessDenied,
-                        Errors = new List<string> { "You do not have permission to view this candidate" }
-                    };
-                }
+                //if (!isAdmin && currentUser.CompanyId != candidate.RankResult?.Job?.CreatedBy?.CompanyId)
+                //{
+                //    return new BaseQueryResult<CandidateDetailDto>
+                //    {
+                //        IsSuccess = false,
+                //        ErrorCode = Domain.Common.ErrorCode.AccessDenied,
+                //        Errors = new List<string> { "You do not have permission to view this candidate" }
+                //    };
+                //}
 
                 // Get interviews for this candidate
                 var interviews = await _context.Interviews
@@ -166,7 +168,7 @@ namespace Application.Candidates.Queries
                 {
                     Id = candidate.Id,
                     Name = candidate.Name,
-                    Email = candidate.Email,
+                    Email = await CheckAccessAsync(candidate) ? candidate.Email : "",
                     Rating = candidate.Rating,
                     Match = candidate.Match,
                     CvStatus = CalculateCvStatus(candidate.Match),
@@ -174,14 +176,15 @@ namespace Application.Candidates.Queries
                     IsTopThree = candidate.TopCandidate != null,
                     Cv = new CandidateCvDetailDto
                     {
-                        FileName = candidate.CandidateCv.FileName,
-                        JobTitle = candidate.CandidateCv.JobTitle,
-                        Strengths = candidate.CandidateCv.Strengths ?? new List<string>(),
-                        Weaknesses = candidate.CandidateCv.Weaknesses ?? new List<string>(),
-                        Response = candidate.CandidateCv.Response,
-                        ParsedAnalysis = parsedAnalysis
+                        FileName = await CheckAccessAsync(candidate) ? candidate?.CandidateCv?.FileName??"" : "",
+                        JobTitle = candidate?.CandidateCv?.JobTitle??"",
+                        Strengths = candidate?.CandidateCv?.Strengths??new List<string>(),
+                        Weaknesses = candidate?.CandidateCv?.Weaknesses??new List<string>(),
+                        Response = candidate?.CandidateCv?.Response??"",
+                        ParsedAnalysis = await CheckAccessAsync(candidate) ? parsedAnalysis : null,
+                        IsPublic = (bool)(candidate?.CandidateCv?.IsPublic??false)
                     },
-                    Interviews = interviews,
+                    Interviews = await CheckAccessAsync(candidate) ? interviews : new List<InterviewSummaryDto>(),
                     Job = new JobSummaryDto
                     {
                         Id = candidate.RankResult.Job.Id,
@@ -206,7 +209,16 @@ namespace Application.Candidates.Queries
                 };
             }
         }
-
+        public async Task<bool> CheckAccessAsync(Candidate candidate)
+        {
+            var currentUser = await _userService.GetCurrentUserAsync();
+            var isAdmin = await _userManager.IsInRoleAsync(currentUser, Domain.Common.Constants.Roles.ADMIN);
+            if (!isAdmin && currentUser.CompanyId != candidate.RankResult?.Job?.CreatedBy?.CompanyId)
+            {
+                return candidate.CandidateCv.IsPublic;
+            }
+            return true;
+        }
         private string CalculateCvStatus(string match)
         {
             try
