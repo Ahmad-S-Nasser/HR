@@ -19,6 +19,7 @@ namespace Application.Candidates.Commands.UploadCv
     public record UploadCvCommand : IRequest<UploadCvCommandResult>
     {
         public IFormFile File { get; set; }
+        public bool IsPublicCV { get; set; } = false;
     }
 
     public class UploadCvCommandHandler : IRequestHandler<UploadCvCommand, UploadCvCommandResult>
@@ -76,7 +77,8 @@ namespace Application.Candidates.Commands.UploadCv
                         Email = user.Email,
                         CreatedDate = DateTime.UtcNow, 
                         // Initialize other required fields if any
-                        Match = "0%", // Default
+                        Match = "0%", // Default,
+
                     };
                     _context.Candidates.Add(candidate);
                 }
@@ -90,7 +92,8 @@ namespace Application.Candidates.Commands.UploadCv
                         JobTitle = "Candidate", // Default
                         Strengths = new List<string>(),
                         Weaknesses = new List<string>(),
-                        Response = ""
+                        Response = "",
+                        IsPublic = request.IsPublicCV,
                     };
                     _context.CandidateCvs.Add(candidate.CandidateCv);
                 }
