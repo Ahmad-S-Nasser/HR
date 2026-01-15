@@ -72,6 +72,7 @@ namespace API.Controllers
         }
 
         [HttpGet("DownloadCv")]
+        [AllowAnonymous]
         public async Task<ActionResult<Application.Candidates.Queries.DownloadCv.DownloadCvQueryResult>> DownloadCv()
         {
              return await this.HandleCommandResult(_mediator.Send(new Application.Candidates.Queries.DownloadCv.DownloadCvQuery()));

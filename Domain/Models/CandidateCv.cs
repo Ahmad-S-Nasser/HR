@@ -15,6 +15,7 @@ namespace Domain.Models
         public List<string> Weaknesses { get; set; }
         public string Response { get; set; }
 
+        public bool IsPublic { get; set; } = false;
         public Guid CandidateId { get; set; }
         public virtual Candidate Candidate { get; set; }
     }

@@ -44,10 +44,7 @@ namespace Application.Candidates.Queries.DownloadCv
             try
             {
                 var currentUser = await _userService.GetCurrentUserAsync();
-                if (currentUser == null)
-                {
-                    return new DownloadCvQueryResult { IsSuccess = false, ErrorCode = Domain.Common.ErrorCode.UnAuth, Errors = { "User not authenticated" } };
-                }
+                
 
                 Domain.Models.Candidate? candidate = null;
 
@@ -86,7 +83,10 @@ namespace Application.Candidates.Queries.DownloadCv
                 {
                     return new DownloadCvQueryResult { IsSuccess = false, ErrorCode = Domain.Common.ErrorCode.NotFound, Errors = { "CV not found" } };
                 }
-
+                if (currentUser == null && !candidate.CandidateCv.IsPublic)
+                {
+                    return new DownloadCvQueryResult { IsSuccess = false, ErrorCode = Domain.Common.ErrorCode.UnAuth, Errors = { "You must be authenticated to access this CV" } };
+                }
                 // Get file URL from AttachmentService
                 var filesResult = await _attachmentService.GetFilesUrlAsync(candidate.CandidateCv.Id.ToString());
 
