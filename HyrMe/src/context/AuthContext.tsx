@@ -24,23 +24,42 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     const [isLoading, setIsLoading] = useState(true);
 
     useEffect(() => {
+        let logoutTimer: NodeJS.Timeout;
+
         if (token) {
             try {
                 const decoded = jwtDecode<UserInfo>(token);
-                // Check if token is expired
                 const currentTime = Date.now() / 1000;
+
                 if (decoded.exp < currentTime) {
+                    // Token already expired
                     logout();
                 } else {
                     setUser(decoded);
-                    // Set axios default header if needed, but we use interceptor in api setup
+
+                    // Set active timer for auto-logout
+                    const timeLeft = (decoded.exp - currentTime) * 1000;
+
+                    // Cap max delay to avoid 32-bit integer overflow (~24.8 days)
+                    // If token lasts longer, we'll just check again on next app load/refresh
+                    if (timeLeft < 2147483647) {
+                        logoutTimer = setTimeout(() => {
+                            toast.info('Session expired. Please login again.');
+                            logout();
+                        }, timeLeft);
+                    }
                 }
             } catch (error) {
                 console.error('Invalid token:', error);
                 logout();
             }
         }
+
         setIsLoading(false);
+
+        return () => {
+            if (logoutTimer) clearTimeout(logoutTimer);
+        };
     }, [token]);
 
     const login = async (data: LoginRequest): Promise<UserInfo | null> => {

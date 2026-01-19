@@ -32,6 +32,19 @@ apiClient.interceptors.response.use(
 
             // Check if we're already on the login page to avoid redirect loops
             if (!window.location.pathname.includes('/login')) {
+                // To support "Back to Home", we replace the current history entry with Home
+                // and then push Login. This way the history stack becomes [..., Home, Login]
+                // instead of [..., ProtectedPage, Login].
+                // However, directly manipulating history during a redirect is tricky.
+
+                // Strategy:
+                // 1. Save current location as 'from' if needed (though on 401 usually start over).
+                // 2. Use history API to push home, then replace with login? No.
+
+                // Requirement: "if user click back he must be back to home page".
+                // Simplest: Redirect to home, then redirect to login.
+                // Better: 
+                window.history.replaceState(null, '', '/');
                 window.location.href = '/login?expired=true';
             }
         }

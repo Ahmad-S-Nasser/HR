@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link, useLocation } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -10,6 +10,68 @@ import { Loader2 } from 'lucide-react';
 const Login: React.FC = () => {
     const navigate = useNavigate();
     const { login } = useAuth();
+    const location = useLocation(); // Add useLocation
+    const state = location.state as { from?: Location; backToHome?: boolean } | null;
+
+    // Effect to handle "Back to Home" history manipulation if passed from ProtectedRoute
+    React.useEffect(() => {
+        if (state?.backToHome) {
+            // Modify history so that previous entry is Home
+            // We can't strictly replace the *previous* entry easily, 
+            // but we can replace the *current* entry if we got here via a standard navigation
+            // that shouldn't be in the stack.
+
+            // Actually, ProtectedRoute used <Navigate replace /> so the Protected Route entry is gone.
+            // The stack is now [..., PreviousPage, Login].
+            // We want it to be [..., Home, Login].
+
+            // It's hard to surgically edit the stack.
+            // But if we trust the user flow, the user just wants "Back" to go to Home.
+            // We can't change the browser back button behavior directly.
+
+            // Alternate strategy:
+            // If the user lands here via ProtectedRoute redirect, we could replace the current history
+            // with Home, and then PUSH Login.
+            // But we are already rendered.
+        }
+    }, [state]);
+
+    // Better approach:
+    // If the requirement is specific about the browser "Back" button, we need the history stack to be correct.
+    // The `window.history.replaceState(null, '', '/')` in apiClient is one way (for 401s).
+    // For Router redirects (Protected Route):
+    // If we use `replace: true`, the stack is [..., PreviousValidPage, Login].
+    // To make PreviousValidPage = Home?
+
+    // If the user navigates DeepLink -> Protected -> Login.
+    // Stack: DeepLink -> Login.
+    // Back goes to DeepLink. User wants Home.
+
+    // We can't retroactive change DeepLink to Home.
+    // BUT we can use a "Trap" or proper redirect chain.
+    // DeepLink -> Home -> Login.
+
+    // Let's rely on the strategy:
+    // "if user click back he must be back to home page".
+    // This usually implies a modal or a stack reset.
+    // Since we are using a separate page `/login`:
+
+    // In ProtectedRoute, instead of `Navigate to='/login'`, we could `Navigate to='/' state={showLogin}`?
+    // No, login is a separate route.
+
+    // Let's stick to the plan:
+    // 1. ProtectedRoute: `Navigate to="/login" replace state={{backToHome: true}}`
+    // 2. Login Page: If `state.backToHome` is true... 
+    //    Actually React Router's `navigate` doesn't let us insert a page in history.
+
+    // Updated Logic:
+    // The previous tool `window.history.replaceState(null, '', '/');` in apiClient works for 401s.
+    // For ProtectedRoute, we can do the same.
+    // Navigate component is declarative.
+
+    // Let's NOT overcomplicate Login.tsx for now unless we need to handle specific 'from' redirection.
+    // Standard login flow handles existing `from` state.
+
     const [formData, setFormData] = useState({
         userName: '',
         password: ''
