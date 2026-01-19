@@ -12,23 +12,23 @@ const ApplicantHome: React.FC = () => {
       <Navbar />
       {/* SEO Meta Tags */}
       <title>Welcome to Hyrme | Find Your Perfect Career</title>
-      <meta 
-        name="description" 
-        content="Start your job search journey with Hyrme's personalized recommendations, smart profile completion, and comprehensive application tracking." 
+      <meta
+        name="description"
+        content="Start your job search journey with Hyrme's personalized recommendations, smart profile completion, and comprehensive application tracking."
       />
-      
+
       {/* Welcome Header */}
-      <WelcomeHeader applicantName="John" />
-      
+      <WelcomeHeader />
+
       {/* Quick Action Cards */}
       <ActionCards />
-      
+
       {/* Progress Tracker */}
       <ProgressTracker />
-      
+
       {/* Tips & Guidance */}
       <TipsSection />
-      
+
       {/* Footer */}
       <Footer />
     </div>

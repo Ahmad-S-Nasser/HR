@@ -103,9 +103,9 @@ const Login: React.FC = () => {
                     return;
                 }
 
-                // Candidates go to interviews page
+                // Candidates go to welcome page
                 if (roles.includes('Candidate')) {
-                    navigate('/interviews');
+                    navigate('/welcome');
                     return;
                 }
             }

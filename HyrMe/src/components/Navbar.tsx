@@ -45,7 +45,11 @@ const Navbar: React.FC = () => {
   }
 
   const navItems = [
-    { path: '/', label: 'Home', icon: Building2 },
+    {
+      path: isCandidate ? '/welcome' : '/',
+      label: isCandidate ? 'My Home' : 'Home',
+      icon: Building2
+    },
     { path: '/jobs', label: 'Find Jobs', icon: Search },
     { path: '/dashboard', label: 'Dashboard', icon: BarChart3, protected: true },
     { path: '/applications', label: 'My Applications', icon: FileText, protected: true },
