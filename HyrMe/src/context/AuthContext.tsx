@@ -19,7 +19,18 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-    const [user, setUser] = useState<UserInfo | null>(null);
+    const [user, setUser] = useState<UserInfo | null>(() => {
+        const storedToken = localStorage.getItem('authToken');
+        if (storedToken) {
+            try {
+                return jwtDecode<UserInfo>(storedToken);
+            } catch (error) {
+                console.error('Invalid token during initialization:', error);
+                return null;
+            }
+        }
+        return null;
+    });
     const [token, setToken] = useState<string | null>(localStorage.getItem('authToken'));
     const [isLoading, setIsLoading] = useState(true);
 

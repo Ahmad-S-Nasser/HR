@@ -1,9 +1,11 @@
 import React from 'react';
 import { Button } from '@/components/ui/button';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '@/context/AuthContext';
 
 const LandingNavbar = () => {
     const navigate = useNavigate();
+    const { isAuthenticated, user, logout } = useAuth();
 
     return (
         <nav className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-md border-b">
@@ -20,12 +22,29 @@ const LandingNavbar = () => {
                 </div>
 
                 <div className="flex items-center gap-4">
-                    <Button variant="ghost" onClick={() => navigate('/login')}>
-                        Log In
-                    </Button>
-                    <Button onClick={() => navigate('/register-company')} className="bg-gradient-primary text-white hover:opacity-90 transition-opacity">
-                        Get Started
-                    </Button>
+                    {isAuthenticated ? (
+                        <>
+                            <Button variant="ghost" onClick={() => navigate('/dashboard')} className="font-medium">
+                                {user?.name || 'Dashboard'}
+                            </Button>
+                            <Button
+                                variant="outline"
+                                onClick={() => { logout(); navigate('/'); }}
+                                className="border-primary/20 hover:bg-primary/5 text-primary"
+                            >
+                                Logout
+                            </Button>
+                        </>
+                    ) : (
+                        <>
+                            <Button variant="ghost" onClick={() => navigate('/login')}>
+                                Log In
+                            </Button>
+                            <Button onClick={() => navigate('/register-company')} className="bg-gradient-primary text-white hover:opacity-90 transition-opacity">
+                                Get Started
+                            </Button>
+                        </>
+                    )}
                 </div>
             </div>
         </nav>
