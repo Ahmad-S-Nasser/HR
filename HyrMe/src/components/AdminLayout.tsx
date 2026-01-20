@@ -127,15 +127,7 @@ const AdminLayout: React.FC = () => {
               </div>
 
               <div className="flex items-center gap-2 md:gap-4">
-                <button
-                  onClick={() => navigate('/profile')}
-                  className="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-full bg-muted/50 border border-border/50 hover:bg-muted transition-colors group/admin"
-                >
-                  <div className="h-2 w-2 rounded-full bg-success animate-pulse" />
-                  <span className="text-xs font-medium text-muted-foreground truncate max-w-[150px] group-hover/admin:text-foreground transition-colors">
-                    {user?.name || 'Company Admin'}
-                  </span>
-                </button>
+                {/* User button removed */}
 
                 <div className="h-6 w-px bg-border/60 mx-1 hidden md:block" />
 

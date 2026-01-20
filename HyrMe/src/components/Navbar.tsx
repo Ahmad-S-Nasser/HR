@@ -110,19 +110,7 @@ const Navbar: React.FC = () => {
 
           {/* Actions Section */}
           <div className="flex items-center gap-3 md:gap-4">
-            {(!isAuthenticated || !isCandidate) && (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => handleProtectedNavigation('/admin')}
-                className="hidden sm:flex items-center gap-2 font-medium text-muted-foreground hover:text-primary hover:bg-primary/5 transition-all group"
-              >
-                <div className="p-1 rounded-md bg-muted group-hover:bg-primary/10 transition-colors">
-                  <Building2 className="h-4 w-4" />
-                </div>
-                Company Portal
-              </Button>
-            )}
+            {/* Company Portal button removed */}
 
             <div className="h-8 w-px bg-border/60 mx-1 hidden md:block" />
 
