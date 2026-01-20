@@ -3,13 +3,13 @@ import WelcomeHeader from '@/components/WelcomeHeader';
 import ActionCards from '@/components/ActionCards';
 import ProgressTracker from '@/components/ProgressTracker';
 import TipsSection from '@/components/TipsSection';
-import Footer from '@/components/Footer';
-import Navbar from '@/components/Navbar';
+import ApplicantLayout from '@/layouts/ApplicantLayout';
+
+import GamificationHub from '@/components/gamification/GamificationHub';
 
 const ApplicantHome: React.FC = () => {
   return (
-    <div className="min-h-screen bg-background">
-      <Navbar />
+    <ApplicantLayout>
       {/* SEO Meta Tags */}
       <title>Welcome to Hyrme | Find Your Perfect Career</title>
       <meta
@@ -23,15 +23,15 @@ const ApplicantHome: React.FC = () => {
       {/* Quick Action Cards */}
       <ActionCards />
 
+      {/* Gamification Hub */}
+      <GamificationHub />
+
       {/* Progress Tracker */}
       <ProgressTracker />
 
       {/* Tips & Guidance */}
       <TipsSection />
-
-      {/* Footer */}
-      <Footer />
-    </div>
+    </ApplicantLayout>
   );
 };
 

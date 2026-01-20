@@ -34,6 +34,8 @@ import { authApi } from '@/services/api/authApi';
 import { useToast } from '@/components/ui/use-toast';
 import { useAuth } from '@/context/AuthContext';
 import { isValidEmail, isValidPhone, cn } from '@/lib/utils';
+import ApplicantLayout from '@/layouts/ApplicantLayout';
+import PageHeader from '@/components/PageHeader';
 
 const Settings: React.FC = () => {
   const navigate = useNavigate();
@@ -386,43 +388,18 @@ const Settings: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <ApplicantLayout>
       <title>Account Settings | Manage Your Preferences and Privacy</title>
       <meta
         name="description"
         content="Manage your account settings, notification preferences, privacy controls, and application preferences."
       />
 
-      <header className="bg-gradient-hero border-b border-border/50">
-        <div className="max-w-7xl mx-auto px-6 py-12">
-          <div className="flex flex-col gap-6">
-            <Button
-              variant="ghost"
-              className="w-fit text-white hover:bg-white/10 h-10 px-4 -ml-4 font-medium transition-all"
-              onClick={() => {
-                // If there is history, go back, otherwise go to dashboard
-                if (window.history.length > 1) {
-                  navigate(-1);
-                } else {
-                  navigate(hasRole('Admin') || hasRole('HR') ? '/admin' : '/dashboard');
-                }
-              }}
-            >
-              <ChevronLeft className="w-5 h-5 mr-2" />
-              Back to Dashboard
-            </Button>
-            <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-primary-foreground/20 flex items-center justify-center">
-                <User className="w-6 h-6 text-primary-foreground" />
-              </div>
-              <div>
-                <h1 className="text-3xl font-bold text-primary-foreground">Settings</h1>
-                <p className="text-lg text-primary-foreground/80">Manage your account and preferences</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </header>
+      <PageHeader
+        title="Settings"
+        description="Manage your account and preferences"
+        showBackButton
+      />
 
       <section className="max-w-7xl mx-auto px-6 py-8">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
@@ -894,7 +871,7 @@ const Settings: React.FC = () => {
           </div>
         </div>
       </section>
-    </div>
+    </ApplicantLayout>
   );
 };
 

@@ -25,6 +25,17 @@ const Navbar: React.FC = () => {
   const { unreadCount } = useNotifications();
   const isCandidate = hasRole('Candidate');
 
+  // Debug logging
+  React.useEffect(() => {
+    console.log('User:', user);
+    console.log('Is Candidate:', isCandidate);
+    if (user?.roles) {
+      console.log('Roles:', user.roles);
+      console.log('Type of roles:', typeof user.roles);
+      console.log('Is Array?', Array.isArray(user.roles));
+    }
+  }, [user, isCandidate]);
+
   const isActive = (path: string) => {
     if (path === '/') return location.pathname === '/';
     return location.pathname.startsWith(path);
@@ -45,11 +56,7 @@ const Navbar: React.FC = () => {
   }
 
   const navItems = [
-    {
-      path: isCandidate ? '/welcome' : '/',
-      label: isCandidate ? 'My Home' : 'Home',
-      icon: Building2
-    },
+    { path: '/welcome', label: 'My Home', icon: Building2 },
     { path: '/jobs', label: 'Find Jobs', icon: Search },
     { path: '/dashboard', label: 'Dashboard', icon: BarChart3, protected: true },
     { path: '/applications', label: 'My Applications', icon: FileText, protected: true },
