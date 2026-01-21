@@ -299,26 +299,16 @@ const Settings: React.FC = () => {
     }
   };
 
-  const handleExportData = async (format: 'Json' | 'Pdf' | 'Docs' = 'Json') => {
+  const handleExportData = async (format: 'Pdf' | 'Docx' = 'Pdf') => {
     try {
       const data = await authApi.exportUserData(format);
 
       let blob: Blob;
       let filename: string;
 
-      if (format === 'Json') {
-        if (data.isSuccess && data.jsonData) {
-          const jsonData = JSON.parse(data.jsonData);
-          blob = new Blob([JSON.stringify(jsonData, null, 2)], { type: 'application/json' });
-          filename = `user_data_${profileData.email}.json`;
-        } else {
-          throw new Error(data.errors?.[0] || "Could not export data.");
-        }
-      } else {
-        // Blob from server
-        blob = data;
-        filename = `user_data_${profileData.email}.${format === 'Pdf' ? 'pdf' : 'docx'}`;
-      }
+      // Blob from server
+      blob = data;
+      filename = `user_data_${profileData.email}.${format === 'Pdf' ? 'pdf' : 'docx'}`;
 
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -821,11 +811,8 @@ const Settings: React.FC = () => {
                       <DropdownMenuItem onClick={(e) => { e.preventDefault(); handleExportData('Pdf'); }}>
                         PDF Document (.pdf)
                       </DropdownMenuItem>
-                      <DropdownMenuItem onClick={(e) => { e.preventDefault(); handleExportData('Docs'); }}>
+                      <DropdownMenuItem onClick={(e) => { e.preventDefault(); handleExportData('Docx'); }}>
                         Word Document (.docx)
-                      </DropdownMenuItem>
-                      <DropdownMenuItem onClick={(e) => { e.preventDefault(); handleExportData('Json'); }}>
-                        Raw Data (.json)
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>

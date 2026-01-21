@@ -137,7 +137,7 @@ namespace Infrastructure.Services
             });
         }
 
-        public async Task<byte[]> GenerateDocsAsync(UserDataExportDto data)
+        public async Task<byte[]> GenerateDocxAsync(UserDataExportDto data)
         {
             return await Task.Run(() =>
             {

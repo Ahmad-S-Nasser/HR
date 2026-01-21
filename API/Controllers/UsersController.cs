@@ -99,10 +99,10 @@ public class UsersController : ControllerBase
     }
 
     [HttpGet("ExportUserData")]
-    public async Task<ActionResult<ExportUserDataQueryResult>> ExportUserData([FromQuery] ExportFormat format = ExportFormat.Json)
+    public async Task<ActionResult<ExportUserDataQueryResult>> ExportUserData([FromQuery] ExportFormat format = ExportFormat.Pdf)
     {
         var result = await _mediator.Send(new ExportUserDataQuery(format));
-        if (result.IsSuccess && format != ExportFormat.Json && result.FileData != null)
+        if (result.IsSuccess && result.FileData != null)
         {
             return File(result.FileData, result.ContentType, result.FileName);
         }

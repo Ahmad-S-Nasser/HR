@@ -57,10 +57,10 @@ export const authApi = {
     },
 
     // Export user data
-    exportUserData: async (format: 'Json' | 'Pdf' | 'Docs' = 'Json'): Promise<any> => {
+    exportUserData: async (format: 'Pdf' | 'Docx' = 'Pdf'): Promise<any> => {
         const response = await apiClient.get('api/Users/ExportUserData', {
             params: { format },
-            responseType: format === 'Json' ? 'json' : 'blob'
+            responseType: 'blob'
         });
         return response.data;
     },
