@@ -152,10 +152,6 @@ const CandidateDetails: React.FC = () => {
                         {isDownloading ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Download className="h-4 w-4 mr-2" />}
                         Download CV
                     </Button>
-                    <Button onClick={() => setIsScheduleModalOpen(true)} className="bg-gradient-primary">
-                        <Calendar className="h-4 w-4 mr-2" />
-                        Schedule Interview
-                    </Button>
                 </div>
             </div>
 

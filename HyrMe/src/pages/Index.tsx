@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import WelcomeHeader from '@/components/WelcomeHeader';
 import ActionCards from '@/components/ActionCards';
 import ProgressTracker from '@/components/ProgressTracker';
@@ -18,8 +19,15 @@ import ROICalculator from '@/components/landing/ROICalculator';
 import Pricing from '@/components/landing/Pricing';
 
 const Index: React.FC = () => {
-  const { user } = useAuth();
+  const { user, isAuthenticated, hasRole } = useAuth();
+  const navigate = useNavigate();
   const firstName = user?.name?.split(' ')[0] || 'Guest';
+
+  useEffect(() => {
+    if (isAuthenticated && hasRole('Applicant')) {
+      navigate('/welcome');
+    }
+  }, [isAuthenticated, user, navigate, hasRole]);
 
   return (
     <div className="min-h-screen bg-background font-sans selection:bg-primary/20">

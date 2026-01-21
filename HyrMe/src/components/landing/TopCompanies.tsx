@@ -4,12 +4,17 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Building2, ArrowRight, Star, Globe, ShieldCheck, Users, Briefcase } from 'lucide-react';
 import { companiesApi } from '@/services/api/companiesApi';
-import { CompanyDto } from '@/services/api/types';
+import { CompanyDto, FilterType, FilterOperator } from '@/services/api/types';
+import { jobsApi } from '@/services/api/jobsApi';
 import { useNavigate } from 'react-router-dom';
+
+interface CompanyWithStats extends CompanyDto {
+    jobCount: number;
+}
 
 const TopCompanies = () => {
     const navigate = useNavigate();
-    const [companies, setCompanies] = useState<CompanyDto[]>([]);
+    const [companies, setCompanies] = useState<CompanyWithStats[]>([]);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
@@ -17,7 +22,27 @@ const TopCompanies = () => {
             try {
                 const response = await companiesApi.getPublicCompanies(1, 4);
                 if (response.data && response.data.items) {
-                    setCompanies(response.data.items);
+                    const companiesData = response.data.items;
+                    const companiesWithCounts = await Promise.all(companiesData.map(async (company) => {
+                        try {
+                            const jobsRes = await jobsApi.getJobs({
+                                pageNumber: 1,
+                                pageSize: 1,
+                                publishedOnly: true,
+                                filters: [{
+                                    propertyName: "CompanyId",
+                                    values: [company.id],
+                                    type: FilterType.Equals,
+                                    operator: FilterOperator.And
+                                }]
+                            });
+                            return { ...company, jobCount: jobsRes.data?.totalCount || 0 };
+                        } catch (e) {
+                            console.error(`Failed to fetch jobs for company ${company.name}`, e);
+                            return { ...company, jobCount: 0 };
+                        }
+                    }));
+                    setCompanies(companiesWithCounts);
                 }
             } catch (error) {
                 console.error("Failed to fetch companies", error);
@@ -116,7 +141,7 @@ const TopCompanies = () => {
                                             <div className="hidden sm:block w-1 h-1 rounded-full bg-border" />
                                             <div className="flex items-center gap-1.5">
                                                 <Briefcase className="w-4 h-4 text-primary" />
-                                                <span className="text-foreground">5</span> open
+                                                <span className="text-foreground">{company.jobCount}</span> open
                                             </div>
                                         </div>
                                         <Button
@@ -135,7 +160,12 @@ const TopCompanies = () => {
                 </div>
 
                 <div className="mt-16 flex justify-center">
-                    <Button variant="outline" size="lg" className="rounded-full px-8 border-primary/20 text-foreground hover:bg-primary/5 hover:border-primary/50 transition-all group">
+                    <Button
+                        variant="outline"
+                        size="lg"
+                        className="rounded-full px-8 border-primary/20 text-foreground hover:bg-primary/5 hover:border-primary/50 transition-all group"
+                        onClick={() => navigate('/companies')}
+                    >
                         Browse All Companies
                         <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform" />
                     </Button>

@@ -12,7 +12,8 @@ interface PageHeaderProps {
     showBackButton?: boolean;
     backPath?: string;
     className?: string;
-    backgroundImageUrl?: string; // Optional background image
+    backgroundImageUrl?: string;
+    breadcrumbs?: { label: string; href: string }[];
 }
 
 const PageHeader: React.FC<PageHeaderProps> = ({
@@ -22,7 +23,8 @@ const PageHeader: React.FC<PageHeaderProps> = ({
     showBackButton = false,
     backPath = '-1',
     className,
-    backgroundImageUrl
+    backgroundImageUrl,
+    breadcrumbs
 }) => {
     const navigate = useNavigate();
 
@@ -67,6 +69,21 @@ const PageHeader: React.FC<PageHeaderProps> = ({
 
                     <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
                         <div className="space-y-4 max-w-2xl">
+                            {breadcrumbs && (
+                                <nav className="flex items-center text-sm text-primary-foreground/60 mb-2">
+                                    {breadcrumbs.map((crumb, index) => (
+                                        <React.Fragment key={crumb.href}>
+                                            {index > 0 && <span className="mx-2">/</span>}
+                                            <span
+                                                className={cn("hover:text-white cursor-pointer transition-colors", index === breadcrumbs.length - 1 && "text-white font-medium pointer-events-none")}
+                                                onClick={() => index !== breadcrumbs.length - 1 && navigate(crumb.href)}
+                                            >
+                                                {crumb.label}
+                                            </span>
+                                        </React.Fragment>
+                                    ))}
+                                </nav>
+                            )}
                             <h1 className="text-3xl md:text-4xl font-bold text-white tracking-tight leading-tight">
                                 {title}
                             </h1>

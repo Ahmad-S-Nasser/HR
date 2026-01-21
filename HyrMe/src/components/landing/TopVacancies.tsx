@@ -40,7 +40,7 @@ const TopVacancies = () => {
     useEffect(() => {
         const fetchJobs = async () => {
             try {
-                const response = await jobsApi.getJobs({ pageNumber: 1, pageSize: 4 });
+                const response = await jobsApi.getJobs({ pageNumber: 1, pageSize: 4, publishedOnly: true });
                 if (response.data && response.data.items) {
                     setJobs(response.data.items);
                 }
