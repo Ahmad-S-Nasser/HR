@@ -20,7 +20,8 @@ import {
   AlertCircle
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import Navbar from '@/components/Navbar';
+import ApplicantLayout from '@/layouts/ApplicantLayout';
+import PageHeader from '@/components/PageHeader';
 import { jobsApi, JobListVM, JobStatus } from '@/services/api';
 import { toast } from 'sonner';
 
@@ -243,92 +244,86 @@ const JobSearch: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background">
-      <Navbar />
+    <ApplicantLayout>
       <title>Find Jobs | Hyrme Job Portal</title>
       <meta name="description" content="Discover your next career opportunity. Search and apply for jobs across various industries and experience levels." />
 
+      <PageHeader
+        title="Find Your Dream Job"
+        description="Explore opportunities from top companies and take the next step in your career"
+      />
+
       <main className="max-w-7xl mx-auto px-6 py-8">
-        {/* Header */}
-        <header className="mb-8">
-          <div className="text-center mb-8">
-            <h1 className="text-4xl font-bold text-foreground mb-4">Find Your Dream Job</h1>
-            <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-              Explore opportunities from top companies and take the next step in your career
-            </p>
+        {/* Search and Filters */}
+        <div className="space-y-4">
+          {/* Main Search */}
+          <div className="relative">
+            <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+            <Input
+              placeholder="Search by job title, company, or skills..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="pl-12 h-12 text-lg"
+            />
           </div>
 
-          {/* Search and Filters */}
-          <div className="space-y-4">
-            {/* Main Search */}
-            <div className="relative">
-              <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-              <Input
-                placeholder="Search by job title, company, or skills..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-12 h-12 text-lg"
-              />
-            </div>
+          {/* Filters */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <Select value={filterLocation} onValueChange={setFilterLocation}>
+              <SelectTrigger>
+                <MapPin className="h-4 w-4 mr-2" />
+                <SelectValue placeholder="Location" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Locations</SelectItem>
+                <SelectItem value="dubai">Dubai</SelectItem>
+                <SelectItem value="abu dhabi">Abu Dhabi</SelectItem>
+                <SelectItem value="sharjah">Sharjah</SelectItem>
+                <SelectItem value="remote">Remote</SelectItem>
+              </SelectContent>
+            </Select>
 
-            {/* Filters */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              <Select value={filterLocation} onValueChange={setFilterLocation}>
-                <SelectTrigger>
-                  <MapPin className="h-4 w-4 mr-2" />
-                  <SelectValue placeholder="Location" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Locations</SelectItem>
-                  <SelectItem value="dubai">Dubai</SelectItem>
-                  <SelectItem value="abu dhabi">Abu Dhabi</SelectItem>
-                  <SelectItem value="sharjah">Sharjah</SelectItem>
-                  <SelectItem value="remote">Remote</SelectItem>
-                </SelectContent>
-              </Select>
+            <Select value={filterDepartment} onValueChange={setFilterDepartment}>
+              <SelectTrigger>
+                <Building2 className="h-4 w-4 mr-2" />
+                <SelectValue placeholder="Department" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Departments</SelectItem>
+                <SelectItem value="engineering">Engineering</SelectItem>
+                <SelectItem value="design">Design</SelectItem>
+                <SelectItem value="marketing">Marketing</SelectItem>
+                <SelectItem value="product">Product</SelectItem>
+              </SelectContent>
+            </Select>
 
-              <Select value={filterDepartment} onValueChange={setFilterDepartment}>
-                <SelectTrigger>
-                  <Building2 className="h-4 w-4 mr-2" />
-                  <SelectValue placeholder="Department" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Departments</SelectItem>
-                  <SelectItem value="engineering">Engineering</SelectItem>
-                  <SelectItem value="design">Design</SelectItem>
-                  <SelectItem value="marketing">Marketing</SelectItem>
-                  <SelectItem value="product">Product</SelectItem>
-                </SelectContent>
-              </Select>
+            <Select value={filterType} onValueChange={setFilterType}>
+              <SelectTrigger>
+                <Briefcase className="h-4 w-4 mr-2" />
+                <SelectValue placeholder="Job Type" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Types</SelectItem>
+                <SelectItem value="full-time">Full-time</SelectItem>
+                <SelectItem value="part-time">Part-time</SelectItem>
+                <SelectItem value="contract">Contract</SelectItem>
+              </SelectContent>
+            </Select>
 
-              <Select value={filterType} onValueChange={setFilterType}>
-                <SelectTrigger>
-                  <Briefcase className="h-4 w-4 mr-2" />
-                  <SelectValue placeholder="Job Type" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Types</SelectItem>
-                  <SelectItem value="full-time">Full-time</SelectItem>
-                  <SelectItem value="part-time">Part-time</SelectItem>
-                  <SelectItem value="contract">Contract</SelectItem>
-                </SelectContent>
-              </Select>
-
-              <Select value={filterExperience} onValueChange={setFilterExperience}>
-                <SelectTrigger>
-                  <Clock className="h-4 w-4 mr-2" />
-                  <SelectValue placeholder="Experience" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Levels</SelectItem>
-                  <SelectItem value="entry">Entry Level</SelectItem>
-                  <SelectItem value="mid">Mid Level</SelectItem>
-                  <SelectItem value="senior">Senior Level</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
+            <Select value={filterExperience} onValueChange={setFilterExperience}>
+              <SelectTrigger>
+                <Clock className="h-4 w-4 mr-2" />
+                <SelectValue placeholder="Experience" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Levels</SelectItem>
+                <SelectItem value="entry">Entry Level</SelectItem>
+                <SelectItem value="mid">Mid Level</SelectItem>
+                <SelectItem value="senior">Senior Level</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
-        </header>
+        </div>
 
         {/* Loading State */}
         {isLoading && (
@@ -552,7 +547,7 @@ const JobSearch: React.FC = () => {
           </>
         )}
       </main>
-    </div>
+    </ApplicantLayout>
   );
 };
 

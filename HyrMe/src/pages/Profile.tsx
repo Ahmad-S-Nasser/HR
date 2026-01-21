@@ -37,7 +37,8 @@ import {
   ChevronLeft
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import Navbar from '@/components/Navbar';
+import ApplicantLayout from '@/layouts/ApplicantLayout';
+import PageHeader from '@/components/PageHeader';
 import { aiApi, candidatesApi, authApi, CandidateExperienceDto, CandidateEducationDto, CandidateSkillDto, CandidateCertificateDto, CandidateProfileDto } from '@/services/api';
 import { API_BASE_URL_EXPORT } from '@/services/api/apiClient';
 import { isValidEmail, cn } from '@/lib/utils';
@@ -191,7 +192,10 @@ const Profile: React.FC = () => {
   };
 
   const updateCompletionStats = (data: CandidateProfileDto) => {
-    const hasBasicInfo = !!(data.name && data.email && data.phone && data.title && data.summary && data.location);
+    // Basic info check (excluding email/phone as they are separate steps now)
+    const hasBasicInfo = !!(data.name && data.title && data.summary && data.location);
+    const hasEmail = !!data.email;
+    const hasPhone = !!data.phone;
     const hasExperience = (data.experience && data.experience.length > 0);
     const hasEducation = (data.education && data.education.length > 0);
     const hasSkills = (data.skills && data.skills.length > 0);
@@ -200,10 +204,12 @@ const Profile: React.FC = () => {
 
     const items = [
       { label: 'Basic Information', completed: hasBasicInfo },
+      { label: 'Email Verified', completed: hasEmail },
+      { label: 'Phone Verified', completed: hasPhone },
+      { label: 'CV Uploaded', completed: hasCv },
       { label: 'Work Experience', completed: hasExperience },
       { label: 'Education', completed: hasEducation },
       { label: 'Skills', completed: hasSkills },
-      { label: 'CV Uploaded', completed: hasCv },
       { label: 'First Application', completed: hasApplications }
     ];
     setCompletionItems(items);
@@ -885,74 +891,70 @@ const Profile: React.FC = () => {
   const completedCount = completionItems.filter(item => item.completed).length;
 
   return (
-    <div className="min-h-screen bg-background">
-      <Navbar />
+    <ApplicantLayout>
 
       <title>My Profile | Hyrme Job Portal</title>
       <meta name="description" content="Manage your professional profile, skills, and career information." />
 
+
+      <PageHeader
+        title="My Profile"
+        description="Manage your professional information and career details"
+        showBackButton
+      >
+        <input
+          type="file"
+          ref={fileInputRef}
+          className="hidden"
+          accept=".pdf,.doc,.docx"
+          onChange={handleFileChange}
+        />
+        <Button
+          variant="outline"
+          onClick={handleExportCV}
+          disabled={isExporting}
+          className="border-white/20 text-white bg-white/10 hover:bg-white/20"
+        >
+          <Download className="h-4 w-4 mr-2" />
+          {isExporting ? 'Exporting...' : 'Export CV'}
+        </Button>
+        <Button
+          className="bg-white text-primary hover:bg-white/90"
+          onClick={handleUploadClick}
+          disabled={isUploading}
+        >
+          <Upload className="h-4 w-4 mr-2" />
+          {isUploading ? 'Uploading...' : 'Upload New CV'}
+        </Button>
+      </PageHeader>
+
       <main className="max-w-6xl mx-auto px-6 py-8">
-        {/* Header */}
-        <header className="mb-8">
-          <Button
-            variant="ghost"
-            className="w-fit mb-6 text-muted-foreground hover:text-foreground h-8 px-2 -ml-2"
-            onClick={() => navigate(-1)}
-          >
-            <ChevronLeft className="w-4 h-4 mr-1" />
-            Back
-          </Button>
-          <div className="flex items-center justify-between mb-6">
-            <div>
-              <h1 className="text-3xl font-bold text-foreground">My Profile</h1>
-              <p className="text-muted-foreground mt-2">Manage your professional information and career details</p>
+        {/* Profile Completion */}
+        <Card className="mb-6">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-semibold">Profile Completion</h3>
+              <span className="text-2xl font-bold text-primary">{profileCompletion}%</span>
             </div>
-            <div className="flex gap-3">
-              <input
-                type="file"
-                ref={fileInputRef}
-                className="hidden"
-                accept=".pdf,.doc,.docx"
-                onChange={handleFileChange}
-              />
-              <Button variant="outline" onClick={handleExportCV} disabled={isExporting}>
-                <Download className="h-4 w-4 mr-2" />
-                {isExporting ? 'Exporting...' : 'Export CV'}
-              </Button>
-              <Button className="bg-gradient-primary" onClick={handleUploadClick} disabled={isUploading}>
-                <Upload className="h-4 w-4 mr-2" />
-                {isUploading ? 'Uploading...' : 'Upload New CV'}
-              </Button>
+
+            <Progress value={profileCompletion} className="mb-4" />
+
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+              {completionItems.map((item, index) => (
+                <div key={index} className="flex items-center gap-2 text-sm">
+                  {item.completed ? (
+                    <CheckCircle className="h-4 w-4 text-success" />
+                  ) : (
+                    <AlertCircle className="h-4 w-4 text-warning" />
+                  )}
+                  <span className={item.completed ? 'text-foreground' : 'text-muted-foreground'}>
+                    {item.label}
+                  </span>
+                </div>
+              ))}
             </div>
-          </div>
-
-          {/* Profile Completion */}
-          <Card className="mb-6">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="text-lg font-semibold">Profile Completion</h3>
-                <span className="text-2xl font-bold text-primary">{profileCompletion}%</span>
-              </div>
-
-              <Progress value={profileCompletion} className="mb-4" />
-
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                {completionItems.map((item, index) => (
-                  <div key={index} className="flex items-center gap-2 text-sm">
-                    {item.completed ? (
-                      <CheckCircle className="h-4 w-4 text-success" />
-                    ) : (
-                      <AlertCircle className="h-4 w-4 text-warning" />
-                    )}
-                    <span className={item.completed ? 'text-foreground' : 'text-muted-foreground'}>
-                      {item.label}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-        </header>
+          </CardContent>
+        </Card>
 
         <Tabs defaultValue="personal" className="space-y-6">
           <TabsList className="grid w-full grid-cols-5">
@@ -1614,7 +1616,7 @@ const Profile: React.FC = () => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </div>
+    </ApplicantLayout>
   );
 };
 

@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Check, Circle } from 'lucide-react';
+import { Check, Circle, Loader2 } from 'lucide-react';
+import { candidatesApi } from '@/services/api';
 
 interface ProgressStep {
   id: string;
@@ -14,22 +15,74 @@ interface ProgressStep {
 const ProgressTracker: React.FC = () => {
   const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
+  const [loading, setLoading] = useState(true);
+  const [steps, setSteps] = useState<ProgressStep[]>([
+    { id: 'basic', label: 'Basic Information', completed: false },
+    { id: 'email', label: 'Email Verified', completed: false },
+    { id: 'phone', label: 'Phone Verified', completed: false },
+    { id: 'cv', label: 'CV Uploaded', completed: false },
+    { id: 'experience', label: 'Work Experience', completed: false },
+    { id: 'education', label: 'Education', completed: false },
+    { id: 'skills', label: 'Skills', completed: false },
+    { id: 'application', label: 'First Application', completed: false },
+  ]);
 
-  const steps: ProgressStep[] = [
-    { id: 'account', label: 'Account Activated', completed: isAuthenticated },
-    { id: 'verification', label: 'Email & Phone Verified', completed: false }, // Assume false if just registered or guest
-    { id: 'profile', label: 'Profile Completed', completed: false },
-    { id: 'application', label: 'First Application Submitted', completed: false },
-  ];
+  useEffect(() => {
+    const fetchProgress = async () => {
+      if (!isAuthenticated) {
+        setLoading(false);
+        return;
+      }
 
-  // If authenticated, we might want to fetch real progress from backend, but for now we'll stick to this mock logic slightly improved
-  // If not authenticated, completedSteps is 0 (or handled below specifically)
+      try {
+        const response = await candidatesApi.getCandidateProfile();
+        if (response.isSuccess && response.data) {
+          const data = response.data;
+          const hasBasicInfo = !!(data.name && data.title && data.summary && data.location);
+          const hasEmail = !!data.email;
+          const hasPhone = !!data.phone;
+          const hasExperience = (data.experience && data.experience.length > 0);
+          const hasEducation = (data.education && data.education.length > 0);
+          const hasSkills = (data.skills && data.skills.length > 0);
+          const hasCv = !!data.hasCv;
+          const hasApplications = (data.applicationCount > 0);
 
-  const completedSteps = isAuthenticated ? steps.filter(step => step.completed).length : 0;
+          setSteps([
+            { id: 'basic', label: 'Basic Information', completed: hasBasicInfo },
+            { id: 'email', label: 'Email Verified', completed: hasEmail },
+            { id: 'phone', label: 'Phone Verified', completed: hasPhone },
+            { id: 'cv', label: 'CV Uploaded', completed: hasCv },
+            { id: 'experience', label: 'Work Experience', completed: hasExperience },
+            { id: 'education', label: 'Education', completed: hasEducation },
+            { id: 'skills', label: 'Skills', completed: hasSkills },
+            { id: 'application', label: 'First Application', completed: hasApplications },
+          ]);
+        }
+      } catch (error) {
+        console.error("Failed to load progress", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchProgress();
+  }, [isAuthenticated]);
+
+  const completedSteps = steps.filter(step => step.completed).length;
   const progressPercentage = (completedSteps / steps.length) * 100;
 
+  if (loading) {
+    return (
+      <section className="max-w-7xl mx-auto px-6 py-8">
+        <div className="flex justify-center p-8">
+          <Loader2 className="animate-spin text-primary" />
+        </div>
+      </section>
+    );
+  }
+
   return (
-    <section className="max-w-7xl mx-auto px-6 py-16">
+    <section className="max-w-7xl mx-auto px-6 py-8">
       <Card className="bg-gradient-subtle border-border/50">
         <CardHeader>
           <CardTitle className="text-2xl font-semibold text-foreground flex items-center gap-3">
@@ -61,7 +114,7 @@ const ProgressTracker: React.FC = () => {
 
           {/* Steps List */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {steps.map((step, index) => (
+            {steps.map((step) => (
               <div
                 key={step.id}
                 className="flex items-center gap-3 p-4 rounded-lg bg-card/50 border border-border/30"

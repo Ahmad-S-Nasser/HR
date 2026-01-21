@@ -21,7 +21,8 @@ import {
   ArrowRight
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import Navbar from '@/components/Navbar';
+import ApplicantLayout from '@/layouts/ApplicantLayout';
+import PageHeader from '@/components/PageHeader';
 
 const ApplicationsTracker: React.FC = () => {
   const navigate = useNavigate();
@@ -164,107 +165,105 @@ const ApplicationsTracker: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background">
-      <Navbar />
+    <ApplicantLayout>
       <title>My Applications | Hyrme Job Portal</title>
       <meta name="description" content="Track and manage all your job applications in one place." />
 
+      <PageHeader
+        title="My Applications"
+        description="Track and manage your job applications"
+      >
+        <div className="flex gap-3">
+          <Button
+            onClick={() => navigate('/cv-analysis')}
+            variant="outline"
+            className="border-white/20 text-white bg-white/10 hover:bg-white/20"
+          >
+            <FileText className="h-4 w-4 mr-2" />
+            View CV Analysis
+          </Button>
+          <Button
+            onClick={() => navigate('/jobs')}
+            className="bg-white text-primary hover:bg-white/90"
+          >
+            Find More Jobs
+          </Button>
+        </div>
+      </PageHeader>
+
       <main className="max-w-7xl mx-auto px-6 py-8">
-        {/* Header */}
-        <header className="mb-8">
-          <div className="flex items-center justify-between mb-6">
-            <div>
-              <h1 className="text-3xl font-bold text-foreground">My Applications</h1>
-              <p className="text-muted-foreground mt-2">Track and manage your job applications</p>
-            </div>
-            <div className="flex gap-3">
-              <Button
-                onClick={() => navigate('/cv-analysis')}
-                variant="outline"
-                className="border-primary text-primary hover:bg-primary/10"
-              >
-                <FileText className="h-4 w-4 mr-2" />
-                View CV Analysis
-              </Button>
-              <Button
-                onClick={() => navigate('/jobs')}
-                className="bg-gradient-primary"
-              >
-                Find More Jobs
-              </Button>
-            </div>
+        {/* Header content moved to PageHeader */}
+
+        {/* Stats Overview */}
+        <div className="grid grid-cols-2 md:grid-cols-6 gap-4 mb-6">
+          <div className="text-center p-4 border rounded-lg">
+            <div className="text-2xl font-bold text-foreground">{mockApplications.length}</div>
+            <div className="text-sm text-muted-foreground">Total</div>
+          </div>
+          <div className="text-center p-4 border rounded-lg">
+            <div className="text-2xl font-bold text-warning">{mockApplications.filter(app => app.status === 'Applied').length}</div>
+            <div className="text-sm text-muted-foreground">Applied</div>
+          </div>
+          <div className="text-center p-4 border rounded-lg">
+            <div className="text-2xl font-bold text-secondary">{mockApplications.filter(app => app.status === 'Under Review').length}</div>
+            <div className="text-sm text-muted-foreground">In Review</div>
+          </div>
+          <div className="text-center p-4 border rounded-lg">
+            <div className="text-2xl font-bold text-primary">{mockApplications.filter(app => app.status === 'Interview Scheduled').length}</div>
+            <div className="text-sm text-muted-foreground">Interviews</div>
+          </div>
+          <div className="text-center p-4 border rounded-lg">
+            <div className="text-2xl font-bold text-success">{mockApplications.filter(app => app.status === 'Offer Received').length}</div>
+            <div className="text-sm text-muted-foreground">Offers</div>
+          </div>
+          <div className="text-center p-4 border rounded-lg">
+            <div className="text-2xl font-bold text-destructive">{mockApplications.filter(app => app.status === 'Rejected').length}</div>
+            <div className="text-sm text-muted-foreground">Rejected</div>
+          </div>
+        </div>
+
+        {/* Filters */}
+        <div className="flex flex-col md:flex-row gap-4">
+          <div className="relative flex-1">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              placeholder="Search by job title or company..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="pl-10"
+            />
           </div>
 
-          {/* Stats Overview */}
-          <div className="grid grid-cols-2 md:grid-cols-6 gap-4 mb-6">
-            <div className="text-center p-4 border rounded-lg">
-              <div className="text-2xl font-bold text-foreground">{mockApplications.length}</div>
-              <div className="text-sm text-muted-foreground">Total</div>
-            </div>
-            <div className="text-center p-4 border rounded-lg">
-              <div className="text-2xl font-bold text-warning">{mockApplications.filter(app => app.status === 'Applied').length}</div>
-              <div className="text-sm text-muted-foreground">Applied</div>
-            </div>
-            <div className="text-center p-4 border rounded-lg">
-              <div className="text-2xl font-bold text-secondary">{mockApplications.filter(app => app.status === 'Under Review').length}</div>
-              <div className="text-sm text-muted-foreground">In Review</div>
-            </div>
-            <div className="text-center p-4 border rounded-lg">
-              <div className="text-2xl font-bold text-primary">{mockApplications.filter(app => app.status === 'Interview Scheduled').length}</div>
-              <div className="text-sm text-muted-foreground">Interviews</div>
-            </div>
-            <div className="text-center p-4 border rounded-lg">
-              <div className="text-2xl font-bold text-success">{mockApplications.filter(app => app.status === 'Offer Received').length}</div>
-              <div className="text-sm text-muted-foreground">Offers</div>
-            </div>
-            <div className="text-center p-4 border rounded-lg">
-              <div className="text-2xl font-bold text-destructive">{mockApplications.filter(app => app.status === 'Rejected').length}</div>
-              <div className="text-sm text-muted-foreground">Rejected</div>
-            </div>
-          </div>
+          <Select value={filterStatus} onValueChange={setFilterStatus}>
+            <SelectTrigger className="w-full md:w-[180px]">
+              <Filter className="h-4 w-4 mr-2" />
+              <SelectValue placeholder="Filter by status" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Status</SelectItem>
+              <SelectItem value="applied">Applied</SelectItem>
+              <SelectItem value="review">Under Review</SelectItem>
+              <SelectItem value="interview">Interview</SelectItem>
+              <SelectItem value="assessment">Assessment</SelectItem>
+              <SelectItem value="offer">Offer</SelectItem>
+              <SelectItem value="rejected">Rejected</SelectItem>
+            </SelectContent>
+          </Select>
 
-          {/* Filters */}
-          <div className="flex flex-col md:flex-row gap-4">
-            <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
-                placeholder="Search by job title or company..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10"
-              />
-            </div>
+          <Select value={filterCompany} onValueChange={setFilterCompany}>
+            <SelectTrigger className="w-full md:w-[180px]">
+              <SelectValue placeholder="Filter by company" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Companies</SelectItem>
+              <SelectItem value="techcorp">TechCorp Solutions</SelectItem>
+              <SelectItem value="innovation">Innovation Labs</SelectItem>
+              <SelectItem value="creative">Creative Agency</SelectItem>
+              <SelectItem value="digital">Digital Solutions</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
 
-            <Select value={filterStatus} onValueChange={setFilterStatus}>
-              <SelectTrigger className="w-full md:w-[180px]">
-                <Filter className="h-4 w-4 mr-2" />
-                <SelectValue placeholder="Filter by status" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Status</SelectItem>
-                <SelectItem value="applied">Applied</SelectItem>
-                <SelectItem value="review">Under Review</SelectItem>
-                <SelectItem value="interview">Interview</SelectItem>
-                <SelectItem value="assessment">Assessment</SelectItem>
-                <SelectItem value="offer">Offer</SelectItem>
-                <SelectItem value="rejected">Rejected</SelectItem>
-              </SelectContent>
-            </Select>
-
-            <Select value={filterCompany} onValueChange={setFilterCompany}>
-              <SelectTrigger className="w-full md:w-[180px]">
-                <SelectValue placeholder="Filter by company" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Companies</SelectItem>
-                <SelectItem value="techcorp">TechCorp Solutions</SelectItem>
-                <SelectItem value="innovation">Innovation Labs</SelectItem>
-                <SelectItem value="creative">Creative Agency</SelectItem>
-                <SelectItem value="digital">Digital Solutions</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-        </header>
 
         <Tabs defaultValue="all" className="space-y-6">
           <TabsList className="grid w-full grid-cols-3">
@@ -286,7 +285,7 @@ const ApplicationsTracker: React.FC = () => {
           </TabsContent>
         </Tabs>
       </main>
-    </div>
+    </ApplicantLayout>
   );
 };
 
