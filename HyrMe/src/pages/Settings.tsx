@@ -30,6 +30,14 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { authApi } from '@/services/api/authApi';
 import { useToast } from '@/components/ui/use-toast';
 import { useAuth } from '@/context/AuthContext';
@@ -289,36 +297,45 @@ const Settings: React.FC = () => {
     }
   };
 
-  const handleExportData = async () => {
+  const handleExportData = async (format: 'Json' | 'Pdf' | 'Docs' = 'Json') => {
     try {
-      const response = await authApi.exportUserData();
-      if (response.isSuccess && response.jsonData) {
-        const data = JSON.parse(response.jsonData);
-        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `user_data_${profileData.email}.json`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        toast({
-          title: "Success",
-          description: "Your data has been exported successfully.",
-        });
+      const data = await authApi.exportUserData(format);
+
+      let blob: Blob;
+      let filename: string;
+
+      if (format === 'Json') {
+        if (data.isSuccess && data.jsonData) {
+          const jsonData = JSON.parse(data.jsonData);
+          blob = new Blob([JSON.stringify(jsonData, null, 2)], { type: 'application/json' });
+          filename = `user_data_${profileData.email}.json`;
+        } else {
+          throw new Error(data.errors?.[0] || "Could not export data.");
+        }
       } else {
-        toast({
-          title: "Export Failed",
-          description: response.errors?.[0] || "Could not export data.",
-          variant: "destructive",
-        });
+        // Blob from server
+        blob = data;
+        filename = `user_data_${profileData.email}.${format === 'Pdf' ? 'pdf' : 'docx'}`;
       }
-    } catch (error) {
+
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      toast({
+        title: "Success",
+        description: `Your data has been exported as ${format} successfully.`,
+      });
+    } catch (error: any) {
       console.error("Error exporting data:", error);
       toast({
-        title: "Error",
-        description: "An unexpected error occurred during export.",
+        title: "Export Failed",
+        description: error.message || "An unexpected error occurred during export.",
         variant: "destructive",
       });
     }
@@ -813,10 +830,28 @@ const Settings: React.FC = () => {
                   <Button variant="outline" className="w-full justify-start" onClick={() => navigate('/help?tab=faq')}>
                     Frequently Asked Questions
                   </Button>
-                  <Button variant="outline" className="w-full justify-start" onClick={handleExportData}>
-                    <Download className="w-4 h-4 mr-2" />
-                    Download My Data
-                  </Button>
+
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="outline" className="w-full justify-start">
+                        <Download className="w-4 h-4 mr-2" />
+                        Download My Data
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent className="w-56">
+                      <DropdownMenuLabel>Choose Format</DropdownMenuLabel>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem onClick={(e) => { e.preventDefault(); handleExportData('Pdf'); }}>
+                        PDF Document (.pdf)
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={(e) => { e.preventDefault(); handleExportData('Docs'); }}>
+                        Word Document (.docx)
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={(e) => { e.preventDefault(); handleExportData('Json'); }}>
+                        Raw Data (.json)
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
                 </CardContent>
               </Card>
 

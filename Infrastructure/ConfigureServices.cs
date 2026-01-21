@@ -151,6 +151,7 @@ public static class ConfigureServices
 
       
         services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();
+        services.AddScoped<Domain.Common.IDataExportService, Infrastructure.Services.DataExportService>();
         return services;
     }
 }

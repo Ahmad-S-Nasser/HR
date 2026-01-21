@@ -99,9 +99,14 @@ public class UsersController : ControllerBase
     }
 
     [HttpGet("ExportUserData")]
-    public async Task<ActionResult<ExportUserDataQueryResult>> ExportUserData()
+    public async Task<ActionResult<ExportUserDataQueryResult>> ExportUserData([FromQuery] ExportFormat format = ExportFormat.Json)
     {
-        return await _mediator.Send(new ExportUserDataQuery());
+        var result = await _mediator.Send(new ExportUserDataQuery(format));
+        if (result.IsSuccess && format != ExportFormat.Json && result.FileData != null)
+        {
+            return File(result.FileData, result.ContentType, result.FileName);
+        }
+        return result;
     }
 
     [HttpPost("UploadProfileImage")]

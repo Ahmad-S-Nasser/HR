@@ -57,8 +57,11 @@ export const authApi = {
     },
 
     // Export user data
-    exportUserData: async (): Promise<{ isSuccess: boolean; jsonData?: string; errors?: string[]; errorCode?: string }> => {
-        const response = await apiClient.get('api/Users/ExportUserData');
+    exportUserData: async (format: 'Json' | 'Pdf' | 'Docs' = 'Json'): Promise<any> => {
+        const response = await apiClient.get('api/Users/ExportUserData', {
+            params: { format },
+            responseType: format === 'Json' ? 'json' : 'blob'
+        });
         return response.data;
     },
 
