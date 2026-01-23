@@ -107,11 +107,8 @@ namespace Application.Common.User.Commands.Register
             {
                 return new RegisterCommandResult { ErrorCode = ErrorCode.DuplicatePhoneNumber };
             }
-            var passwordErrors = await _userManager.ValidatePasswordAsync(request.Password);
-            if (passwordErrors.Any())
-            {
-                return new RegisterCommandResult { ErrorCode = ErrorCode.InvalidPasswordRequirements, Errors = passwordErrors };
-            }
+            // Password validation is handled by CreateAsync
+
 
 
 

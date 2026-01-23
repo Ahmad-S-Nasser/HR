@@ -70,11 +70,8 @@ namespace Application.Common.User.Commands.RegisterCandidate
                 return new RegisterCandidateCommandResult { ErrorCode = ErrorCode.DuplicatePhoneNumber, Errors = new List<string> { "Phone number already already taken." } };
             }
 
-            var passwordErrors = await _userManager.ValidatePasswordAsync(request.Password);
-            if (passwordErrors.Any())
-            {
-                return new RegisterCandidateCommandResult { ErrorCode = ErrorCode.InvalidPasswordRequirements, Errors = passwordErrors };
-            }
+            // Password validation is handled by CreateAsync
+
 
             var user = new ApplicationUser
             {
