@@ -58,6 +58,13 @@ export const candidatesApi = {
     // --- Profile ---
     getCandidateProfile: async (): Promise<BaseQueryResult<CandidateProfileDto>> => {
         const response = await apiClient.get('api/Candidates/Profile');
+        // Backend returns "profile" property but frontend expects "data"
+        if (response.data && (response.data as any).profile) {
+            return {
+                ...response.data,
+                data: (response.data as any).profile
+            };
+        }
         return response.data;
     },
 

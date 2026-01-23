@@ -49,7 +49,7 @@ const TopCandidates = () => {
                             Pre-vetted, highly skilled professionals ready to join your team today.
                         </p>
                     </div>
-                    <Button variant="outline" className="rounded-full px-6 group">
+                    <Button variant="outline" className="rounded-full px-6 group" onClick={() => navigate('/candidates')}>
                         View All Candidates
                         <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform" />
                     </Button>
