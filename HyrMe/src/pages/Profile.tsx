@@ -1334,6 +1334,7 @@ const Profile: React.FC = () => {
                 onChange={(e) => setExpForm({ ...expForm, company: e.target.value })}
                 className={cn("col-span-3", expErrors.company && "border-destructive focus-visible:ring-destructive")}
                 placeholder="e.g. TechCorp Solutions"
+                maxLength={100}
               />
               {expErrors.company && <p className="col-start-2 col-span-3 text-xs text-destructive">{expErrors.company}</p>}
             </div>
@@ -1422,6 +1423,7 @@ const Profile: React.FC = () => {
                 onChange={(e) => setExpForm({ ...expForm, location: e.target.value })}
                 className="col-span-3"
                 placeholder="e.g. Dubai, UAE"
+                maxLength={100}
               />
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
@@ -1432,6 +1434,7 @@ const Profile: React.FC = () => {
                 onChange={(e) => setExpForm({ ...expForm, description: e.target.value })}
                 className="col-span-3"
                 placeholder="Describe your role and accomplishments..."
+                maxLength={2000}
               />
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
@@ -1442,6 +1445,7 @@ const Profile: React.FC = () => {
                 onChange={(e) => setExpForm({ ...expForm, skills: e.target.value })}
                 className="col-span-3"
                 placeholder="e.g. React, TypeScript (comma separated)"
+                maxLength={200}
               />
             </div>
           </div>
@@ -1472,6 +1476,7 @@ const Profile: React.FC = () => {
                 onChange={(e) => setEduForm({ ...eduForm, degree: e.target.value })}
                 className={cn("col-span-3", eduErrors.degree && "border-destructive focus-visible:ring-destructive")}
                 placeholder="e.g. Bachelor of Computer Science"
+                maxLength={100}
               />
               {eduErrors.degree && <p className="col-start-2 col-span-3 text-xs text-destructive">{eduErrors.degree}</p>}
             </div>
@@ -1483,6 +1488,7 @@ const Profile: React.FC = () => {
                 onChange={(e) => setEduForm({ ...eduForm, institution: e.target.value })}
                 className={cn("col-span-3", eduErrors.institution && "border-destructive focus-visible:ring-destructive")}
                 placeholder="e.g. University of Technology"
+                maxLength={100}
               />
               {eduErrors.institution && <p className="col-start-2 col-span-3 text-xs text-destructive">{eduErrors.institution}</p>}
             </div>
@@ -1610,6 +1616,7 @@ const Profile: React.FC = () => {
                 onChange={(e) => setSkillForm({ ...skillForm, name: e.target.value })}
                 className={cn("col-span-3", skillErrors.name && "border-destructive focus-visible:ring-destructive")}
                 placeholder="e.g. React"
+                maxLength={50}
               />
               {skillErrors.name && <p className="col-start-2 col-span-3 text-xs text-destructive">{skillErrors.name}</p>}
             </div>
@@ -1675,6 +1682,7 @@ const Profile: React.FC = () => {
                 onChange={(e) => setCertForm({ ...certForm, name: e.target.value })}
                 className={cn("col-span-3", certErrors.name && "border-destructive focus-visible:ring-destructive")}
                 placeholder="e.g. AWS Certified Developer"
+                maxLength={100}
               />
               {certErrors.name && <p className="col-start-2 col-span-3 text-xs text-destructive">{certErrors.name}</p>}
             </div>
@@ -1686,6 +1694,7 @@ const Profile: React.FC = () => {
                 onChange={(e) => setCertForm({ ...certForm, issuer: e.target.value })}
                 className={cn("col-span-3", certErrors.issuer && "border-destructive focus-visible:ring-destructive")}
                 placeholder="e.g. Amazon Web Services"
+                maxLength={100}
               />
               {certErrors.issuer && <p className="col-start-2 col-span-3 text-xs text-destructive">{certErrors.issuer}</p>}
             </div>
@@ -1728,6 +1737,7 @@ const Profile: React.FC = () => {
                 value={certForm.credentialId}
                 onChange={(e) => setCertForm({ ...certForm, credentialId: e.target.value })}
                 className="col-span-3"
+                maxLength={100}
               />
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
@@ -1738,6 +1748,7 @@ const Profile: React.FC = () => {
                 onChange={(e) => setCertForm({ ...certForm, url: e.target.value })}
                 className="col-span-3"
                 placeholder="https://..."
+                maxLength={500}
               />
             </div>
           </div>
