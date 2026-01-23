@@ -74,7 +74,13 @@ namespace Application.Candidates.Queries
         public string? InterviewStatus { get; set; }
         public string? InterviewReport { get; set; }
         public bool IsTopThree { get; set; }
+        
+        public List<CandidateExperienceDto> Experience { get; set; } = new();
+        public List<CandidateEducationDto> Education { get; set; } = new();
     }
+
+    public record CandidateExperienceDto(string Company, string Position, string StartDate, string EndDate, string? Location, string? Description, List<string>? Skills);
+    public record CandidateEducationDto(string Institution, string Degree, string StartDate, string EndDate, string? Location, string? Gpa);
 
     public record GetCandidatesQuery(Guid? Id, Guid? JobId) : BasePaginatedQuery, IRequest<BaseQueryResult<BasePaginatedList<CandidateDto>>>;
 
@@ -117,6 +123,8 @@ namespace Application.Candidates.Queries
                 var candidatesQuery = _context.Candidates
                     .Include(c => c.CandidateCv)
                     .Include(c => c.Skills)
+                    .Include(c => c.Experience)
+                    .Include(c => c.Education)
                     .Include(c => c.User)
                     .Include(c => c.RankResult)
                         .ThenInclude(rr => rr.Job)
@@ -183,7 +191,9 @@ namespace Application.Candidates.Queries
                         InterviewNumber = null,
                         InterviewDate = null,
                         InterviewStatus = null,
-                        InterviewReport = null
+                        InterviewReport = null,
+                        Experience = c.Experience.Select(e => new CandidateExperienceDto(e.Company, e.Position, e.StartDate, e.EndDate, e.Location, e.Description, e.Skills)).ToList(),
+                        Education = c.Education.Select(e => new CandidateEducationDto(e.Institution, e.Degree, e.StartDate, e.EndDate, e.Location, e.Gpa)).ToList()
                     })
                     .Sort(request.Sorts)
                     .ToPaginatedListAsync(request.PageNumber, request.PageSize);
@@ -206,5 +216,4 @@ namespace Application.Candidates.Queries
 
         }
     }
-
 }

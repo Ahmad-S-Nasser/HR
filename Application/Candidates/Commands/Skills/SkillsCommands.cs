@@ -37,6 +37,16 @@ namespace Application.Candidates.Commands.Skills
             var candidate = await _context.Candidates.FirstOrDefaultAsync(c => c.UserId == userId, cancellationToken);
             if (candidate == null) return new AddSkillCommandResult { IsSuccess = false, ErrorCode = Domain.Common.ErrorCode.UserNotFound };
 
+            if (request.Level < 0 || request.Level > 100)
+            {
+                return new AddSkillCommandResult 
+                { 
+                    IsSuccess = false, 
+                    ErrorCode = Domain.Common.ErrorCode.Error, 
+                    Errors = new List<string> { "Skill level must be between 0 and 100." } 
+                };
+            }
+
             var skill = new CandidateSkill
             {
                 Id = Guid.NewGuid(),
@@ -84,6 +94,16 @@ namespace Application.Candidates.Commands.Skills
                 .FirstOrDefaultAsync(s => s.Id == request.Id && s.Candidate.UserId == userId, cancellationToken);
             
             if (skill == null) return new UpdateSkillCommandResult { IsSuccess = false, ErrorCode = Domain.Common.ErrorCode.NotFound };
+
+            if (request.Level < 0 || request.Level > 100)
+            {
+                return new UpdateSkillCommandResult
+                {
+                    IsSuccess = false,
+                    ErrorCode = Domain.Common.ErrorCode.Error,
+                    Errors = new List<string> { "Skill level must be between 0 and 100." }
+                };
+            }
 
             skill.Name = request.Name;
             skill.Level = request.Level;

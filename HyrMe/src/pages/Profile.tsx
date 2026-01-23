@@ -18,6 +18,13 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { Calendar as CalendarComponent } from "@/components/ui/calendar";
+import { format } from "date-fns";
+import {
   User,
   Mail,
   Phone,
@@ -1332,26 +1339,79 @@ const Profile: React.FC = () => {
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="grid grid-cols-2 items-center gap-4">
-                <Label htmlFor="startDate" className="text-right">Start Date</Label>
-                <Input
-                  id="startDate"
-                  value={expForm.startDate}
-                  onChange={(e) => setExpForm({ ...expForm, startDate: e.target.value })}
-                  className={cn(expErrors.startDate && "border-destructive focus-visible:ring-destructive")}
-                  placeholder="MM/YYYY"
-                />
-                {expErrors.startDate && <p className="col-span-2 text-xs text-destructive mt-1">{expErrors.startDate}</p>}
+                <Label className="text-right">Start Date</Label>
+                <div className="col-span-1">
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant={"outline"}
+                        className={cn(
+                          "w-full justify-start text-left font-normal px-2",
+                          !expForm.startDate && "text-muted-foreground",
+                          expErrors.startDate && "border-destructive"
+                        )}
+                      >
+                        <Calendar className="mr-2 h-4 w-4" />
+                        {expForm.startDate ? format(new Date(expForm.startDate), "PPP") : <span>Pick date</span>}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0" align="start">
+                      <CalendarComponent
+                        mode="single"
+                        selected={expForm.startDate ? new Date(expForm.startDate) : undefined}
+                        onSelect={(date) => {
+                          if (date) setExpForm({ ...expForm, startDate: format(date, "yyyy-MM-dd") });
+                        }}
+                        disabled={(date) => date > new Date() || date < new Date("1900-01-01")}
+                        initialFocus
+                      />
+                    </PopoverContent>
+                  </Popover>
+                  {expErrors.startDate && <p className="text-xs text-destructive mt-1">{expErrors.startDate}</p>}
+                </div>
               </div>
               <div className="grid grid-cols-2 items-center gap-4">
-                <Label htmlFor="endDate" className="text-right">End Date</Label>
-                <Input
-                  id="endDate"
-                  value={expForm.endDate}
-                  onChange={(e) => setExpForm({ ...expForm, endDate: e.target.value })}
-                  className={cn(expErrors.endDate && "border-destructive focus-visible:ring-destructive")}
-                  placeholder="MM/YYYY or Present"
-                />
-                {expErrors.endDate && <p className="col-span-2 text-xs text-destructive mt-1">{expErrors.endDate}</p>}
+                <Label className="text-right">End Date</Label>
+                <div className="col-span-1">
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant={"outline"}
+                        className={cn(
+                          "w-full justify-start text-left font-normal px-2",
+                          !expForm.endDate && "text-muted-foreground",
+                          expErrors.endDate && "border-destructive"
+                        )}
+                      >
+                        <Calendar className="mr-2 h-4 w-4" />
+                        {expForm.endDate ? format(new Date(expForm.endDate), "PPP") : <span>Pick date</span>}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0" align="start">
+                      <CalendarComponent
+                        mode="single"
+                        selected={expForm.endDate ? new Date(expForm.endDate) : undefined}
+                        onSelect={(date) => {
+                          if (date) {
+                            if (expForm.startDate && date < new Date(expForm.startDate)) {
+                              setExpErrors({ ...expErrors, endDate: "End date cannot be before start date" });
+                              return;
+                            }
+                            // Clear error if valid
+                            const newErrors = { ...expErrors };
+                            delete newErrors.endDate;
+                            setExpErrors(newErrors);
+
+                            setExpForm({ ...expForm, endDate: format(date, "yyyy-MM-dd") });
+                          }
+                        }}
+                        disabled={(date) => date > new Date() || date < new Date("1900-01-01")}
+                        initialFocus
+                      />
+                    </PopoverContent>
+                  </Popover>
+                  {expErrors.endDate && <p className="text-xs text-destructive mt-1">{expErrors.endDate}</p>}
+                </div>
               </div>
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
@@ -1428,26 +1488,78 @@ const Profile: React.FC = () => {
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="grid grid-cols-2 items-center gap-4">
-                <Label htmlFor="eduStartDate" className="text-right">Start Date</Label>
-                <Input
-                  id="eduStartDate"
-                  value={eduForm.startDate}
-                  onChange={(e) => setEduForm({ ...eduForm, startDate: e.target.value })}
-                  className={cn(eduErrors.startDate && "border-destructive focus-visible:ring-destructive")}
-                  placeholder="MM/YYYY"
-                />
-                {eduErrors.startDate && <p className="col-span-2 text-xs text-destructive mt-1">{eduErrors.startDate}</p>}
+                <Label className="text-right">Start Date</Label>
+                <div className="col-span-1">
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant={"outline"}
+                        className={cn(
+                          "w-full justify-start text-left font-normal px-2",
+                          !eduForm.startDate && "text-muted-foreground",
+                          eduErrors.startDate && "border-destructive"
+                        )}
+                      >
+                        <Calendar className="mr-2 h-4 w-4" />
+                        {eduForm.startDate ? format(new Date(eduForm.startDate), "PPP") : <span>Pick date</span>}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0" align="start">
+                      <CalendarComponent
+                        mode="single"
+                        selected={eduForm.startDate ? new Date(eduForm.startDate) : undefined}
+                        onSelect={(date) => {
+                          if (date) setEduForm({ ...eduForm, startDate: format(date, "yyyy-MM-dd") });
+                        }}
+                        disabled={(date) => date > new Date() || date < new Date("1900-01-01")}
+                        initialFocus
+                      />
+                    </PopoverContent>
+                  </Popover>
+                  {eduErrors.startDate && <p className="text-xs text-destructive mt-1">{eduErrors.startDate}</p>}
+                </div>
               </div>
               <div className="grid grid-cols-2 items-center gap-4">
-                <Label htmlFor="eduEndDate" className="text-right">End Date</Label>
-                <Input
-                  id="eduEndDate"
-                  value={eduForm.endDate}
-                  onChange={(e) => setEduForm({ ...eduForm, endDate: e.target.value })}
-                  className={cn(eduErrors.endDate && "border-destructive focus-visible:ring-destructive")}
-                  placeholder="MM/YYYY or Present"
-                />
-                {eduErrors.endDate && <p className="col-span-2 text-xs text-destructive mt-1">{eduErrors.endDate}</p>}
+                <Label className="text-right">End Date</Label>
+                <div className="col-span-1">
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant={"outline"}
+                        className={cn(
+                          "w-full justify-start text-left font-normal px-2",
+                          !eduForm.endDate && "text-muted-foreground",
+                          eduErrors.endDate && "border-destructive"
+                        )}
+                      >
+                        <Calendar className="mr-2 h-4 w-4" />
+                        {eduForm.endDate ? format(new Date(eduForm.endDate), "PPP") : <span>Pick date</span>}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0" align="start">
+                      <CalendarComponent
+                        mode="single"
+                        selected={eduForm.endDate ? new Date(eduForm.endDate) : undefined}
+                        onSelect={(date) => {
+                          if (date) {
+                            if (eduForm.startDate && date < new Date(eduForm.startDate)) {
+                              setEduErrors({ ...eduErrors, endDate: "End date cannot be before start date" });
+                              return;
+                            }
+                            // Clear error
+                            const newErrors = { ...eduErrors };
+                            delete newErrors.endDate;
+                            setEduErrors(newErrors);
+                            setEduForm({ ...eduForm, endDate: format(date, "yyyy-MM-dd") });
+                          }
+                        }}
+                        disabled={(date) => date > new Date() || date < new Date("1900-01-01")}
+                        initialFocus
+                      />
+                    </PopoverContent>
+                  </Popover>
+                  {eduErrors.endDate && <p className="text-xs text-destructive mt-1">{eduErrors.endDate}</p>}
+                </div>
               </div>
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
@@ -1578,15 +1690,36 @@ const Profile: React.FC = () => {
               {certErrors.issuer && <p className="col-start-2 col-span-3 text-xs text-destructive">{certErrors.issuer}</p>}
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="certDate" className="text-right">Date</Label>
-              <Input
-                id="certDate"
-                value={certForm.date}
-                onChange={(e) => setCertForm({ ...certForm, date: e.target.value })}
-                className={cn("col-span-3", certErrors.date && "border-destructive focus-visible:ring-destructive")}
-                placeholder="e.g. 2023 or May 2023"
-              />
-              {certErrors.date && <p className="col-start-2 col-span-3 text-xs text-destructive">{certErrors.date}</p>}
+              <Label className="text-right">Date</Label>
+              <div className="col-span-3">
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <Button
+                      variant={"outline"}
+                      className={cn(
+                        "w-full justify-start text-left font-normal px-2",
+                        !certForm.date && "text-muted-foreground",
+                        certErrors.date && "border-destructive"
+                      )}
+                    >
+                      <Calendar className="mr-2 h-4 w-4" />
+                      {certForm.date ? format(new Date(certForm.date), "PPP") : <span>Pick date</span>}
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-auto p-0" align="start">
+                    <CalendarComponent
+                      mode="single"
+                      selected={certForm.date ? new Date(certForm.date) : undefined}
+                      onSelect={(date) => {
+                        if (date) setCertForm({ ...certForm, date: format(date, "yyyy-MM-dd") });
+                      }}
+                      disabled={(date) => date > new Date() || date < new Date("1900-01-01")}
+                      initialFocus
+                    />
+                  </PopoverContent>
+                </Popover>
+                {certErrors.date && <p className="text-xs text-destructive mt-1">{certErrors.date}</p>}
+              </div>
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
               <Label htmlFor="credentialId" className="text-right">Credential ID</Label>

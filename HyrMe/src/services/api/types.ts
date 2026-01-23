@@ -625,6 +625,8 @@ export interface CandidateDto {
     isTopThree: boolean;
     cv?: CandidateCvAnalysisDto;
     job?: JobSummaryDto;
+    experience: CandidateExperienceDto[];
+    education: CandidateEducationDto[];
 }
 
 export interface JobSummaryDto {
@@ -894,9 +896,9 @@ export interface CandidateExperienceDto {
     position: string;
     startDate: string;
     endDate: string;
-    location: string;
-    description: string;
-    skills: string[];
+    location?: string;
+    description?: string;
+    skills?: string[];
 }
 
 export interface CandidateEducationDto {
@@ -905,7 +907,7 @@ export interface CandidateEducationDto {
     degree: string;
     startDate: string;
     endDate: string;
-    location: string;
+    location?: string;
     gpa?: string;
 }
 
