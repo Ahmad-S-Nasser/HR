@@ -21,6 +21,9 @@ export interface CompanyDto {
     address: string;
     website: string;
     description: string;
+    email?: string;
+    phone?: string;
+    foundedYear?: string;
 }
 
 // Job Status enum matching backend

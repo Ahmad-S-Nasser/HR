@@ -12,7 +12,7 @@ import { validatePhoneNumber, COUNTRIES } from '@/lib/phone-utils';
 
 const Register: React.FC = () => {
     const navigate = useNavigate();
-    const { register } = useAuth();
+    const { registerCandidate } = useAuth();
     const [formData, setFormData] = useState({
         name: '',
         email: '',
@@ -66,27 +66,19 @@ const Register: React.FC = () => {
 
         setIsLoading(true);
         try {
-            const user = await register({
+            // Use specific candidate registration
+            const user = await registerCandidate({
                 email: formData.email,
                 password: formData.password,
                 name: formData.name,
-                phoneNumber: formData.phoneNumber,
-                // Default role is handled by backend or we can pass it here
-                // roles: ['Candidate'] 
+                phoneNumber: formData.phoneNumber
             });
 
-            // Role-based redirection
-            if (user && user.roles) {
-                const roles = Array.isArray(user.roles) ? user.roles : [user.roles];
-                if (roles.includes('Admin') || roles.includes('HR')) {
-                    navigate('/admin');
-                    return;
-                }
-            }
-
+            // Candidates always go to dashboard or welcome
             navigate('/dashboard');
-        } catch (error) {
-            // Error handled in context
+        } catch (error: any) {
+            // Error handled in context by toast, but we can also set local error state if needed
+            setError(error.message);
         } finally {
             setIsLoading(false);
         }

@@ -17,7 +17,13 @@ export const authApi = {
 
     // Register
     register: async (data: RegisterRequest): Promise<RegisterCommandResult> => {
-        const response = await apiClient.post('api/Users/Register', data);
+        const response = await apiClient.post('api/Users/CreateUser', data);
+        return response.data;
+    },
+
+    // Register Candidate (Applicant)
+    registerCandidate: async (data: RegisterRequest): Promise<RegisterCommandResult> => {
+        const response = await apiClient.post('api/Authentication/RegisterCandidate', data);
         return response.data;
     },
 

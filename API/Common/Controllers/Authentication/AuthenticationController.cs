@@ -14,6 +14,7 @@ using Application.Common.User.Commands.ForgotPassword;
 using Application.Common.User.Commands.ForgotPasswordConfirmation;
 using Application.Common.User.Commands.Login;
 using Application.Common.User.Commands.Register;
+using Application.Common.User.Commands.RegisterCandidate;
 using Application.Common.User.Commands.SendConfirmEmail;
 using Asp.Versioning;
 
@@ -92,7 +93,20 @@ namespace Common.Controllers.Authentication
         [HttpPost("CreateUser")]
         public async Task<ActionResult<RegisterCommandResult>> Register([FromBody] RegisterCommand registerCommand)
         {
+            // Ideally, this should be restricted to Admin only, or we remove the ability to pass Roles from public API.
+            // For now, retaining for backward compatibility but moving public registration to specific endpoints.
             return await this.HandleCommandResult(_mediator.Send(registerCommand));
+        }
+
+        /// <summary>
+        /// Register a new candidate (Applicant)
+        /// </summary>
+        /// <param name="command"></param>
+        /// <returns></returns>
+        [HttpPost("RegisterCandidate")]
+        public async Task<ActionResult<RegisterCandidateCommandResult>> RegisterCandidate([FromBody] RegisterCandidateCommand command)
+        {
+            return await this.HandleCommandResult(_mediator.Send(command));
         }
     }
 }

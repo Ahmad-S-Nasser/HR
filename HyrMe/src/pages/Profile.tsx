@@ -1341,18 +1341,18 @@ const Profile: React.FC = () => {
             <div className="grid grid-cols-2 gap-4">
               <div className="grid grid-cols-2 items-center gap-4">
                 <Label className="text-right">Start Date</Label>
-                <div className="col-span-1">
+                <div className="col-span-1 relative">
                   <Popover>
                     <PopoverTrigger asChild>
                       <Button
                         variant={"outline"}
                         className={cn(
-                          "w-full justify-start text-left font-normal px-2",
+                          "w-full justify-start text-left font-normal px-2 truncate",
                           !expForm.startDate && "text-muted-foreground",
                           expErrors.startDate && "border-destructive"
                         )}
                       >
-                        <Calendar className="mr-2 h-4 w-4" />
+                        <Calendar className="mr-2 h-4 w-4 shrink-0" />
                         {expForm.startDate ? format(new Date(expForm.startDate), "PPP") : <span>Pick date</span>}
                       </Button>
                     </PopoverTrigger>
@@ -1368,23 +1368,23 @@ const Profile: React.FC = () => {
                       />
                     </PopoverContent>
                   </Popover>
-                  {expErrors.startDate && <p className="text-xs text-destructive mt-1">{expErrors.startDate}</p>}
+                  {expErrors.startDate && <p className="absolute -bottom-5 left-0 text-xs text-destructive truncate max-w-full">{expErrors.startDate}</p>}
                 </div>
               </div>
               <div className="grid grid-cols-2 items-center gap-4">
                 <Label className="text-right">End Date</Label>
-                <div className="col-span-1">
+                <div className="col-span-1 relative">
                   <Popover>
                     <PopoverTrigger asChild>
                       <Button
                         variant={"outline"}
                         className={cn(
-                          "w-full justify-start text-left font-normal px-2",
+                          "w-full justify-start text-left font-normal px-2 truncate",
                           !expForm.endDate && "text-muted-foreground",
                           expErrors.endDate && "border-destructive"
                         )}
                       >
-                        <Calendar className="mr-2 h-4 w-4" />
+                        <Calendar className="mr-2 h-4 w-4 shrink-0" />
                         {expForm.endDate ? format(new Date(expForm.endDate), "PPP") : <span>Pick date</span>}
                       </Button>
                     </PopoverTrigger>
@@ -1395,7 +1395,8 @@ const Profile: React.FC = () => {
                         onSelect={(date) => {
                           if (date) {
                             if (expForm.startDate && date < new Date(expForm.startDate)) {
-                              setExpErrors({ ...expErrors, endDate: "End date cannot be before start date" });
+                              // Should be prevented by disabled prop, but keep as fallback
+                              setExpErrors({ ...expErrors, endDate: "Invalid date range" });
                               return;
                             }
                             // Clear error if valid
@@ -1406,12 +1407,16 @@ const Profile: React.FC = () => {
                             setExpForm({ ...expForm, endDate: format(date, "yyyy-MM-dd") });
                           }
                         }}
-                        disabled={(date) => date > new Date() || date < new Date("1900-01-01")}
+                        disabled={(date) =>
+                          date > new Date() ||
+                          date < new Date("1900-01-01") ||
+                          (!!expForm.startDate && date < new Date(expForm.startDate))
+                        }
                         initialFocus
                       />
                     </PopoverContent>
                   </Popover>
-                  {expErrors.endDate && <p className="text-xs text-destructive mt-1">{expErrors.endDate}</p>}
+                  {expErrors.endDate && <p className="absolute -bottom-5 left-0 text-xs text-destructive truncate max-w-full">{expErrors.endDate}</p>}
                 </div>
               </div>
             </div>
@@ -1495,18 +1500,18 @@ const Profile: React.FC = () => {
             <div className="grid grid-cols-2 gap-4">
               <div className="grid grid-cols-2 items-center gap-4">
                 <Label className="text-right">Start Date</Label>
-                <div className="col-span-1">
+                <div className="col-span-1 relative">
                   <Popover>
                     <PopoverTrigger asChild>
                       <Button
                         variant={"outline"}
                         className={cn(
-                          "w-full justify-start text-left font-normal px-2",
+                          "w-full justify-start text-left font-normal px-2 truncate",
                           !eduForm.startDate && "text-muted-foreground",
                           eduErrors.startDate && "border-destructive"
                         )}
                       >
-                        <Calendar className="mr-2 h-4 w-4" />
+                        <Calendar className="mr-2 h-4 w-4 shrink-0" />
                         {eduForm.startDate ? format(new Date(eduForm.startDate), "PPP") : <span>Pick date</span>}
                       </Button>
                     </PopoverTrigger>
@@ -1522,7 +1527,7 @@ const Profile: React.FC = () => {
                       />
                     </PopoverContent>
                   </Popover>
-                  {eduErrors.startDate && <p className="text-xs text-destructive mt-1">{eduErrors.startDate}</p>}
+                  {eduErrors.startDate && <p className="absolute -bottom-5 left-0 text-xs text-destructive truncate max-w-full">{eduErrors.startDate}</p>}
                 </div>
               </div>
               <div className="grid grid-cols-2 items-center gap-4">
@@ -1559,12 +1564,16 @@ const Profile: React.FC = () => {
                             setEduForm({ ...eduForm, endDate: format(date, "yyyy-MM-dd") });
                           }
                         }}
-                        disabled={(date) => date > new Date() || date < new Date("1900-01-01")}
+                        disabled={(date) =>
+                          date > new Date() ||
+                          date < new Date("1900-01-01") ||
+                          (!!eduForm.startDate && date < new Date(eduForm.startDate))
+                        }
                         initialFocus
                       />
                     </PopoverContent>
                   </Popover>
-                  {eduErrors.endDate && <p className="text-xs text-destructive mt-1">{eduErrors.endDate}</p>}
+                  {eduErrors.endDate && <p className="absolute -bottom-5 left-0 text-xs text-destructive truncate max-w-full">{eduErrors.endDate}</p>}
                 </div>
               </div>
             </div>
@@ -1700,18 +1709,18 @@ const Profile: React.FC = () => {
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
               <Label className="text-right">Date</Label>
-              <div className="col-span-3">
+              <div className="col-span-3 relative">
                 <Popover>
                   <PopoverTrigger asChild>
                     <Button
                       variant={"outline"}
                       className={cn(
-                        "w-full justify-start text-left font-normal px-2",
+                        "w-full justify-start text-left font-normal px-2 truncate",
                         !certForm.date && "text-muted-foreground",
                         certErrors.date && "border-destructive"
                       )}
                     >
-                      <Calendar className="mr-2 h-4 w-4" />
+                      <Calendar className="mr-2 h-4 w-4 shrink-0" />
                       {certForm.date ? format(new Date(certForm.date), "PPP") : <span>Pick date</span>}
                     </Button>
                   </PopoverTrigger>
@@ -1727,7 +1736,7 @@ const Profile: React.FC = () => {
                     />
                   </PopoverContent>
                 </Popover>
-                {certErrors.date && <p className="text-xs text-destructive mt-1">{certErrors.date}</p>}
+                {certErrors.date && <p className="absolute -bottom-5 left-0 text-xs text-destructive truncate max-w-full">{certErrors.date}</p>}
               </div>
             </div>
             <div className="grid grid-cols-4 items-center gap-4">

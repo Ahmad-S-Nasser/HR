@@ -94,7 +94,7 @@ public class CreateCompanyCommandHandler : IRequestHandler<CreateCompanyCommand,
                 Address = request.Address,
                 Website = request.Website,
                 Description = request.Description,
-                IsActive = true,
+                IsActive = false, // Must verify email and pay to activate
                 CreatedDate = DateTime.UtcNow,
                 CreatedById = currentUser?.Id
             };

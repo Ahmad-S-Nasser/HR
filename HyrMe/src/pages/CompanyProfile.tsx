@@ -129,7 +129,7 @@ const CompanyProfile: React.FC = () => {
                                     <span className="hidden sm:inline text-border">|</span>
                                     <span className="flex items-center gap-1.5 text-sm">
                                         <Globe className="w-4 h-4" />
-                                        {company.website || 'No website'}
+                                        {company.domain || company.website || 'No website'}
                                     </span>
                                 </div>
                             </div>
@@ -243,7 +243,7 @@ const CompanyProfile: React.FC = () => {
                             <CardContent className="p-6">
                                 <h3 className="font-semibold mb-2">Contact Us</h3>
                                 <div className="space-y-3">
-                                    {company.email && (
+                                    {/* {company.email && (
                                         <a href={`mailto:${company.email}`} className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors">
                                             <Mail className="w-4 h-4" />
                                             {company.email}
@@ -254,9 +254,14 @@ const CompanyProfile: React.FC = () => {
                                             <Phone className="w-4 h-4" />
                                             {company.phone}
                                         </a>
-                                    )}
-                                    {company.website && (
-                                        <a href={company.website} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors">
+                                    )} */}
+                                    {(company.domain || company.website) && (
+                                        <a
+                                            href={(company.domain || company.website || '').startsWith('http') ? (company.domain || company.website) : `https://${company.domain || company.website}`}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors"
+                                        >
                                             <Globe className="w-4 h-4" />
                                             Visit Website
                                         </a>

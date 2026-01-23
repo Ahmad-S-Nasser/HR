@@ -9,6 +9,8 @@ import Login from "@/pages/auth/Login";
 import ForgotPassword from "@/pages/auth/ForgotPassword";
 import Register from "@/pages/auth/Register";
 import CompanyRegistration from "@/pages/auth/CompanyRegistration";
+import SelectPlan from "@/pages/auth/SelectPlan";
+import Payment from "@/pages/auth/Payment";
 import Unauthorized from "@/pages/Unauthorized";
 
 import Index from "./pages/Index";
@@ -78,6 +80,8 @@ const App = () => (
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/register" element={<Register />} />
             <Route path="/register-company" element={<CompanyRegistration />} />
+            <Route path="/select-plan" element={<SelectPlan />} />
+            <Route path="/payment" element={<Payment />} />
             <Route path="/unauthorized" element={<Unauthorized />} />
             <Route path="/jobs" element={<JobSearch />} />
             <Route path="/job/:id" element={<JobDetails />} />

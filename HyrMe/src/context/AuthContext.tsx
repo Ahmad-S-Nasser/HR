@@ -11,6 +11,7 @@ interface AuthContextType {
     isLoading: boolean;
     login: (data: LoginRequest) => Promise<UserInfo | null>;
     register: (data: RegisterRequest) => Promise<UserInfo | null>;
+    registerCandidate: (data: RegisterRequest) => Promise<UserInfo | null>;
     logout: () => void;
     hasRole: (role: string) => boolean;
     refreshUser: () => Promise<void>;
@@ -88,8 +89,20 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             }
         } catch (error: any) {
             console.error('Login error:', error);
-            toast.error(error.message || 'Login failed');
-            throw error;
+
+            // Extract backend error message
+            let errorMessage = error.message || 'Login failed';
+            if (error.response?.data) {
+                const backendError = error.response.data;
+                if (backendError.errors && Array.isArray(backendError.errors) && backendError.errors.length > 0) {
+                    errorMessage = backendError.errors.join(', ');
+                } else if (backendError.title) {
+                    errorMessage = backendError.title;
+                }
+            }
+
+            toast.error(errorMessage);
+            throw new Error(errorMessage);
         }
     };
 
@@ -108,8 +121,49 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             }
         } catch (error: any) {
             console.error('Registration error:', error);
-            toast.error(error.message || 'Registration failed');
-            throw error;
+
+            // Extract backend error message
+            let errorMessage = error.message || 'Registration failed';
+            if (error.response?.data) {
+                const backendError = error.response.data;
+                if (backendError.errors && Array.isArray(backendError.errors) && backendError.errors.length > 0) {
+                    errorMessage = backendError.errors.join(', ');
+                } else if (backendError.title) {
+                    errorMessage = backendError.title;
+                }
+            }
+
+            toast.error(errorMessage);
+            throw new Error(errorMessage);
+        }
+    };
+
+    const registerCandidate = async (data: RegisterRequest): Promise<UserInfo | null> => {
+        try {
+            const result = await authApi.registerCandidate(data);
+            if (result.isSuccess && result.token) {
+                localStorage.setItem('authToken', result.token);
+                setToken(result.token);
+                const decoded = jwtDecode<UserInfo>(result.token);
+                setUser(decoded);
+                toast.success('Registration successful');
+                return decoded;
+            } else {
+                throw new Error(result.errors?.join(', ') || 'Registration failed');
+            }
+        } catch (error: any) {
+            console.error('Candidate Registration error:', error);
+            let errorMessage = error.message || 'Registration failed';
+            if (error.response?.data) {
+                const backendError = error.response.data;
+                if (backendError.errors && Array.isArray(backendError.errors) && backendError.errors.length > 0) {
+                    errorMessage = backendError.errors.join(', ');
+                } else if (backendError.title) {
+                    errorMessage = backendError.title;
+                }
+            }
+            toast.error(errorMessage);
+            throw new Error(errorMessage);
         }
     };
 
@@ -155,6 +209,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             isLoading,
             login,
             register,
+            registerCandidate,
             logout,
             hasRole,
             refreshUser
