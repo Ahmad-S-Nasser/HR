@@ -142,5 +142,112 @@ namespace Application.Services.Email
 </html>
 ";
         }
+
+        public async Task SendInvitationEmailAsync(
+            string toEmail,
+            string userName,
+            string companyName,
+            string role,
+            string invitationLink)
+        {
+            try
+            {
+                var subject = $"You've been invited to join {companyName}";
+                var body = GenerateInvitationEmailBody(userName, companyName, role, invitationLink);
+
+                // Log the email instead of sending for now (configure SMTP in production)
+                _logger.LogInformation(
+                    "Invitation Email Ready:\nTo: {Email}\nSubject: {Subject}\nCompany: {Company}\nRole: {Role}\nLink: {Link}",
+                    toEmail, subject, companyName, role, invitationLink);
+
+                // TODO: Configure SMTP settings in appsettings.json and uncomment below
+                /*
+                var smtpServer = _configuration["Email:SmtpServer"];
+                var smtpPort = int.Parse(_configuration["Email:SmtpPort"] ?? "587");
+                var smtpUsername = _configuration["Email:Username"];
+                var smtpPassword = _configuration["Email:Password"];
+                var fromEmail = _configuration["Email:FromAddress"] ?? "noreply@hyrme.com";
+
+                using var client = new SmtpClient(smtpServer, smtpPort)
+                {
+                    EnableSsl = true,
+                    Credentials = new NetworkCredential(smtpUsername, smtpPassword)
+                };
+
+                var message = new MailMessage(fromEmail, toEmail, subject, body)
+                {
+                    IsBodyHtml = true
+                };
+
+                await client.SendMailAsync(message);
+                _logger.LogInformation("Invitation email sent successfully to {Email}", toEmail);
+                */
+
+                await Task.CompletedTask; // Placeholder for async operation
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to send invitation email to {Email}", toEmail);
+                // Don't throw - email failure shouldn't break the flow
+            }
+        }
+
+        private string GenerateInvitationEmailBody(string userName, string companyName, string role, string invitationLink)
+        {
+            return $@"
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body {{ font-family: Arial, sans-serif; line-height: 1.6; color: #333; }}
+        .container {{ max-width: 600px; margin: 0 auto; padding: 20px; }}
+        .header {{ background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px; text-align: center; border-radius: 10px 10px 0 0; }}
+        .content {{ background: #f9fafb; padding: 30px; border-radius: 0 0 10px 10px; }}
+        .invite-card {{ background: white; border-left: 4px solid #667eea; padding: 20px; margin: 20px 0; border-radius: 5px; }}
+        .role {{ font-size: 24px; font-weight: bold; color: #667eea; margin: 10px 0; }}
+        .btn {{ display: inline-block; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 15px 30px; text-decoration: none; border-radius: 5px; margin: 20px 0; font-weight: bold; }}
+        .footer {{ text-align: center; color: #6b7280; font-size: 12px; margin-top: 30px; }}
+    </style>
+</head>
+<body>
+    <div class='container'>
+        <div class='header'>
+            <h1>🎉 Welcome to {companyName}!</h1>
+        </div>
+        <div class='content'>
+            <p>Hi <strong>{userName}</strong>,</p>
+            
+            <p>Great news! You have been invited to join <strong>{companyName}</strong> as a <strong>{role}</strong>.</p>
+            
+            <div class='invite-card'>
+                <h2>Your Invitation Details:</h2>
+                <p><strong>Company:</strong> {companyName}</p>
+                <div class='role'>{role}</div>
+            </div>
+
+            <p><strong>What's Next?</strong></p>
+            <ul>
+                <li>Click the button below to set your password</li>
+                <li>Complete your profile setup</li>
+                <li>Start collaborating with your team</li>
+            </ul>
+
+            <center>
+                <a href='{invitationLink}' class='btn'>Set Your Password →</a>
+            </center>
+
+            <p style='margin-top: 30px; font-size: 14px; color: #6b7280;'>
+                This invitation link is valid for 15 minutes. If you did not expect this invitation, please ignore this email.
+            </p>
+        </div>
+        <div class='footer'>
+            <p>© 2025 HyrMe - AI-Powered Recruitment Platform</p>
+            <p>You received this email because you were invited to join {companyName} on HyrMe.</p>
+        </div>
+    </div>
+</body>
+</html>
+";
+        }
     }
 }

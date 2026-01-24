@@ -4,6 +4,7 @@ using Domain.Models;
 using MediatR;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Configuration;
 using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
 
@@ -32,12 +33,21 @@ public class InviteUserCommandHandler : IRequestHandler<InviteUserCommand, Invit
     private readonly Infrastructure.ApplicationDbContext _context;
     private readonly IUserService _userService;
     private readonly UserManager<Domain.Identity.ApplicationUser> _userManager;
+    private readonly Application.Common.Interfaces.IEmailService _emailService;
+    private readonly IConfiguration _configuration;
 
-    public InviteUserCommandHandler(Infrastructure.ApplicationDbContext context, IUserService userService, UserManager<Domain.Identity.ApplicationUser> userManager)
+    public InviteUserCommandHandler(
+        Infrastructure.ApplicationDbContext context, 
+        IUserService userService, 
+        UserManager<Domain.Identity.ApplicationUser> userManager,
+        Application.Common.Interfaces.IEmailService emailService,
+        IConfiguration configuration)
     {
         _context = context;
         _userService = userService;
         _userManager = userManager;
+        _emailService = emailService;
+        _configuration = configuration;
     }
 
     public async Task<InviteUserCommandResult> Handle(InviteUserCommand request, CancellationToken cancellationToken)
@@ -55,6 +65,18 @@ public class InviteUserCommandHandler : IRequestHandler<InviteUserCommand, Invit
                  };
             }
 
+            // Get company information
+            var company = await _context.Companies.FindAsync(currentUser.CompanyId);
+            if (company == null)
+            {
+                return new InviteUserCommandResult
+                {
+                    IsSuccess = false,
+                    ErrorCode = Domain.Common.ErrorCode.NotFound,
+                    Errors = { "Company not found." }
+                };
+            }
+
             // Check if user already exists
             var existingUser = await _userManager.FindByEmailAsync(request.Email);
             if (existingUser != null)
@@ -67,18 +89,20 @@ public class InviteUserCommandHandler : IRequestHandler<InviteUserCommand, Invit
                 };
             }
 
+            // Create user without password
             var newUser = new Domain.Identity.ApplicationUser
             {
                 UserName = request.Email,
                 Email = request.Email,
                 Name = request.Name,
                 CompanyId = currentUser.CompanyId,
-                EmailConfirmed = true,
+                EmailConfirmed = false, // User will confirm when they set password
                 IsActive = true,
                 CreatedDate = DateTime.UtcNow
             };
 
-            var result = await _userManager.CreateAsync(newUser, "HyrMe@123"); 
+            // Create without password
+            var result = await _userManager.CreateAsync(newUser);
 
             if (!result.Succeeded)
             {
@@ -92,6 +116,20 @@ public class InviteUserCommandHandler : IRequestHandler<InviteUserCommand, Invit
 
             // Assign Role
             await _userManager.AddToRoleAsync(newUser, request.Role);
+
+            var resetToken = await _userService.GenerateResetCodeAsync(newUser.Id);
+
+            var frontendUrl = _configuration["FrontendUrl"] ?? "http://localhost:5173";
+            var invitationLink = $"{frontendUrl}/reset-password?email={Uri.EscapeDataString(request.Email)}&token={Uri.EscapeDataString(resetToken)}";
+
+            // Send invitation email
+            await _emailService.SendInvitationEmailAsync(
+                toEmail: request.Email,
+                userName: request.Name,
+                companyName: company.Name,
+                role: request.Role,
+                invitationLink: invitationLink
+            );
 
             return new InviteUserCommandResult
             {

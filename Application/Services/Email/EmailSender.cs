@@ -26,7 +26,7 @@ namespace Application.Services.Email
                 Host = _configuration["MailSettings:Host"],
                 EnableSsl = false,
                 //UseDefaultCredentials = false,
-                Credentials = new NetworkCredential(_configuration["MailSettings:Mail"], _configuration["MailSettings:Password"])
+                //Credentials = new NetworkCredential(_configuration["MailSettings:Mail"], _configuration["MailSettings:Password"])
             };
 
             string senderEmail = _configuration["MailSettings:Mail"];
