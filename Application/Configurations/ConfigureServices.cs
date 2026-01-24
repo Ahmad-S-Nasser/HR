@@ -26,7 +26,7 @@ namespace Application.Configurations
             services.AddTransient<EmailSender>();
             services.AddTransient<FCMNotificationSender>();
             services.AddScoped<IUserService, UserService>();
-            services.AddScoped<LocalFiletService>();
+            services.AddScoped<Application.Utilities.Contractors.IFileService, LocalFiletService>();
             
             services.AddScoped<IUserService, UserService>();
             //services.AddScoped<IImageCompress, ImageCompress>();

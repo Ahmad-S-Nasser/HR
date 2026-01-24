@@ -81,7 +81,7 @@ public class CreateCompanyCommandHandler : IRequestHandler<CreateCompanyCommand,
                 Id = Guid.NewGuid(),
                 Name = request.Name,
                 Domain = request.Domain,
-                LogoUrl = "", //Will be set after upload if file is provided
+                LogoUrl = "/lovable-upload/00fdb391-732a-47d0-b1aa-cf4f4ec6c384.png", // Default logo if not provided
                 Industry = request.Industry,
                 Size = request.Size,
                 Address = request.Address,
