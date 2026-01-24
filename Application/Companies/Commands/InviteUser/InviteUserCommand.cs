@@ -101,8 +101,10 @@ public class InviteUserCommandHandler : IRequestHandler<InviteUserCommand, Invit
                 CreatedDate = DateTime.UtcNow
             };
 
-            // Create without password
-            var result = await _userManager.CreateAsync(newUser);
+            // Create with a temporary random password (will be overwritten when user sets their password)
+            // Database requires PasswordHash to be non-null, so we generate a temporary one
+            var temporaryPassword = Guid.NewGuid().ToString() + "123456!aA@"; 
+            var result = await _userManager.CreateAsync(newUser, temporaryPassword);
 
             if (!result.Succeeded)
             {
@@ -143,7 +145,7 @@ public class InviteUserCommandHandler : IRequestHandler<InviteUserCommand, Invit
             {
                 IsSuccess = false,
                 ErrorCode = Domain.Common.ErrorCode.Error,
-                Errors = { ex.Message }
+                Errors = { ex.Message,ex.ToString() }
             };
         }
     }

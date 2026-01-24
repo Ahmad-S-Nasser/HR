@@ -27,6 +27,7 @@ namespace Application.Configurations
             services.AddTransient<FCMNotificationSender>();
             services.AddScoped<IUserService, UserService>();
             services.AddScoped<Application.Utilities.Contractors.IFileService, LocalFiletService>();
+            services.AddScoped<LocalFiletService>(); // Register concrete type for handlers that inject it directly
             
             services.AddScoped<IUserService, UserService>();
             //services.AddScoped<IImageCompress, ImageCompress>();
