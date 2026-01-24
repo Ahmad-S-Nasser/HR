@@ -113,7 +113,7 @@ const Pricing = () => {
                                     className={cn("w-full", plan.popular ? "bg-gradient-primary" : "")}
                                     variant={plan.popular ? "default" : "outline"}
                                     size="lg"
-                                    onClick={() => navigate('/register-company')}
+                                    onClick={() => navigate('/register-company-admin')}
                                 >
                                     {plan.price === "Custom" ? "Contact Sales" : "Get Started"}
                                 </Button>

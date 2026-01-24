@@ -40,7 +40,7 @@ const LandingNavbar = () => {
                             <Button variant="ghost" onClick={() => navigate('/login')}>
                                 Log In
                             </Button>
-                            <Button onClick={() => navigate('/register-company')} className="bg-gradient-primary text-white hover:opacity-90 transition-opacity">
+                            <Button onClick={() => navigate('/register-company-admin')} className="bg-gradient-primary text-white hover:opacity-90 transition-opacity">
                                 Get Started
                             </Button>
                         </>
