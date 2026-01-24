@@ -121,23 +121,22 @@ const Navbar: React.FC = () => {
 
             <div className="h-8 w-px bg-border/60 mx-1 hidden md:block" />
 
-            {isAuthenticated ? (
+            {isAuthenticated && (
               <div className="flex items-center gap-1.5 md:gap-2">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => {
-                    if (!hasRole('HR') && !hasRole('Admin')) {
-                      navigate('/profile');
-                    }
-                  }}
-                  className={`rounded-full px-3 md:px-4 flex items-center gap-2 h-10 ${isActive('/profile') ? 'bg-muted' : ''} ${hasRole('HR') || hasRole('Admin') ? 'cursor-default hover:bg-transparent' : ''}`}
-                >
-                  <div className="h-7 w-7 rounded-full bg-gradient-to-tr from-primary/20 to-secondary/20 flex items-center justify-center text-primary border border-primary/10">
-                    <User className="h-4 w-4" />
-                  </div>
-                  <span className="hidden md:inline font-medium text-sm">{user?.name || 'Profile'}</span>
-                </Button>
+                {/* Hide Profile Button for HR/Admin */}
+                {(!hasRole('HR') && !hasRole('Admin')) && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => navigate('/profile')}
+                    className={`rounded-full px-3 md:px-4 flex items-center gap-2 h-10 ${isActive('/profile') ? 'bg-muted' : ''}`}
+                  >
+                    <div className="h-7 w-7 rounded-full bg-gradient-to-tr from-primary/20 to-secondary/20 flex items-center justify-center text-primary border border-primary/10">
+                      <User className="h-4 w-4" />
+                    </div>
+                    <span className="hidden md:inline font-medium text-sm">{user?.name || 'Profile'}</span>
+                  </Button>
+                )}
 
                 <Button
                   variant="ghost"
@@ -159,7 +158,9 @@ const Navbar: React.FC = () => {
                   <LogOut className="h-[18px] w-[18px]" />
                 </Button>
               </div>
-            ) : (
+            )}
+
+            {!isAuthenticated && (
               <Button
                 onClick={() => navigate('/login')}
                 className="rounded-full px-6 font-semibold shadow-lg shadow-primary/20 hover:shadow-primary/30 active:scale-95 transition-all h-10"

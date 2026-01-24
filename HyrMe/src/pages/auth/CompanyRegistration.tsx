@@ -13,6 +13,7 @@ import { toast } from 'sonner';
 const CompanyRegistration: React.FC = () => {
     const navigate = useNavigate();
     const [isLoading, setIsLoading] = useState(false);
+    const [logoFile, setLogoFile] = useState<File | null>(null);
     const [formData, setFormData] = useState({
         name: '',
         domain: '',
@@ -50,6 +51,7 @@ const CompanyRegistration: React.FC = () => {
                 address: formData.address,
                 website: formData.website,
                 description: formData.description,
+                logoFile: logoFile || undefined,
                 // User is already authenticated, backend gets currentUser
             });
 

@@ -46,9 +46,7 @@ export const companiesApi = {
             formData.append('logoFile', data.logoFile);
         }
 
-        const response = await apiClient.post<CreateCompanyCommandResult>('api/Companies/CreateCompany', formData, {
-            headers: { 'Content-Type': 'multipart/form-data' }
-        });
+        const response = await apiClient.post<CreateCompanyCommandResult>('api/Companies/CreateCompany', formData);
         return response.data;
     },
 
@@ -89,9 +87,7 @@ export const companiesApi = {
             formData.append('logoFile', data.logoFile);
         }
 
-        const response = await apiClient.put<BaseCommandResult>('api/Companies/UpdateCompany', formData, {
-            headers: { 'Content-Type': 'multipart/form-data' }
-        });
+        const response = await apiClient.put<BaseCommandResult>('api/Companies/UpdateCompany', formData);
         return response.data;
     },
 
