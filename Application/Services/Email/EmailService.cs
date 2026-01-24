@@ -160,30 +160,29 @@ namespace Application.Services.Email
                     "Invitation Email Ready:\nTo: {Email}\nSubject: {Subject}\nCompany: {Company}\nRole: {Role}\nLink: {Link}",
                     toEmail, subject, companyName, role, invitationLink);
 
-                // TODO: Configure SMTP settings in appsettings.json and uncomment below
-                
-                var smtpServer = _configuration["Email:SmtpServer"];
-                var smtpPort = int.Parse(_configuration["Email:SmtpPort"] ?? "25");
-                //var smtpUsername = _configuration["Email:Username"];
-                //var smtpPassword = _configuration["Email:Password"];
-                var fromEmail = _configuration["Email:FromAddress"] ?? "noreply@hr.hexl.global";
+                // Send email using MailSettings configuration
+                var smtpHost = _configuration["MailSettings:Host"];
+                var smtpPort = int.Parse(_configuration["MailSettings:Port"] ?? "25");
+                var fromEmail = _configuration["MailSettings:Mail"] ?? "noreply@hr.hexl.global";
+                var displayName = _configuration["MailSettings:DisplayName"] ?? "HR AI";
 
-                using var client = new SmtpClient(smtpServer, smtpPort)
+                using var client = new SmtpClient(smtpHost, smtpPort)
                 {
                     EnableSsl = false,
-                    //Credentials = new NetworkCredential(smtpUsername, smtpPassword)
+                    // No credentials needed for local SMTP without authentication
                 };
 
-                var message = new MailMessage(fromEmail, toEmail, subject, body)
+                var senderAddress = new MailAddress(fromEmail, displayName);
+                var toAddress = new MailAddress(toEmail);
+                var message = new MailMessage(senderAddress, toAddress)
                 {
+                    Subject = subject,
+                    Body = body,
                     IsBodyHtml = true
                 };
 
                 await client.SendMailAsync(message);
                 _logger.LogInformation("Invitation email sent successfully to {Email}", toEmail);
-                
-
-                await Task.CompletedTask; // Placeholder for async operation
             }
             catch (Exception ex)
             {
