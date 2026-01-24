@@ -569,6 +569,61 @@ const VacancyCreation: React.FC = () => {
                 </CardContent>
               </Card>
 
+
+              {/* Benefits & Perks */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-lg">Benefits & Perks</CardTitle>
+                  <CardDescription>Detail the rewards and benefits for this position</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  <div>
+                    <Label htmlFor="healthWellness">Health & Wellness</Label>
+                    <Textarea
+                      id="healthWellness"
+                      placeholder="e.g. Health insurance, Gym membership..."
+                      value={editableContent.healthWellness}
+                      onChange={(e) => handleContentChange('healthWellness', e.target.value)}
+                      rows={3}
+                      className="mt-2"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="workLifeBalance">Work-Life Balance</Label>
+                    <Textarea
+                      id="workLifeBalance"
+                      placeholder="e.g. Flexible hours, Remote work..."
+                      value={editableContent.workLifeBalance}
+                      onChange={(e) => handleContentChange('workLifeBalance', e.target.value)}
+                      rows={3}
+                      className="mt-2"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="professionalGrowth">Professional Growth</Label>
+                    <Textarea
+                      id="professionalGrowth"
+                      placeholder="e.g. Training budget, Mentorship..."
+                      value={editableContent.professionalGrowth}
+                      onChange={(e) => handleContentChange('professionalGrowth', e.target.value)}
+                      rows={3}
+                      className="mt-2"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="financial">Financial</Label>
+                    <Textarea
+                      id="financial"
+                      placeholder="e.g. Competitive salary, Stock options..."
+                      value={editableContent.financial}
+                      onChange={(e) => handleContentChange('financial', e.target.value)}
+                      rows={3}
+                      className="mt-2"
+                    />
+                  </div>
+                </CardContent>
+              </Card>
+
             </div>
           </div>
 

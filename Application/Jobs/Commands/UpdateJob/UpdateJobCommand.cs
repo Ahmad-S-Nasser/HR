@@ -45,6 +45,7 @@ namespace Application.Jobs.Commands.UpdateJob
         public string? AboutThisJob { get; set; }
         public List<string>? Responsibilities { get; set; }
         public List<string>? Qualifications { get; set; }
+        public Application.Jobs.Commands.CreateJob.JobBenefits? Benefits { get; set; }
         public JobType JobType { get; set; }
     }
 
@@ -149,6 +150,10 @@ namespace Application.Jobs.Commands.UpdateJob
                 if (request.Qualifications != null)
                 {
                     job.Qualifications = JsonSerializer.Serialize(request.Qualifications);
+                }
+                if (request.Benefits != null)
+                {
+                    job.Benefits = JsonSerializer.Serialize(request.Benefits);
                 }
 
                 _context.Job.Update(job);
