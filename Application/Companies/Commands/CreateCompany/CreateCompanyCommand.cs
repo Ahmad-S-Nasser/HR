@@ -70,7 +70,7 @@ public class CreateCompanyCommandHandler : IRequestHandler<CreateCompanyCommand,
                  return new CreateCompanyCommandResult
                 {
                     IsSuccess = false,
-                    ErrorCode = Domain.Common.ErrorCode.Unauthorized,
+                    ErrorCode = Domain.Common.ErrorCode.UnAuth,
                     Errors = new List<string> { "User not authenticated" }
                 };
             }
