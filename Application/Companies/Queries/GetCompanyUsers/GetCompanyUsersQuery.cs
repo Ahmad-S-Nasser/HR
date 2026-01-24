@@ -78,6 +78,7 @@ public class GetCompanyUsersQueryHandler : IRequestHandler<GetCompanyUsersQuery,
                         Name = user.Name,
                         Email = user.Email,
                         PhoneNumber = user.PhoneNumber,
+                        CreatedAt = user.CreatedDate,
                         Roles = roles
                     });
                 }
