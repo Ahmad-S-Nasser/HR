@@ -161,17 +161,17 @@ namespace Application.Services.Email
                     toEmail, subject, companyName, role, invitationLink);
 
                 // TODO: Configure SMTP settings in appsettings.json and uncomment below
-                /*
+                
                 var smtpServer = _configuration["Email:SmtpServer"];
-                var smtpPort = int.Parse(_configuration["Email:SmtpPort"] ?? "587");
-                var smtpUsername = _configuration["Email:Username"];
-                var smtpPassword = _configuration["Email:Password"];
-                var fromEmail = _configuration["Email:FromAddress"] ?? "noreply@hyrme.com";
+                var smtpPort = int.Parse(_configuration["Email:SmtpPort"] ?? "25");
+                //var smtpUsername = _configuration["Email:Username"];
+                //var smtpPassword = _configuration["Email:Password"];
+                var fromEmail = _configuration["Email:FromAddress"] ?? "noreply@hr.hexl.global";
 
                 using var client = new SmtpClient(smtpServer, smtpPort)
                 {
-                    EnableSsl = true,
-                    Credentials = new NetworkCredential(smtpUsername, smtpPassword)
+                    EnableSsl = false,
+                    //Credentials = new NetworkCredential(smtpUsername, smtpPassword)
                 };
 
                 var message = new MailMessage(fromEmail, toEmail, subject, body)
@@ -181,7 +181,7 @@ namespace Application.Services.Email
 
                 await client.SendMailAsync(message);
                 _logger.LogInformation("Invitation email sent successfully to {Email}", toEmail);
-                */
+                
 
                 await Task.CompletedTask; // Placeholder for async operation
             }
