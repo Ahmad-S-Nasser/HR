@@ -37,22 +37,32 @@ namespace Application.Assessments.Queries.GetAssessments
     public class GetAssessmentsQueryHandler : IRequestHandler<GetAssessmentsQuery, BaseQueryResult<BasePaginatedList<AssessmentListVM>>>
     {
         private readonly ApplicationDbContext _context;
+        private readonly Application.Services.UserService.IUserService _userService;
 
-        public GetAssessmentsQueryHandler(ApplicationDbContext context)
+        public GetAssessmentsQueryHandler(ApplicationDbContext context, Application.Services.UserService.IUserService userService)
         {
             _context = context;
+            _userService = userService;
         }
 
         public async Task<BaseQueryResult<BasePaginatedList<AssessmentListVM>>> Handle(GetAssessmentsQuery request, CancellationToken cancellationToken)
         {
             try
             {
+                var user = await _userService.GetCurrentUserAsync();
+
                 var query = _context.Assessments
                     .Include(a => a.Job)
+                        .ThenInclude(j => j.CreatedBy)
                     .Include(a => a.Questions)
                     .Include(a => a.AssessmentCandidates)
                     .Include(a => a.CreatedBy)
                     .AsQueryable();
+
+                if (user != null && user.CompanyId.HasValue && user.CompanyId != Guid.Empty)
+                {
+                    query = query.Where(a => a.Job.CreatedBy.CompanyId == user.CompanyId);
+                }
 
                 // Apply filters
                 if (request.JobId.HasValue)

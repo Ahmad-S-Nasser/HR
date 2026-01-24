@@ -32,6 +32,13 @@ public class CompaniesController : ControllerBase
         return await _mediator.Send(new GetCompanyQuery { Id = id });
     }
 
+    [HttpGet("GetCompany")]
+    [Authorize]
+    public async Task<ActionResult<BaseQueryResult<CompanyDto>>> GetCompany([FromQuery] Guid? id)
+    {
+        return await _mediator.Send(new GetCompanyQuery { Id = id });
+    }
+
     [HttpGet]
     [AllowAnonymous]
     public async Task<ActionResult<BaseQueryResult<BasePaginatedList<CompanyListItemDto>>>> GetAll([FromQuery] GetCompaniesQuery query)

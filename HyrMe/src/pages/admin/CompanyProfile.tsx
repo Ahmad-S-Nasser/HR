@@ -26,8 +26,6 @@ const CompanyProfile: React.FC = () => {
     description: '',
     size: '',
     domain: '',
-    size: '',
-    domain: '',
     logoUrl: '',
     isActive: undefined as boolean | undefined
   });

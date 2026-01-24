@@ -38,22 +38,32 @@ namespace Application.Interviews.Queries.GetInterviews
     public class GetInterviewsQueryHandler : IRequestHandler<GetInterviewsQuery, BaseQueryResult<BasePaginatedList<InterviewListVM>>>
     {
         private readonly ApplicationDbContext _context;
+        private readonly Application.Services.UserService.IUserService _userService;
 
-        public GetInterviewsQueryHandler(ApplicationDbContext context)
+        public GetInterviewsQueryHandler(ApplicationDbContext context, Application.Services.UserService.IUserService userService)
         {
             _context = context;
+            _userService = userService;
         }
 
         public async Task<BaseQueryResult<BasePaginatedList<InterviewListVM>>> Handle(GetInterviewsQuery request, CancellationToken cancellationToken)
         {
             try
             {
+                var user = await _userService.GetCurrentUserAsync();
+
                 var query = _context.Interviews
                     .Include(i => i.Job)
+                        .ThenInclude(j => j.CreatedBy)
                     .Include(i => i.Candidate)
                     .Include(i => i.Questions)
                     .Include(i => i.Interviewers)
                     .AsQueryable();
+
+                if (user != null && user.CompanyId.HasValue && user.CompanyId != Guid.Empty)
+                {
+                    query = query.Where(i => i.Job.CreatedBy.CompanyId == user.CompanyId);
+                }
 
                 // Apply filters
                 if (request.JobId.HasValue)

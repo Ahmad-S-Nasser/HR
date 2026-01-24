@@ -95,9 +95,21 @@ namespace Application.Jobs.Queries.GetJobs
             try
             {
                 // First get the paginated data from DB
-                IQueryable<JobListDbDto> dbJobs =  _context.Job
+                var user = await _userService.GetCurrentUserAsync();
+                
+                var query = _context.Job
                     .Include(j => j.CreatedBy)
                         .ThenInclude(u => u.Company)
+                    .AsQueryable();
+
+                // If user belongs to a company, unrestricted access to their own jobs
+                // Otherwise (candidates/public), regular access (handled by further filters or lack thereof)
+                if (user != null && user.CompanyId.HasValue && user.CompanyId != Guid.Empty)
+                {
+                    query = query.Where(j => j.CreatedBy.CompanyId == user.CompanyId);
+                }
+
+                IQueryable<JobListDbDto> dbJobs = query
                     .Search(request.SearchTerm)
                     .Select(j => new JobListDbDto
                     {
@@ -129,7 +141,6 @@ namespace Application.Jobs.Queries.GetJobs
                     dbJobs = dbJobs.Where(j => j.Status == JobStatus.Published);
                 }
 
-                var user = await _userService.GetCurrentUserAsync();
                 var candidate = user != null
                     ? await _context.Candidates.FirstOrDefaultAsync(c => c.UserId == user.Id, cancellationToken)
                     : null;
