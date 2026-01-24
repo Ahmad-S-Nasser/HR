@@ -6,6 +6,7 @@ import {
   Search,
   BarChart3,
   FileText,
+  Book,
   Bell,
   Settings,
   User,
@@ -58,6 +59,7 @@ const Navbar: React.FC = () => {
   const navItems = [
     { path: '/welcome', label: 'My Home', icon: Building2 },
     { path: '/jobs', label: 'Find Jobs', icon: Search },
+    { path: '/bookmarks', label: 'Saved Jobs', icon: Book, protected: true },
     { path: '/dashboard', label: 'Dashboard', icon: BarChart3, protected: true },
     { path: '/applications', label: 'My Applications', icon: FileText, protected: true },
     { path: '/notifications', label: 'Notifications', icon: Bell, badge: unreadCount, protected: true }

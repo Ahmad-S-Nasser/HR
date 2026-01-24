@@ -117,6 +117,18 @@ public class ApplicationDbContext : ApiAuthorizationDbContext<ApplicationUser>
             .HasForeignKey(a => a.UserId)
             .OnDelete(DeleteBehavior.SetNull);
 
+        modelBuilder.Entity<BookmarkedVacancy>()
+            .HasOne(bv => bv.User)
+            .WithMany()
+            .HasForeignKey(bv => bv.UserId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<BookmarkedVacancy>()
+            .HasOne(bv => bv.Job)
+            .WithMany()
+            .HasForeignKey(bv => bv.JobId)
+            .OnDelete(DeleteBehavior.Cascade);
+
         base.OnModelCreating(modelBuilder);
     }
     
@@ -158,6 +170,7 @@ public class ApplicationDbContext : ApiAuthorizationDbContext<ApplicationUser>
     public DbSet<CandidateCertificate> CandidateCertificates { get; set; }
     public DbSet<ActivityLog> ActivityLogs { get; set; }
     public DbSet<Notification> Notifications { get; set; }
+    public DbSet<BookmarkedVacancy> BookmarkedVacancies { get; set; }
 
 
 

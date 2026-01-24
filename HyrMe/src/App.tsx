@@ -63,6 +63,7 @@ import CandidatePublicDetails from "./pages/CandidateDetails";
 import Companies from "./pages/Companies";
 import PublicCandidates from "./pages/Candidates";
 import ApplicantCompanyProfile from "./pages/CompanyProfile";
+import BookmarkedVacancies from "./pages/BookmarkedVacancies";
 
 const queryClient = new QueryClient();
 
@@ -110,6 +111,7 @@ const App = () => (
               <Route path="/interviews" element={<CandidateInterviews />} />
               <Route path="/cv-analysis" element={<CandidateCVAnalysis />} />
               <Route path="/settings" element={<Settings />} />
+              <Route path="/bookmarks" element={<BookmarkedVacancies />} />
               <Route path="/jobs" element={<JobSearch />} />
               <Route path="/job/:id" element={<JobDetails />} />
               <Route path="/companies" element={<Companies />} />

@@ -7,6 +7,7 @@ import { Separator } from '@/components/ui/separator';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ArrowLeft, MapPin, Calendar, Building, Users, Bookmark, Share2, Clock, Loader2, AlertCircle } from 'lucide-react';
 import { jobsApi, JobVM, JobType, applicationsApi } from '@/services/api';
+import { bookmarksApi } from '@/services/api/bookmarksApi';
 import { useAuth } from '@/context/AuthContext';
 import { toast } from 'sonner';
 import { CheckCircle2 } from 'lucide-react';
@@ -222,9 +223,17 @@ const JobDetails: React.FC = () => {
                   <Button
                     variant="secondary"
                     size="lg"
-                    onClick={() => {
+                    onClick={async () => {
                       if (isAuthenticated) {
-                        toast.success('Job saved to your bookmarks!')
+                        if (id) {
+                          try {
+                            await bookmarksApi.createBookmark(id);
+                            toast.success('Job saved to your bookmarks!');
+                          } catch (error) {
+                            console.error('Bookmark error:', error);
+                            toast.error('Failed to save bookmark.');
+                          }
+                        }
                       } else {
                         toast.info("Please login to save jobs.");
                         navigate('/login', { state: { from: location.pathname } });
