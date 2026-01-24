@@ -15,8 +15,10 @@ using Application.Common.User.Commands.ForgotPasswordConfirmation;
 using Application.Common.User.Commands.Login;
 using Application.Common.User.Commands.Register;
 using Application.Common.User.Commands.RegisterCandidate;
+using Application.Common.User.Commands.RegisterCompanyAdmin;
 using Application.Common.User.Commands.SendConfirmEmail;
 using Asp.Versioning;
+using Common;
 
 // For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
 

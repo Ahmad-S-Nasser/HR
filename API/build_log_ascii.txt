@@ -1,0 +1,33 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  Domain -> c:\Talks tent\Hyrme\HireMeAI\Domain\bin\Debug\net8.0\Domain.dll
+  Infrastructure -> c:\Talks tent\Hyrme\HireMeAI\Infrastructure\bin\Debug\net8.0\Infrastructure.dll
+c:\Talks tent\Hyrme\HireMeAI\Application\Companies\Commands\CreateCompany\CreateCompanyCommand.cs(43,9): error CS0246: The type or namespace name 'IFileService' could not be found (are you missing a using directive or an assembly reference?) [c:\Talks tent\Hyrme\HireMeAI\Application\Application.csproj]
+c:\Talks tent\Hyrme\HireMeAI\Application\Services\AI\AssessmentGeneratorService.cs(25,34): warning CS8625: Cannot convert null literal to non-nullable reference type. [c:\Talks tent\Hyrme\HireMeAI\Application\Application.csproj]
+c:\Talks tent\Hyrme\HireMeAI\Application\Utilities\Contractors\INotificationSender.cs(11,94): warning CS8625: Cannot convert null literal to non-nullable reference type. [c:\Talks tent\Hyrme\HireMeAI\Application\Application.csproj]
+c:\Talks tent\Hyrme\HireMeAI\Application\Services\AI\GeminiService.cs(28,40): warning CS8625: Cannot convert null literal to non-nullable reference type. [c:\Talks tent\Hyrme\HireMeAI\Application\Application.csproj]
+c:\Talks tent\Hyrme\HireMeAI\Application\Services\AI\IAssessmentGeneratorService.cs(13,34): warning CS8625: Cannot convert null literal to non-nullable reference type. [c:\Talks tent\Hyrme\HireMeAI\Application\Application.csproj]
+c:\Talks tent\Hyrme\HireMeAI\Application\Services\AI\IGeminiService.cs(12,40): warning CS8625: Cannot convert null literal to non-nullable reference type. [c:\Talks tent\Hyrme\HireMeAI\Application\Application.csproj]
+c:\Talks tent\Hyrme\HireMeAI\Application\Services\Email\EmailSender.cs(21,109): warning CS8625: Cannot convert null literal to non-nullable reference type. [c:\Talks tent\Hyrme\HireMeAI\Application\Application.csproj]
+c:\Talks tent\Hyrme\HireMeAI\Application\Services\Notification\FCMNotificationSender.cs(15,109): warning CS8625: Cannot convert null literal to non-nullable reference type. [c:\Talks tent\Hyrme\HireMeAI\Application\Application.csproj]
+c:\Talks tent\Hyrme\HireMeAI\Application\Services\Notification\NotificationSender.cs(15,105): warning CS8625: Cannot convert null literal to non-nullable reference type. [c:\Talks tent\Hyrme\HireMeAI\Application\Application.csproj]
+c:\Talks tent\Hyrme\HireMeAI\Application\Utilities\Models\BaseMapperViewModel.cs(16,18): warning CS0108: 'BaseMapperViewModel<T>.Id' hides inherited member 'ModelBase<T>.Id'. Use the new keyword if hiding was intended. [c:\Talks tent\Hyrme\HireMeAI\Application\Application.csproj]
+
+Build FAILED.
+
+c:\Talks tent\Hyrme\HireMeAI\Application\Services\AI\AssessmentGeneratorService.cs(25,34): warning CS8625: Cannot convert null literal to non-nullable reference type. [c:\Talks tent\Hyrme\HireMeAI\Application\Application.csproj]
+c:\Talks tent\Hyrme\HireMeAI\Application\Utilities\Contractors\INotificationSender.cs(11,94): warning CS8625: Cannot convert null literal to non-nullable reference type. [c:\Talks tent\Hyrme\HireMeAI\Application\Application.csproj]
+c:\Talks tent\Hyrme\HireMeAI\Application\Services\AI\GeminiService.cs(28,40): warning CS8625: Cannot convert null literal to non-nullable reference type. [c:\Talks tent\Hyrme\HireMeAI\Application\Application.csproj]
+c:\Talks tent\Hyrme\HireMeAI\Application\Services\AI\IAssessmentGeneratorService.cs(13,34): warning CS8625: Cannot convert null literal to non-nullable reference type. [c:\Talks tent\Hyrme\HireMeAI\Application\Application.csproj]
+c:\Talks tent\Hyrme\HireMeAI\Application\Services\AI\IGeminiService.cs(12,40): warning CS8625: Cannot convert null literal to non-nullable reference type. [c:\Talks tent\Hyrme\HireMeAI\Application\Application.csproj]
+c:\Talks tent\Hyrme\HireMeAI\Application\Services\Email\EmailSender.cs(21,109): warning CS8625: Cannot convert null literal to non-nullable reference type. [c:\Talks tent\Hyrme\HireMeAI\Application\Application.csproj]
+c:\Talks tent\Hyrme\HireMeAI\Application\Services\Notification\FCMNotificationSender.cs(15,109): warning CS8625: Cannot convert null literal to non-nullable reference type. [c:\Talks tent\Hyrme\HireMeAI\Application\Application.csproj]
+c:\Talks tent\Hyrme\HireMeAI\Application\Services\Notification\NotificationSender.cs(15,105): warning CS8625: Cannot convert null literal to non-nullable reference type. [c:\Talks tent\Hyrme\HireMeAI\Application\Application.csproj]
+c:\Talks tent\Hyrme\HireMeAI\Application\Utilities\Models\BaseMapperViewModel.cs(16,18): warning CS0108: 'BaseMapperViewModel<T>.Id' hides inherited member 'ModelBase<T>.Id'. Use the new keyword if hiding was intended. [c:\Talks tent\Hyrme\HireMeAI\Application\Application.csproj]
+c:\Talks tent\Hyrme\HireMeAI\Application\Companies\Commands\CreateCompany\CreateCompanyCommand.cs(43,9): error CS0246: The type or namespace name 'IFileService' could not be found (are you missing a using directive or an assembly reference?) [c:\Talks tent\Hyrme\HireMeAI\Application\Application.csproj]
+    9 Warning(s)
+    1 Error(s)
+
+Time Elapsed 00:00:02.07
+
+Workload updates are available. Run `dotnet workload list` for more information.

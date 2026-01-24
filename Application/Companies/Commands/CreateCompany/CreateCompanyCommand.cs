@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Http;
 using System.Security.Claims;
 using Application.Services.File;
+using Application.Utilities.Contractors;
 
 namespace Application.Companies.Commands.CreateCompany;
 
@@ -39,12 +40,12 @@ public class CreateCompanyCommandHandler : IRequestHandler<CreateCompanyCommand,
         Infrastructure.ApplicationDbContext context, 
         IUserService userService,
         UserManager<ApplicationUser> userManager,
-        LocalFiletService localFiletService)
+        IFileService fileService)
     {
         _context = context;
         _userService = userService;
         _userManager = userManager;
-        _attachmentService = new AttachmentService(localFiletService);
+        _attachmentService = new AttachmentService(fileService);
     }
 
     public async Task<CreateCompanyCommandResult> Handle(CreateCompanyCommand request, CancellationToken cancellationToken)

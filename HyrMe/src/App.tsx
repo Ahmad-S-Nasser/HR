@@ -145,6 +145,7 @@ const App = () => (
 
             {/* Protected Routes for Company Setup (Authenticated but maybe no role yet or HR) */}
             <Route element={<ProtectedRoute />}>
+              <Route path="/create-company-profile" element={<CompanyRegistration />} />
               <Route path="/select-plan" element={<SelectPlan />} />
               <Route path="/payment" element={<Payment />} />
             </Route>

@@ -41,7 +41,6 @@ export const companiesApi = {
         formData.append('address', data.address || '');
         formData.append('website', data.website || '');
         formData.append('description', data.description || '');
-        formData.append('description', data.description || '');
         // User is authenticated, no need to send user info
         if (data.logoFile) {
             formData.append('logoFile', data.logoFile);
