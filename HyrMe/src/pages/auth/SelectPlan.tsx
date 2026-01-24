@@ -2,7 +2,13 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { Check } from 'lucide-react';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Check, Loader2 } from 'lucide-react';
+import { toast } from 'sonner';
+import { useState } from 'react';
 
 const plans = [
     {
@@ -33,10 +39,26 @@ const plans = [
 
 const SelectPlan: React.FC = () => {
     const navigate = useNavigate();
+    const [showContactForm, setShowContactForm] = useState(false);
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
     const handleSelectPlan = (planName: string) => {
+        if (planName === 'Enterprise') {
+            setShowContactForm(true);
+            return;
+        }
         // Navigate to payment with plan details
         navigate(`/payment?plan=${planName}`);
+    };
+
+    const handleContactSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setIsSubmitting(true);
+        // Simulate API call
+        await new Promise(resolve => setTimeout(resolve, 1500));
+        setIsSubmitting(false);
+        setShowContactForm(false);
+        toast.success("Request sent! Our sales team will contact you shortly.");
     };
 
     return (
@@ -91,6 +113,48 @@ const SelectPlan: React.FC = () => {
                     </Card>
                 ))}
             </div>
+
+            <Dialog open={showContactForm} onOpenChange={setShowContactForm}>
+                <DialogContent className="sm:max-w-md">
+                    <DialogHeader>
+                        <DialogTitle>Contact Sales Team</DialogTitle>
+                        <DialogDescription>
+                            Get a custom quote tailored to your organization's needs.
+                        </DialogDescription>
+                    </DialogHeader>
+                    <form onSubmit={handleContactSubmit}>
+                        <div className="space-y-4 py-4">
+                            <div className="space-y-2">
+                                <Label htmlFor="name">Name</Label>
+                                <Input id="name" placeholder="John Doe" required />
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="email">Work Email</Label>
+                                <Input id="email" type="email" placeholder="john@company.com" required />
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="message">Message</Label>
+                                <Textarea id="message" placeholder="We have 500+ employees and need..." required />
+                            </div>
+                        </div>
+                        <DialogFooter>
+                            <Button type="button" variant="outline" onClick={() => setShowContactForm(false)}>
+                                Cancel
+                            </Button>
+                            <Button type="submit" disabled={isSubmitting}>
+                                {isSubmitting ? (
+                                    <>
+                                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                        Sending...
+                                    </>
+                                ) : (
+                                    'Send Request'
+                                )}
+                            </Button>
+                        </DialogFooter>
+                    </form>
+                </DialogContent>
+            </Dialog>
         </div>
     );
 };

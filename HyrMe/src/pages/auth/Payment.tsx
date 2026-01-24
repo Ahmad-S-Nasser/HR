@@ -22,7 +22,7 @@ const Payment: React.FC = () => {
 
         setIsLoading(false);
         toast.success("Payment successful! Your company account is now active.");
-        navigate('/admin/dashboard');
+        navigate('/admin');
     };
 
     return (
