@@ -25,6 +25,9 @@ export interface CompanyDto {
     phone?: string;
     foundedYear?: string;
     openRoles?: number;
+    hiredCount?: number;
+    rating?: number;
+    isActive: boolean;
 }
 
 // Job Status enum matching backend
@@ -201,7 +204,9 @@ export interface UpdateJobRequest {
     aboutThisJob?: string;
     responsibilities?: string[];
     qualifications?: string[];
+    qualifications?: string[];
     jobType?: JobType;
+    isActive?: boolean;
 }
 
 export interface ChangeJobStatusRequest {

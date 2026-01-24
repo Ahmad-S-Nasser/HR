@@ -138,106 +138,95 @@ const Candidates: React.FC = () => {
     }));
 
     return (
-        <div className="space-y-6">
+        <div className="min-h-screen bg-gray-50/50">
+
             {/* Header */}
-            <div className="flex items-center justify-between">
-                <div>
-                    <h1 className="text-3xl font-bold">Candidates</h1>
-                    <p className="text-muted-foreground mt-1">
-                        Manage and review all candidate applications
-                    </p>
-                </div>
-                <div className="flex gap-3">
-                    <ExportButton
-                        title="Candidates Report"
-                        data={exportData}
-                        fileName={`Candidates_${new Date().toISOString().split('T')[0]}`}
-                    />
-                </div>
-            </div>
-
-            {/* Statistics Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                <Card>
-                    <CardContent className="p-6">
-                        <div className="flex items-center justify-between">
-                            <div>
-                                <p className="text-sm text-muted-foreground">Total Candidates</p>
-                                <p className="text-3xl font-bold mt-2">{totalCandidates}</p>
-                            </div>
-                            <div className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center">
-                                <Users className="h-6 w-6 text-primary" />
-                            </div>
+            <div className="bg-white border-b border-border/40 pb-8 pt-6 px-6 md:px-8">
+                <div className="max-w-7xl mx-auto">
+                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                        <div>
+                            <h1 className="text-3xl font-bold tracking-tight text-foreground bg-clip-text text-transparent bg-gradient-to-r from-gray-900 to-gray-600">
+                                Candidate Database
+                            </h1>
+                            <p className="text-muted-foreground mt-1 text-lg">
+                                Manage and review all candidate applications across your company
+                            </p>
                         </div>
-                    </CardContent>
-                </Card>
-
-                <Card>
-                    <CardContent className="p-6">
-                        <div className="flex items-center justify-between">
-                            <div>
-                                <p className="text-sm text-muted-foreground">Top Candidates</p>
-                                <p className="text-3xl font-bold mt-2 text-yellow-600">{topCandidates}</p>
-                            </div>
-                            <div className="w-12 h-12 rounded-lg bg-yellow-50 flex items-center justify-center">
-                                <Award className="h-6 w-6 text-yellow-600" />
-                            </div>
+                        <div className="flex items-center gap-3">
+                            <ExportButton
+                                title="Report"
+                                data={exportData}
+                                fileName={`Candidates_${new Date().toISOString().split('T')[0]}`}
+                            />
                         </div>
-                    </CardContent>
-                </Card>
+                    </div>
 
-                <Card>
-                    <CardContent className="p-6">
-                        <div className="flex items-center justify-between">
-                            <div>
-                                <p className="text-sm text-muted-foreground">Avg Rating</p>
-                                <p className="text-3xl font-bold mt-2">{avgRating}/10</p>
-                            </div>
-                            <div className="w-12 h-12 rounded-lg bg-blue-50 flex items-center justify-center">
-                                <Star className="h-6 w-6 text-blue-600" />
-                            </div>
-                        </div>
-                    </CardContent>
-                </Card>
+                    {/* Statistics Cards */}
+                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+                        <Card className="border-border/60 shadow-sm bg-white/50 backdrop-blur-sm">
+                            <CardContent className="p-4 flex items-center justify-between">
+                                <div>
+                                    <p className="text-sm font-medium text-muted-foreground">Total Candidates</p>
+                                    <p className="text-2xl font-bold mt-1 text-foreground">{totalCandidates}</p>
+                                </div>
+                                <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                                    <Users className="h-5 w-5" />
+                                </div>
+                            </CardContent>
+                        </Card>
 
-                <Card>
-                    <CardContent className="p-6">
-                        <div className="flex items-center justify-between">
-                            <div>
-                                <p className="text-sm text-muted-foreground">Avg Match</p>
-                                <p className="text-3xl font-bold mt-2">{avgMatch}%</p>
-                            </div>
-                            <div className="w-12 h-12 rounded-lg bg-green-50 flex items-center justify-center">
-                                <TrendingUp className="h-6 w-6 text-green-600" />
-                            </div>
-                        </div>
-                    </CardContent>
-                </Card>
-            </div>
+                        <Card className="border-border/60 shadow-sm bg-white/50 backdrop-blur-sm">
+                            <CardContent className="p-4 flex items-center justify-between">
+                                <div>
+                                    <p className="text-sm font-medium text-muted-foreground">Top Candidates</p>
+                                    <p className="text-2xl font-bold mt-1 text-yellow-600">{topCandidates}</p>
+                                </div>
+                                <div className="w-10 h-10 rounded-full bg-yellow-50 flex items-center justify-center text-yellow-600">
+                                    <Award className="h-5 w-5" />
+                                </div>
+                            </CardContent>
+                        </Card>
 
-            {/* Filters */}
-            <Card>
-                <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                        <Filter className="h-5 w-5" />
-                        Filter Candidates
-                    </CardTitle>
-                </CardHeader>
-                <CardContent>
-                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                        <div className="relative">
+                        <Card className="border-border/60 shadow-sm bg-white/50 backdrop-blur-sm">
+                            <CardContent className="p-4 flex items-center justify-between">
+                                <div>
+                                    <p className="text-sm font-medium text-muted-foreground">Avg Rating</p>
+                                    <p className="text-2xl font-bold mt-1 text-blue-600">{avgRating}/10</p>
+                                </div>
+                                <div className="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center text-blue-600">
+                                    <Star className="h-5 w-5" />
+                                </div>
+                            </CardContent>
+                        </Card>
+
+                        <Card className="border-border/60 shadow-sm bg-white/50 backdrop-blur-sm">
+                            <CardContent className="p-4 flex items-center justify-between">
+                                <div>
+                                    <p className="text-sm font-medium text-muted-foreground">Avg Match</p>
+                                    <p className="text-2xl font-bold mt-1 text-green-600">{avgMatch}%</p>
+                                </div>
+                                <div className="w-10 h-10 rounded-full bg-green-50 flex items-center justify-center text-green-600">
+                                    <TrendingUp className="h-5 w-5" />
+                                </div>
+                            </CardContent>
+                        </Card>
+                    </div>
+
+                    {/* Filters */}
+                    <div className="flex flex-col md:flex-row gap-4">
+                        <div className="relative flex-1">
                             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                             <Input
                                 placeholder="Search by name..."
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
-                                className="pl-9"
+                                className="pl-9 bg-gray-50 border-gray-200 focus:bg-white transition-colors"
                             />
                         </div>
 
                         <Select value={filterRating} onValueChange={setFilterRating}>
-                            <SelectTrigger>
-                                <SelectValue placeholder="Filter by Rating" />
+                            <SelectTrigger className="w-[180px] bg-gray-50 border-gray-200">
+                                <SelectValue placeholder="Rating" />
                             </SelectTrigger>
                             <SelectContent>
                                 <SelectItem value="all">All Ratings</SelectItem>
@@ -248,8 +237,8 @@ const Candidates: React.FC = () => {
                         </Select>
 
                         <Select value={filterMatch} onValueChange={setFilterMatch}>
-                            <SelectTrigger>
-                                <SelectValue placeholder="Filter by Match" />
+                            <SelectTrigger className="w-[180px] bg-gray-50 border-gray-200">
+                                <SelectValue placeholder="Match Score" />
                             </SelectTrigger>
                             <SelectContent>
                                 <SelectItem value="all">All Matches</SelectItem>
@@ -260,148 +249,140 @@ const Candidates: React.FC = () => {
                             </SelectContent>
                         </Select>
 
-                        <Button
-                            variant="outline"
-                            onClick={() => {
-                                setSearchTerm('');
-                                setFilterRating('all');
-                                setFilterMatch('all');
-                            }}
-                        >
-                            Clear Filters
-                        </Button>
-                    </div>
-                </CardContent>
-            </Card>
-
-            {/* Loading State */}
-            {isLoading && (
-                <div className="flex items-center justify-center py-12">
-                    <Loader2 className="h-8 w-8 animate-spin text-primary mr-2" />
-                    <span className="text-muted-foreground">Loading candidates...</span>
-                </div>
-            )}
-
-            {/* Error State */}
-            {error && !isLoading && (
-                <Card>
-                    <CardContent className="p-6">
-                        <div className="flex flex-col items-center justify-center py-12">
-                            <AlertCircle className="h-12 w-12 text-destructive mb-4" />
-                            <p className="text-destructive mb-4">
-                                {data?.errors?.[0] || 'Failed to load candidates'}
-                            </p>
-                            <Button onClick={() => refetch()}>Try Again</Button>
-                        </div>
-                    </CardContent>
-                </Card>
-            )}
-
-            {/* Candidates Table */}
-            {!isLoading && !error && (
-                <Card>
-                    <CardHeader>
-                        <CardTitle className="flex items-center justify-between">
-                            <span className="flex items-center gap-2">
-                                <FileText className="h-5 w-5" />
-                                Candidates List
-                            </span>
-                            <span className="text-sm font-normal text-muted-foreground">
-                                Showing {filteredCandidates.length} of {totalCandidates} candidates
-                            </span>
-                        </CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        {filteredCandidates.length === 0 ? (
-                            <div className="text-center py-12">
-                                <Users className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-                                <p className="text-muted-foreground">
-                                    {candidates.length === 0
-                                        ? 'No candidates found. Applications will appear here once CVs are analyzed.'
-                                        : 'No candidates match your filter criteria.'}
-                                </p>
-                            </div>
-                        ) : (
-                            <Table>
-                                <TableHeader>
-                                    <TableRow>
-                                        <TableHead>Candidate Name</TableHead>
-                                        <TableHead className="text-center">Rating</TableHead>
-                                        <TableHead className="text-center">Match Score</TableHead>
-                                        <TableHead className="text-center">Status</TableHead>
-                                        <TableHead className="text-right">Actions</TableHead>
-                                    </TableRow>
-                                </TableHeader>
-                                <TableBody>
-                                    {filteredCandidates.map((candidate) => (
-                                        <TableRow key={candidate.id}>
-                                            <TableCell>
-                                                <div className="flex items-center gap-3">
-                                                    <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
-                                                        <span className="font-semibold text-primary">
-                                                            {candidate.name.charAt(0).toUpperCase()}
-                                                        </span>
-                                                    </div>
-                                                    <div>
-                                                        <p className="font-medium">{candidate.name}</p>
-                                                        {candidate.isTopThree && (
-                                                            <Badge variant="secondary" className="mt-1">
-                                                                <Star className="h-3 w-3 mr-1" />
-                                                                Top 3
-                                                            </Badge>
-                                                        )}
-                                                    </div>
-                                                </div>
-                                            </TableCell>
-                                            <TableCell className="text-center">
-                                                <Badge className={getRatingColor(candidate.rating)}>
-                                                    {candidate.rating.toFixed(1)}/10
-                                                </Badge>
-                                            </TableCell>
-                                            <TableCell className="text-center">
-                                                <Badge className={getMatchColor(candidate.match)}>
-                                                    {candidate.match}%
-                                                </Badge>
-                                            </TableCell>
-                                            <TableCell className="text-center">
-                                                {candidate.isTopThree ? (
-                                                    <Badge variant="default">Top Candidate</Badge>
-                                                ) : (
-                                                    <Badge variant="outline">Active</Badge>
-                                                )}
-                                            </TableCell>
-                                            <TableCell className="text-right">
-                                                <div className="flex justify-end gap-2">
-                                                    <Button
-                                                        variant="ghost"
-                                                        size="sm"
-                                                        onClick={() => handleDownloadCv(candidate.id)}
-                                                        disabled={downloadingId === candidate.id}
-                                                    >
-                                                        {downloadingId === candidate.id ? (
-                                                            <Loader2 className="h-4 w-4 animate-spin" />
-                                                        ) : (
-                                                            <Download className="h-4 w-4" />
-                                                        )}
-                                                    </Button>
-                                                    <Button
-                                                        variant="ghost"
-                                                        size="sm"
-                                                        onClick={() => navigate(`/admin/candidates/${candidate.id}`)}
-                                                    >
-                                                        <Eye className="h-4 w-4 mr-2" />
-                                                        View Details
-                                                    </Button>
-                                                </div>
-                                            </TableCell>
-                                        </TableRow>
-                                    ))}
-                                </TableBody>
-                            </Table>
+                        {(searchTerm || filterRating !== 'all' || filterMatch !== 'all') && (
+                            <Button
+                                variant="ghost"
+                                onClick={() => {
+                                    setSearchTerm('');
+                                    setFilterRating('all');
+                                    setFilterMatch('all');
+                                }}
+                                className="text-muted-foreground hover:text-foreground"
+                            >
+                                Clear
+                            </Button>
                         )}
-                    </CardContent>
-                </Card>
-            )}
+                    </div>
+                </div>
+            </div>
+
+            <main className="max-w-7xl mx-auto px-6 py-8">
+                {/* Loading State */}
+                {isLoading && (
+                    <div className="flex flex-col items-center justify-center py-24 text-center">
+                        <Loader2 className="h-10 w-10 animate-spin text-primary mb-4" />
+                        <h3 className="text-lg font-medium text-foreground">Loading candidates...</h3>
+                    </div>
+                )}
+
+                {/* Error State */}
+                {error && !isLoading && (
+                    <div className="flex flex-col items-center justify-center py-24 text-center bg-white rounded-lg border border-red-100 p-8 shadow-sm">
+                        <AlertCircle className="h-10 w-10 text-red-500 mb-4" />
+                        <h3 className="text-lg font-medium text-destructive mb-2">Error Loading Candidates</h3>
+                        <p className="text-muted-foreground mb-6 max-w-md">{data?.errors?.[0] || 'Unknown error occurred'}</p>
+                        <Button variant="outline" onClick={() => refetch()}>Try Again</Button>
+                    </div>
+                )}
+
+                {/* Candidates Table */}
+                {!isLoading && !error && (
+                    <Card className="border-border/60 shadow-sm overflow-hidden">
+                        <div className="p-0">
+                            {filteredCandidates.length === 0 ? (
+                                <div className="text-center py-24">
+                                    <Users className="h-12 w-12 text-gray-300 mx-auto mb-4" />
+                                    <h3 className="text-lg font-medium text-gray-900 mb-1">No candidates found</h3>
+                                    <p className="text-gray-500">
+                                        {candidates.length === 0
+                                            ? 'No applications received yet.'
+                                            : 'Try adjusting your search or filters.'}
+                                    </p>
+                                </div>
+                            ) : (
+                                <Table>
+                                    <TableHeader className="bg-gray-50/50">
+                                        <TableRow className="border-border/50 hover:bg-transparent">
+                                            <TableHead className="font-semibold text-gray-600 pl-6">Candidate</TableHead>
+                                            <TableHead className="text-center font-semibold text-gray-600">Rating</TableHead>
+                                            <TableHead className="text-center font-semibold text-gray-600">Match</TableHead>
+                                            <TableHead className="text-center font-semibold text-gray-600">Status</TableHead>
+                                            <TableHead className="text-right font-semibold text-gray-600 pr-6">Actions</TableHead>
+                                        </TableRow>
+                                    </TableHeader>
+                                    <TableBody>
+                                        {filteredCandidates.map((candidate) => (
+                                            <TableRow key={candidate.id} className="border-border/50 hover:bg-gray-50/50 transition-colors">
+                                                <TableCell className="pl-6 py-4">
+                                                    <div className="flex items-center gap-3">
+                                                        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary/10 to-primary/5 flex items-center justify-center border border-primary/10">
+                                                            <span className="font-bold text-primary text-sm">
+                                                                {candidate.name.charAt(0).toUpperCase()}
+                                                            </span>
+                                                        </div>
+                                                        <div>
+                                                            <p className="font-medium text-foreground">{candidate.name}</p>
+                                                            {candidate.isTopThree && (
+                                                                <div className="flex items-center gap-1 mt-0.5">
+                                                                    <Star className="h-3 w-3 text-yellow-500 fill-yellow-500" />
+                                                                    <span className="text-xs font-medium text-yellow-600">Top Candidate</span>
+                                                                </div>
+                                                            )}
+                                                        </div>
+                                                    </div>
+                                                </TableCell>
+                                                <TableCell className="text-center">
+                                                    <Badge variant="outline" className={`${getRatingColor(candidate.rating)} border-current/20`}>
+                                                        {candidate.rating.toFixed(1)}/10
+                                                    </Badge>
+                                                </TableCell>
+                                                <TableCell className="text-center">
+                                                    <Badge variant="outline" className={`${getMatchColor(candidate.match)} border-current/20`}>
+                                                        {candidate.match}%
+                                                    </Badge>
+                                                </TableCell>
+                                                <TableCell className="text-center">
+                                                    {candidate.isTopThree ? (
+                                                        <Badge className="bg-primary/10 text-primary hover:bg-primary/20 border-primary/20 shadow-none">Top 3</Badge>
+                                                    ) : (
+                                                        <Badge variant="secondary" className="bg-gray-100 text-gray-600">Active</Badge>
+                                                    )}
+                                                </TableCell>
+                                                <TableCell className="text-right pr-6">
+                                                    <div className="flex justify-end gap-2">
+                                                        <Button
+                                                            variant="ghost"
+                                                            size="sm"
+                                                            className="text-gray-500 hover:text-primary"
+                                                            onClick={() => handleDownloadCv(candidate.id)}
+                                                            disabled={downloadingId === candidate.id}
+                                                        >
+                                                            {downloadingId === candidate.id ? (
+                                                                <Loader2 className="h-4 w-4 animate-spin" />
+                                                            ) : (
+                                                                <Download className="h-4 w-4" />
+                                                            )}
+                                                        </Button>
+                                                        <Button
+                                                            variant="ghost"
+                                                            size="sm"
+                                                            className="text-gray-500 hover:text-primary"
+                                                            onClick={() => navigate(`/admin/candidates/${candidate.id}`)}
+                                                        >
+                                                            <Eye className="h-4 w-4 mr-2" />
+                                                            Details
+                                                        </Button>
+                                                    </div>
+                                                </TableCell>
+                                            </TableRow>
+                                        ))}
+                                    </TableBody>
+                                </Table>
+                            )}
+                        </div>
+                    </Card>
+                )}
+            </main>
         </div>
     );
 };

@@ -188,28 +188,31 @@ const AllVacancies: React.FC = () => {
   });
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-gray-50/50">
       <title>All Vacancies | Hyrme Admin</title>
-      <meta name="description" content="Manage all job vacancies, create new positions, and track applications." />
 
-      <main className="max-w-7xl mx-auto px-6 py-8">
-        {/* Header */}
-        <header className="mb-8">
-          <div className="flex items-center justify-between mb-6">
+      {/* Header */}
+      <div className="bg-white border-b border-border/40 pb-8 pt-6 px-6 md:px-8">
+        <div className="max-w-7xl mx-auto">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
             <div>
-              <h1 className="text-3xl font-bold text-foreground">All Vacancies</h1>
-              <p className="text-muted-foreground mt-2">Manage your job postings and track applications</p>
+              <h1 className="text-3xl font-bold tracking-tight text-foreground bg-clip-text text-transparent bg-gradient-to-r from-gray-900 to-gray-600">
+                All Vacancies
+              </h1>
+              <p className="text-muted-foreground mt-1 text-lg">
+                Manage your job postings and track applications
+              </p>
             </div>
             <div className="flex items-center gap-3">
               <ExportButton
-                title="Vacancies Report"
+                title="Report"
                 fetchData={fetchAllVacanciesForExport}
                 fileName={`Vacancies_${new Date().toISOString().split('T')[0]}`}
               />
               {isManagement && (
                 <Button
                   onClick={() => navigate('/admin/vacancies/create')}
-                  className="bg-gradient-primary"
+                  className="bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary shadow-md hover:shadow-lg transition-all"
                 >
                   <Plus className="h-4 w-4 mr-2" />
                   Create New Vacancy
@@ -218,20 +221,20 @@ const AllVacancies: React.FC = () => {
             </div>
           </div>
 
-          {/* Filters & Search */}
-          <div className="flex flex-col md:flex-row gap-4 mb-6">
+          {/* Filters & Search - Integrated into Header area for cleaner look */}
+          <div className="flex flex-col md:flex-row gap-4 p-1">
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
                 placeholder="Search by job title..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10"
+                className="pl-10 bg-gray-50 border-gray-200 focus:bg-white transition-colors"
               />
             </div>
             <Select value={filterStatus} onValueChange={(val) => { setFilterStatus(val); setCurrentPage(1); }}>
-              <SelectTrigger className="w-full md:w-[180px]">
-                <Filter className="h-4 w-4 mr-2" />
+              <SelectTrigger className="w-full md:w-[180px] bg-gray-50 border-gray-200">
+                <Filter className="h-4 w-4 mr-2 text-muted-foreground" />
                 <SelectValue placeholder="Filter by status" />
               </SelectTrigger>
               <SelectContent>
@@ -244,7 +247,7 @@ const AllVacancies: React.FC = () => {
               </SelectContent>
             </Select>
             <Select value={filterDepartment} onValueChange={(val) => { setFilterDepartment(val); setCurrentPage(1); }}>
-              <SelectTrigger className="w-full md:w-[180px]">
+              <SelectTrigger className="w-full md:w-[180px] bg-gray-50 border-gray-200">
                 <SelectValue placeholder="Filter by department" />
               </SelectTrigger>
               <SelectContent>
@@ -256,21 +259,29 @@ const AllVacancies: React.FC = () => {
               </SelectContent>
             </Select>
           </div>
-        </header>
+        </div>
+      </div>
+
+      <main className="max-w-7xl mx-auto px-6 py-8">
 
         {/* Loading State */}
         {isLoading && (
-          <div className="flex items-center justify-center py-12">
-            <Loader2 className="h-8 w-8 animate-spin text-primary" />
-            <span className="ml-2 text-muted-foreground">Loading vacancies...</span>
+          <div className="flex flex-col items-center justify-center py-24 text-center">
+            <Loader2 className="h-10 w-10 animate-spin text-primary mb-4" />
+            <h3 className="text-lg font-medium text-foreground">Loading vacancies...</h3>
+            <p className="text-muted-foreground">Please wait while we fetch the data.</p>
           </div>
         )}
 
         {/* Error State */}
         {error && !isLoading && (
-          <div className="text-center py-12">
-            <div className="text-destructive mb-4">{error}</div>
-            <Button onClick={() => window.location.reload()}>
+          <div className="flex flex-col items-center justify-center py-24 text-center bg-white rounded-lg border border-red-100 p-8 shadow-sm">
+            <div className="p-3 bg-red-50 rounded-full mb-4">
+              <Archive className="h-6 w-6 text-red-500" />
+            </div>
+            <h3 className="text-lg font-medium text-destructive mb-2">Error Loading Data</h3>
+            <p className="text-muted-foreground mb-6 max-w-md">{error}</p>
+            <Button variant="outline" onClick={() => window.location.reload()}>
               Try Again
             </Button>
           </div>
@@ -278,94 +289,115 @@ const AllVacancies: React.FC = () => {
 
         {/* Vacancies Grid */}
         {!isLoading && !error && (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {filteredVacancies.map((vacancy) => (
-              <Card key={vacancy.id} className="hover:shadow-md transition-shadow">
-                <CardHeader>
-                  <div className="flex items-start justify-between">
-                    <div className="flex-1">
-                      <CardTitle className="text-lg mb-1">{vacancy.title}</CardTitle>
-                      <p className="text-sm text-muted-foreground">ID: {vacancy.id.substring(0, 8)}...</p>
-                    </div>
-                    <Badge variant={getStatusVariant(vacancy.status)}>
-                      {getStatusLabel(vacancy.status)}
-                    </Badge>
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-3 mb-4">
-                    <div className="flex justify-between text-sm">
-                      <span className="text-muted-foreground">Department:</span>
-                      <span className="font-medium">{vacancy.department || 'N/A'}</span>
-                    </div>
-                    <div className="flex justify-between text-sm">
-                      <span className="text-muted-foreground">Manager:</span>
-                      <span className="font-medium">{vacancy.director || 'N/A'}</span>
-                    </div>
-                    <div className="flex justify-between text-sm">
-                      <span className="text-muted-foreground">Experience:</span>
-                      <span className="font-medium">{vacancy.experienceRange} years</span>
-                    </div>
-                    <div className="flex justify-between text-sm">
-                      <span className="text-muted-foreground">Created:</span>
-                      <span className="font-medium">
-                        {vacancy.createdDate
-                          ? new Date(vacancy.createdDate).toLocaleDateString()
-                          : 'N/A'}
-                      </span>
-                    </div>
-                  </div>
+          <div className="space-y-6">
+            {filteredVacancies.length === 0 ? (
+              <div className="text-center py-24 bg-white rounded-xl border border-dashed border-gray-300">
+                <div className="p-4 bg-gray-50 rounded-full inline-flex mb-4">
+                  <Archive className="h-8 w-8 text-gray-400" />
+                </div>
+                <h3 className="text-xl font-medium text-foreground mb-2">No vacancies found</h3>
+                <p className="text-muted-foreground mb-6 max-w-sm mx-auto">
+                  We couldn't find any vacancies matching your criteria. Try adjusting your filters or create a new one.
+                </p>
+                {isManagement && (
+                  <Button
+                    onClick={() => navigate('/admin/vacancies/create')}
+                    className="bg-gradient-primary"
+                  >
+                    <Plus className="h-4 w-4 mr-2" />
+                    Create Your First Vacancy
+                  </Button>
+                )}
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 gap-4">
+                {filteredVacancies.map((vacancy) => (
+                  <Card key={vacancy.id} className="hover:shadow-md transition-all duration-200 border-border/60 hover:border-primary/30 group">
+                    <div className="p-6 flex flex-col md:flex-row md:items-center gap-6">
 
-                  {/* Actions */}
-                  <div className="flex gap-2">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => navigate(`/admin/vacancies/${vacancy.id}`)}
-                    >
-                      <Eye className="h-4 w-4 mr-1" />
-                      View
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => navigate(`/admin/vacancies/${vacancy.id}/edit`)}
-                    >
-                      <Edit className="h-4 w-4 mr-1" />
-                      Edit
-                    </Button>
-                    {vacancy.status === JobStatus.Published && (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => copyToClipboard(`${window.location.origin}/careers/${vacancy.id}`)}
-                      >
-                        <Share className="h-4 w-4 mr-1" />
-                        Share
-                      </Button>
-                    )}
-                    {vacancy.status !== JobStatus.Archived && (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => handleArchive(vacancy.id)}
-                      >
-                        <Archive className="h-4 w-4 mr-1" />
-                        Archive
-                      </Button>
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-start justify-between md:block">
+                          <div className="flex items-center gap-3 mb-2">
+                            <h3 className="text-lg font-bold text-foreground truncate group-hover:text-primary transition-colors">
+                              {vacancy.title}
+                            </h3>
+                            <Badge variant={getStatusVariant(vacancy.status)} className="capitalize px-2 py-0.5 h-6">
+                              {getStatusLabel(vacancy.status)}
+                            </Badge>
+                          </div>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-muted-foreground mt-2">
+                          <div className="flex items-center gap-1.5">
+                            <div className="w-1.5 h-1.5 rounded-full bg-gray-300" />
+                            {vacancy.department || 'No Department'}
+                          </div>
+                          <div className="flex items-center gap-1.5">
+                            <div className="w-1.5 h-1.5 rounded-full bg-gray-300" />
+                            {vacancy.experienceRange} years exp
+                          </div>
+                          <div className="flex items-center gap-1.5">
+                            <div className="w-1.5 h-1.5 rounded-full bg-gray-300" />
+                            Posted {vacancy.createdDate ? new Date(vacancy.createdDate).toLocaleDateString() : 'N/A'}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2 pt-4 md:pt-0 border-t md:border-t-0 border-border/50 shrink-0">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="text-muted-foreground hover:text-primary"
+                          onClick={() => navigate(`/admin/vacancies/${vacancy.id}`)}
+                        >
+                          <Eye className="h-4 w-4 mr-2" />
+                          View
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="text-muted-foreground hover:text-primary"
+                          onClick={() => navigate(`/admin/vacancies/${vacancy.id}/edit`)}
+                        >
+                          <Edit className="h-4 w-4 mr-2" />
+                          Edit
+                        </Button>
+                        {vacancy.status === JobStatus.Published && (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="text-muted-foreground hover:text-primary"
+                            onClick={() => copyToClipboard(`${window.location.origin}/careers/${vacancy.id}`)}
+                          >
+                            <Share className="h-4 w-4 mr-2" />
+                            Share
+                          </Button>
+                        )}
+                        {vacancy.status !== JobStatus.Archived && (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="text-muted-foreground hover:text-destructive hover:bg-destructive/5"
+                            onClick={() => handleArchive(vacancy.id)}
+                          >
+                            <Archive className="h-4 w-4 mr-2" />
+                            Archive
+                          </Button>
+                        )}
+                      </div>
+                    </div>
+                  </Card>
+                ))}
+              </div>
+            )}
           </div>
         )}
 
-        {/* Pagination */}
+        {/* Pagination */}{/* Keep existing pagination logic but style container */}
         {!isLoading && !error && vacancies.length > 0 && totalPages > 1 && (
-          <div className="mt-10">
+          <div className="mt-8 flex justify-center">
             <Pagination>
-              <PaginationContent>
+              <PaginationContent className="bg-white rounded-full border shadow-sm px-4 py-1">
                 <PaginationItem>
                   <PaginationPrevious
                     href="#"
@@ -435,23 +467,6 @@ const AllVacancies: React.FC = () => {
                 </PaginationItem>
               </PaginationContent>
             </Pagination>
-          </div>
-        )}
-
-        {!isLoading && !error && filteredVacancies.length === 0 && (
-          <div className="text-center py-12">
-            <div className="text-muted-foreground mb-4">
-              No vacancies found matching your criteria.
-            </div>
-            {isManagement && (
-              <Button
-                onClick={() => navigate('/admin/vacancies/create')}
-                className="bg-gradient-primary"
-              >
-                <Plus className="h-4 w-4 mr-2" />
-                Create Your First Vacancy
-              </Button>
-            )}
           </div>
         )}
       </main>

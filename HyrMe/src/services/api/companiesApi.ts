@@ -86,6 +86,9 @@ export const companiesApi = {
         if (data.logoFile) {
             formData.append('logoFile', data.logoFile);
         }
+        if (data.isActive !== undefined) {
+            formData.append('isActive', data.isActive.toString());
+        }
 
         const response = await apiClient.put<BaseCommandResult>('api/Companies/UpdateCompany', formData);
         return response.data;

@@ -8,7 +8,7 @@ import { CompanyDto, FilterType, FilterOperator } from '@/services/api/types';
 import { jobsApi } from '@/services/api/jobsApi';
 import { useNavigate } from 'react-router-dom';
 
-import { useNavigate } from 'react-router-dom';
+
 
 const TopCompanies = () => {
     const navigate = useNavigate();
@@ -20,7 +20,7 @@ const TopCompanies = () => {
             try {
                 const response = await companiesApi.getPublicCompanies(1, 4);
                 if (response.data && response.data.items) {
-                    setCompanies(response.data.items);
+                    setCompanies(response.data.items.filter(c => c.isActive));
                 }
             } catch (error) {
                 console.error("Failed to fetch companies", error);
@@ -90,7 +90,7 @@ const TopCompanies = () => {
                                             </div>
                                             <div className="flex items-center gap-1 bg-amber-50 text-amber-600 px-2 py-1 rounded-md text-sm font-bold border border-amber-100">
                                                 <Star className="w-3 h-3 fill-current" />
-                                                4.9
+                                                {company.rating ? company.rating.toFixed(1) : '4.5'}
                                             </div>
                                         </div>
 
@@ -114,7 +114,7 @@ const TopCompanies = () => {
                                         <div className="flex flex-col sm:flex-row gap-3 sm:items-center text-sm font-medium text-muted-foreground mr-2">
                                             <div className="flex items-center gap-1.5">
                                                 <Users className="w-4 h-4 text-primary" />
-                                                <span className="text-foreground">20+</span> hired
+                                                <span className="text-foreground">{company.hiredCount || 0}+</span> hired
                                             </div>
                                             <div className="hidden sm:block w-1 h-1 rounded-full bg-border" />
                                             <div className="flex items-center gap-1.5">

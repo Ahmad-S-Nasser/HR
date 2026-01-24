@@ -26,7 +26,10 @@ const CompanyProfile: React.FC = () => {
     description: '',
     size: '',
     domain: '',
-    logoUrl: ''
+    size: '',
+    domain: '',
+    logoUrl: '',
+    isActive: undefined as boolean | undefined
   });
 
   const [logoFile, setLogoFile] = useState<File | null>(null);
@@ -59,7 +62,8 @@ const CompanyProfile: React.FC = () => {
           description: data.description || '',
           size: data.size || '',
           domain: data.domain || '',
-          logoUrl: API_BASE_URL_EXPORT + data.logoUrl || ''
+          logoUrl: API_BASE_URL_EXPORT + data.logoUrl || '',
+          isActive: data.isActive
         });
         if (data.logoUrl) {
           setLogoPreview(API_BASE_URL_EXPORT + data.logoUrl);
@@ -376,13 +380,26 @@ const CompanyProfile: React.FC = () => {
       </div >
 
       {/* Action Buttons */}
-      < div className="flex justify-end gap-3" >
-        <Button variant="outline" onClick={loadCompanyData} disabled={isSaving}>Cancel Changes</Button>
-        <Button onClick={handleSave} disabled={isSaving}>
-          {isSaving ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Saving...</> : <><Save className="mr-2 h-4 w-4" /> Save Changes</>}
-        </Button>
-      </div >
-    </div >
+      <div className="flex justify-between items-center">
+        <div>
+          {companyInfo.isActive !== undefined && (
+            <Button
+              variant={companyInfo.isActive ? "destructive" : "default"}
+              onClick={() => setCompanyInfo(prev => ({ ...prev, isActive: !prev.isActive }))}
+              className={!companyInfo.isActive ? "bg-green-600 hover:bg-green-700" : ""}
+            >
+              {companyInfo.isActive ? "Deactivate Company" : "Activate Company"}
+            </Button>
+          )}
+        </div>
+        <div className="flex gap-3">
+          <Button variant="outline" onClick={loadCompanyData} disabled={isSaving}>Cancel Changes</Button>
+          <Button onClick={handleSave} disabled={isSaving}>
+            {isSaving ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Saving...</> : <><Save className="mr-2 h-4 w-4" /> Save Changes</>}
+          </Button>
+        </div>
+      </div>
+    </div>
   );
 };
 

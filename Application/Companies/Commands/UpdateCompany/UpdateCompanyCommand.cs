@@ -25,6 +25,7 @@ public record UpdateCompanyCommand : IRequest<UpdateCompanyCommandResult>
     public string Address { get; set; }
     public string Website { get; set; }
     public string Description { get; set; }
+    public bool? IsActive { get; set; }
 }
 
 public class UpdateCompanyCommandHandler : IRequestHandler<UpdateCompanyCommand, UpdateCompanyCommandResult>
@@ -115,6 +116,11 @@ public class UpdateCompanyCommandHandler : IRequestHandler<UpdateCompanyCommand,
             company.Address = request.Address;
             company.Website = request.Website;
             company.Description = request.Description;
+
+            if (request.IsActive.HasValue)
+            {
+                company.IsActive = request.IsActive.Value;
+            }
 
             await _context.SaveChangesAsync(cancellationToken);
 

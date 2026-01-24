@@ -22,7 +22,8 @@ import {
   ArrowLeft,
   AlertCircle,
   Trophy,
-  Brain
+  Brain,
+  FileText
 } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { jobsApi, JobVM, JobStatus, CandidateDto } from '@/services/api';
@@ -209,35 +210,56 @@ const VacancyDetails: React.FC = () => {
   const vacancyLink = `${window.location.origin}/careers/${vacancy.id}`;
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-gray-50/50">
       <title>{vacancy.title} | Hyrme Admin</title>
-      <meta name="description" content={`Manage vacancy details for ${vacancy.title} position.`} />
 
-      <main className="max-w-6xl mx-auto px-6 py-8">
+      {/* Header */}
+      <div className="bg-white border-b border-border/40 pb-8 pt-6 px-6 md:px-8">
+        <div className="max-w-6xl mx-auto">
 
-        {/* Header */}
-        <header className="mb-8">
-          <div className="flex items-start justify-between mb-4">
+          <div className="flex items-center gap-2 mb-4">
+            <Button variant="ghost" size="sm" className="pl-0 hover:pl-0 hover:bg-transparent text-muted-foreground hover:text-foreground transition-colors" onClick={() => navigate('/admin/vacancies')}>
+              <ArrowLeft className="h-4 w-4 mr-2" />
+              Back to Vacancies
+            </Button>
+          </div>
+
+          <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
             <div>
-              <div className="flex items-center gap-3 mb-2">
-                <h1 className="text-3xl font-bold text-foreground">{vacancy.title}</h1>
-                <Badge variant={getStatusVariant(vacancy.status)}>
+              <div className="flex items-center gap-3 mb-2 flex-wrap">
+                <h1 className="text-3xl font-bold tracking-tight text-foreground bg-clip-text text-transparent bg-gradient-to-r from-gray-900 to-gray-600">
+                  {vacancy.title}
+                </h1>
+                <Badge variant={getStatusVariant(vacancy.status)} className="h-6 px-2.5">
                   {getStatusLabel(vacancy.status)}
                 </Badge>
               </div>
-              <p className="text-muted-foreground">ID: {vacancy.id}</p>
+              <div className="flex items-center gap-4 text-sm text-muted-foreground mt-2">
+                <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-gray-100/50 border border-gray-200">
+                  <Building className="h-3.5 w-3.5" />
+                  {vacancy.department || 'No Department'}
+                </span>
+                <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-gray-100/50 border border-gray-200">
+                  <User className="h-3.5 w-3.5" />
+                  {vacancy.director || 'No Manager'}
+                </span>
+                <span className="flex items-center gap-1.5">
+                  ID: <span className="font-mono text-xs">{vacancy.id.substring(0, 8)}...</span>
+                </span>
+              </div>
             </div>
-            <div className="flex gap-2">
-              <Button variant="outline" onClick={() => navigate(`/admin/vacancies/${id}/edit`)}>
+
+            <div className="flex flex-wrap gap-2">
+              <Button variant="outline" className="shadow-sm bg-white" onClick={() => navigate(`/admin/vacancies/${id}/edit`)}>
                 <Edit className="h-4 w-4 mr-2" />
-                Edit Vacancy
+                Edit
               </Button>
 
               {/* Start CV Analysis Button */}
               {vacancy.status === JobStatus.Published && (
                 <Button
                   variant="outline"
-                  className="border-primary text-primary hover:bg-primary hover:text-primary-foreground"
+                  className="border-primary/20 text-primary hover:bg-primary/5 hover:text-primary"
                   onClick={() => startRankingMutation.mutate()}
                   disabled={startRankingMutation.isPending}
                 >
@@ -250,23 +272,27 @@ const VacancyDetails: React.FC = () => {
                 </Button>
               )}
 
-              <Button variant="outline" onClick={handleShare}>
+              <Button variant="outline" className="shadow-sm bg-white" onClick={handleShare}>
                 <Share className="h-4 w-4 mr-2" />
                 Share
               </Button>
+
               {vacancy.status !== JobStatus.Published && vacancy.status !== JobStatus.Archived && (
                 <Button
-                  className="bg-gradient-primary"
+                  className="bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary shadow-md hover:shadow-lg transition-all"
                   onClick={() => handleStatusChange(JobStatus.Published)}
                   disabled={isUpdatingStatus}
                 >
                   {isUpdatingStatus ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : null}
+                  <CheckCircle className="h-4 w-4 mr-2" />
                   Publish Now
                 </Button>
               )}
+
               {vacancy.status !== JobStatus.Archived && (
                 <Button
-                  variant="outline"
+                  variant="ghost"
+                  className="text-muted-foreground hover:text-destructive hover:bg-destructive/5"
                   onClick={() => handleStatusChange(JobStatus.Archived)}
                   disabled={isUpdatingStatus}
                 >
@@ -276,55 +302,89 @@ const VacancyDetails: React.FC = () => {
               )}
             </div>
           </div>
-        </header>
+        </div>
+      </div>
 
-        <Tabs defaultValue="overview" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-4">
-            <TabsTrigger value="overview">Overview</TabsTrigger>
-            <TabsTrigger value="description">Job Description</TabsTrigger>
-            <TabsTrigger value="candidates">Candidates</TabsTrigger>
-            <TabsTrigger value="publishing">Publishing Info</TabsTrigger>
+      <main className="max-w-6xl mx-auto px-6 py-8">
+        <Tabs defaultValue="overview" className="space-y-8">
+          <TabsList className="w-full justify-start border-b border-border/40 rounded-none bg-transparent h-auto p-0 space-x-6">
+            <TabsTrigger
+              value="overview"
+              className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none px-2 py-3 text-muted-foreground data-[state=active]:text-foreground font-medium transition-all"
+            >
+              Overview
+            </TabsTrigger>
+            <TabsTrigger
+              value="description"
+              className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none px-2 py-3 text-muted-foreground data-[state=active]:text-foreground font-medium transition-all"
+            >
+              Job Description
+            </TabsTrigger>
+            <TabsTrigger
+              value="candidates"
+              className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none px-2 py-3 text-muted-foreground data-[state=active]:text-foreground font-medium transition-all"
+            >
+              Candidates
+            </TabsTrigger>
+            <TabsTrigger
+              value="publishing"
+              className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none px-2 py-3 text-muted-foreground data-[state=active]:text-foreground font-medium transition-all"
+            >
+              Publishing Info
+            </TabsTrigger>
           </TabsList>
 
           {/* Overview Tab */}
-          <TabsContent value="overview" className="space-y-6">
-            <Card>
-              <CardHeader>
-                <CardTitle>Vacancy Overview</CardTitle>
+          <TabsContent value="overview" className="space-y-6 animate-in fade-in-50 duration-500 slide-in-from-bottom-2">
+            <Card className="border-border/60 shadow-sm">
+              <CardHeader className="pb-4">
+                <CardTitle className="flex items-center gap-2 text-lg">
+                  <FileText className="h-5 w-5 text-primary" />
+                  Vacancy Overview
+                </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className="space-y-4">
-                    <div className="flex items-center gap-3">
-                      <Building className="h-5 w-5 text-muted-foreground" />
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                  <div className="space-y-6">
+                    <div className="flex items-start gap-4 p-4 rounded-lg bg-gray-50/50 border border-border/50">
+                      <div className="p-2 bg-white rounded-md shadow-sm text-primary">
+                        <Building className="h-5 w-5" />
+                      </div>
                       <div>
-                        <p className="text-sm text-muted-foreground">Department</p>
-                        <p className="font-semibold">{vacancy.department || 'N/A'}</p>
+                        <p className="text-sm font-medium text-muted-foreground mb-1">Department</p>
+                        <p className="text-base font-semibold text-foreground">{vacancy.department || 'N/A'}</p>
                       </div>
                     </div>
-                    <div className="flex items-center gap-3">
-                      <User className="h-5 w-5 text-muted-foreground" />
+                    <div className="flex items-start gap-4 p-4 rounded-lg bg-gray-50/50 border border-border/50">
+                      <div className="p-2 bg-white rounded-md shadow-sm text-primary">
+                        <User className="h-5 w-5" />
+                      </div>
                       <div>
-                        <p className="text-sm text-muted-foreground">Manager</p>
-                        <p className="font-semibold">{vacancy.director || 'N/A'}</p>
+                        <p className="text-sm font-medium text-muted-foreground mb-1">Hiring Manager</p>
+                        <p className="text-base font-semibold text-foreground">{vacancy.director || 'N/A'}</p>
                       </div>
                     </div>
                   </div>
-                  <div className="space-y-4">
-                    <div className="flex items-center gap-3">
-                      <Clock className="h-5 w-5 text-muted-foreground" />
+
+                  <div className="space-y-6">
+                    <div className="flex items-start gap-4 p-4 rounded-lg bg-gray-50/50 border border-border/50">
+                      <div className="p-2 bg-white rounded-md shadow-sm text-primary">
+                        <Clock className="h-5 w-5" />
+                      </div>
                       <div>
-                        <p className="text-sm text-muted-foreground">Experience Required</p>
-                        <p className="font-semibold">{vacancy.experienceRange} years</p>
+                        <p className="text-sm font-medium text-muted-foreground mb-1">Experience Required</p>
+                        <p className="text-base font-semibold text-foreground">{vacancy.experienceRange} years</p>
                       </div>
                     </div>
-                    <div className="flex items-center gap-3">
-                      <Calendar className="h-5 w-5 text-muted-foreground" />
+                    <div className="flex items-start gap-4 p-4 rounded-lg bg-gray-50/50 border border-border/50">
+                      <div className="p-2 bg-white rounded-md shadow-sm text-primary">
+                        <Calendar className="h-5 w-5" />
+                      </div>
                       <div>
-                        <p className="text-sm text-muted-foreground">Date Created</p>
-                        <p className="font-semibold">
+                        <p className="text-sm font-medium text-muted-foreground mb-1">Date Created</p>
+                        <p className="text-base font-semibold text-foreground">
                           {vacancy.createdDate
-                            ? new Date(vacancy.createdDate).toLocaleDateString()
+                            ? new Date(vacancy.createdDate).toLocaleDateString(undefined, { dateStyle: 'long' })
                             : 'N/A'}
                         </p>
                       </div>
@@ -334,10 +394,15 @@ const VacancyDetails: React.FC = () => {
 
                 {vacancy.additionalInfo && (
                   <>
-                    <Separator className="my-4" />
+                    <Separator className="my-6" />
                     <div>
-                      <p className="text-sm text-muted-foreground mb-2">Internal Notes</p>
-                      <p className="text-sm bg-muted p-3 rounded-lg">{vacancy.additionalInfo}</p>
+                      <h4 className="text-sm font-medium text-gray-900 mb-3 flex items-center gap-2">
+                        <Brain className="w-4 h-4 text-primary" />
+                        Internal Notes
+                      </h4>
+                      <div className="text-sm bg-yellow-50/50 border border-yellow-100 p-4 rounded-lg text-yellow-900 leading-relaxed">
+                        {vacancy.additionalInfo}
+                      </div>
                     </div>
                   </>
                 )}
@@ -346,56 +411,73 @@ const VacancyDetails: React.FC = () => {
           </TabsContent>
 
           {/* Job Description Tab */}
-          <TabsContent value="description" className="space-y-6">
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0">
+          <TabsContent value="description" className="space-y-6 animate-in fade-in-50 duration-500 slide-in-from-bottom-2">
+            <Card className="border-border/60 shadow-sm">
+              <CardHeader className="flex flex-row items-center justify-between pb-6 border-b border-border/40">
                 <div>
-                  <CardTitle>Job Description</CardTitle>
-                  <CardDescription>Review and edit the job description content</CardDescription>
+                  <CardTitle className="text-xl">Job Description</CardTitle>
+                  <CardDescription className="mt-1">Content visible to applicants</CardDescription>
                 </div>
-                <Button variant="outline" size="sm">
-                  <Sparkles className="h-4 w-4 mr-2" />
+                <Button variant="outline" size="sm" className="bg-white">
+                  <Sparkles className="h-4 w-4 mr-2 text-purple-600" />
                   Regenerate with AI
                 </Button>
               </CardHeader>
-              <CardContent className="space-y-6">
+              <CardContent className="space-y-8 pt-6">
 
-                <div>
-                  <h3 className="font-semibold text-lg mb-3">About This Job</h3>
-                  <div className="bg-muted p-4 rounded-lg">
-                    <p className="text-sm leading-relaxed whitespace-pre-line">
+                <div className="prose prose-sm max-w-none">
+                  <h3 className="text-lg font-semibold text-foreground mb-3 flex items-center gap-2">
+                    <div className="w-1.5 h-6 bg-primary rounded-full" />
+                    About This Job
+                  </h3>
+                  <div className="bg-gray-50/80 p-5 rounded-xl border border-border/50 text-foreground leading-relaxed">
+                    <p className="whitespace-pre-line">
                       {vacancy.aboutThisJob || 'No description available'}
                     </p>
                   </div>
                 </div>
 
-                <div>
-                  <h3 className="font-semibold text-lg mb-3">Responsibilities</h3>
-                  <div className="bg-muted p-4 rounded-lg">
-                    {vacancy.responsibilities && vacancy.responsibilities.length > 0 ? (
-                      <ul className="list-disc list-inside space-y-2">
-                        {vacancy.responsibilities.map((item, index) => (
-                          <li key={index} className="text-sm">{item}</li>
-                        ))}
-                      </ul>
-                    ) : (
-                      <p className="text-sm text-muted-foreground">No responsibilities listed</p>
-                    )}
+                <div className="grid md:grid-cols-2 gap-8">
+                  <div>
+                    <h3 className="text-lg font-semibold text-foreground mb-3 flex items-center gap-2">
+                      <div className="w-1.5 h-6 bg-blue-500 rounded-full" />
+                      Responsibilities
+                    </h3>
+                    <div className="bg-gray-50/80 p-5 rounded-xl border border-border/50 h-full">
+                      {vacancy.responsibilities && vacancy.responsibilities.length > 0 ? (
+                        <ul className="space-y-3">
+                          {vacancy.responsibilities.map((item, index) => (
+                            <li key={index} className="flex gap-3 text-sm">
+                              <span className="text-blue-500 font-bold">•</span>
+                              <span className="text-foreground">{item}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <p className="text-sm text-muted-foreground">No responsibilities listed</p>
+                      )}
+                    </div>
                   </div>
-                </div>
 
-                <div>
-                  <h3 className="font-semibold text-lg mb-3">Qualifications</h3>
-                  <div className="bg-muted p-4 rounded-lg">
-                    {vacancy.qualifications && vacancy.qualifications.length > 0 ? (
-                      <ul className="list-disc list-inside space-y-2">
-                        {vacancy.qualifications.map((item, index) => (
-                          <li key={index} className="text-sm">{item}</li>
-                        ))}
-                      </ul>
-                    ) : (
-                      <p className="text-sm text-muted-foreground">No qualifications listed</p>
-                    )}
+                  <div>
+                    <h3 className="text-lg font-semibold text-foreground mb-3 flex items-center gap-2">
+                      <div className="w-1.5 h-6 bg-green-500 rounded-full" />
+                      Qualifications
+                    </h3>
+                    <div className="bg-gray-50/80 p-5 rounded-xl border border-border/50 h-full">
+                      {vacancy.qualifications && vacancy.qualifications.length > 0 ? (
+                        <ul className="space-y-3">
+                          {vacancy.qualifications.map((item, index) => (
+                            <li key={index} className="flex gap-3 text-sm">
+                              <span className="text-green-500 font-bold">•</span>
+                              <span className="text-foreground">{item}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <p className="text-sm text-muted-foreground">No qualifications listed</p>
+                      )}
+                    </div>
                   </div>
                 </div>
 
@@ -404,75 +486,86 @@ const VacancyDetails: React.FC = () => {
           </TabsContent>
 
           {/* Candidates Tab */}
-          <TabsContent value="candidates">
+          <TabsContent value="candidates" className="animate-in fade-in-50 duration-500 slide-in-from-bottom-2">
             <CandidatesTabContent jobId={vacancy.id} />
           </TabsContent>
 
           {/* Publishing Info Tab */}
-          <TabsContent value="publishing" className="space-y-6">
-            <Card>
+          <TabsContent value="publishing" className="space-y-6 animate-in fade-in-50 duration-500 slide-in-from-bottom-2">
+            <Card className="border-border/60 shadow-sm">
               <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  {vacancy.status === JobStatus.Published ? (
-                    <CheckCircle className="h-5 w-5 text-green-500" />
-                  ) : (
-                    <X className="h-5 w-5 text-muted-foreground" />
-                  )}
+                <CardTitle className="flex items-center gap-3">
+                  <div className={`p-2 rounded-full ${vacancy.status === JobStatus.Published ? 'bg-green-100' : 'bg-gray-100'}`}>
+                    {vacancy.status === JobStatus.Published ? (
+                      <CheckCircle className="h-5 w-5 text-green-600" />
+                    ) : (
+                      <X className="h-5 w-5 text-gray-500" />
+                    )}
+                  </div>
                   Publishing Status
                 </CardTitle>
-                <CardDescription>
+                <CardDescription className="ml-12">
                   {vacancy.status === JobStatus.Published
-                    ? 'This vacancy is currently published and accepting applications'
-                    : 'This vacancy is not published yet'}
+                    ? 'This vacancy is currently published and accepting applications from all sources.'
+                    : 'This vacancy is not visible to candidates yet.'}
                 </CardDescription>
               </CardHeader>
-              <CardContent>
-                <div className="space-y-4 mb-6">
-                  <div className="flex items-center justify-between p-3 border rounded-lg">
-                    <span className="font-medium">Company Website</span>
+              <CardContent className="pt-0 ml-12">
+                <div className="space-y-6 mt-4">
+                  <div className="flex items-center justify-between p-4 bg-gray-50 border border-border/60 rounded-lg">
+                    <div className="flex items-center gap-3">
+                      <div className="bg-white p-2 rounded-md shadow-sm border border-border/40">
+                        <Building className="h-5 w-5 text-gray-500" />
+                      </div>
+                      <span className="font-medium text-foreground">Careers Page Status</span>
+                    </div>
+
                     <div className="flex items-center gap-2">
                       {vacancy.status === JobStatus.Published ? (
-                        <>
-                          <CheckCircle className="h-4 w-4 text-green-500" />
-                          <Badge variant="default">Published</Badge>
-                        </>
+                        <Badge className="bg-green-50 text-green-700 hover:bg-green-100 border-green-200 pl-1.5 pr-2.5 py-1">
+                          <CheckCircle className="h-3.5 w-3.5 mr-1.5" />
+                          Live
+                        </Badge>
                       ) : (
-                        <>
-                          <X className="h-4 w-4 text-muted-foreground" />
-                          <Badge variant="outline">Not Published</Badge>
-                        </>
+                        <Badge variant="outline" className="bg-white pl-1.5 pr-2.5 py-1">
+                          <X className="h-3.5 w-3.5 mr-1.5 text-muted-foreground" />
+                          Not Live
+                        </Badge>
                       )}
                     </div>
                   </div>
-                </div>
 
-                {vacancy.status === JobStatus.Published && (
-                  <>
-                    <Separator className="my-4" />
-                    <div>
-                      <p className="text-sm text-muted-foreground mb-2">Public Vacancy Link</p>
-                      <div className="flex items-center gap-2 p-3 bg-muted rounded-lg">
-                        <span className="text-sm flex-1 font-mono truncate">{vacancyLink}</span>
-                        <Button variant="outline" size="sm" onClick={() => copyToClipboard(vacancyLink)}>
+                  {vacancy.status === JobStatus.Published && (
+                    <div className="space-y-3">
+                      <label className="text-sm font-medium text-foreground">Public Application Link</label>
+                      <div className="flex items-center gap-2">
+                        <div className="flex-1 bg-white border border-border/60 rounded-lg px-3 py-2 text-sm font-mono text-muted-foreground truncate shadow-sm">
+                          {vacancyLink}
+                        </div>
+                        <Button variant="outline" size="icon" onClick={() => copyToClipboard(vacancyLink)} className="shrink-0 bg-white">
                           <Copy className="h-4 w-4" />
                         </Button>
-                        <Button variant="outline" size="sm" onClick={() => window.open(vacancyLink, '_blank')}>
+                        <Button variant="outline" size="icon" onClick={() => window.open(vacancyLink, '_blank')} className="shrink-0 bg-white">
                           <ExternalLink className="h-4 w-4" />
                         </Button>
                       </div>
+                      <p className="text-xs text-muted-foreground">Share this link directly with candidates or post it to job boards.</p>
                     </div>
-                  </>
-                )}
+                  )}
+                </div>
 
                 {vacancy.status !== JobStatus.Published && vacancy.status !== JobStatus.Archived && (
-                  <Button
-                    className="w-full bg-gradient-primary mt-4"
-                    onClick={() => handleStatusChange(JobStatus.Published)}
-                    disabled={isUpdatingStatus}
-                  >
-                    {isUpdatingStatus ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : null}
-                    Publish Vacancy
-                  </Button>
+                  <div className="mt-8 pt-6 border-t border-border/50">
+                    <Button
+                      className="bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary shadow-md w-full sm:w-auto"
+                      onClick={() => handleStatusChange(JobStatus.Published)}
+                      disabled={isUpdatingStatus}
+                    >
+                      {isUpdatingStatus ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <CheckCircle className="h-4 w-4 mr-2" />}
+                      Publish Vacancy Now
+                    </Button>
+                    <p className="text-xs text-muted-foreground mt-2">This will make the vacancy visible on your careers page immediately.</p>
+                  </div>
                 )}
               </CardContent>
             </Card>
