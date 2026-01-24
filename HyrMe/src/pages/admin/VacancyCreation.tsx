@@ -570,41 +570,98 @@ const VacancyCreation: React.FC = () => {
               </Card>
 
             </div>
-          </div>
 
-          {/* Actions */}
-          <div className="flex justify-end gap-4 mt-8 pt-6 border-t">
-            <Button variant="outline" onClick={() => navigate(isEditMode ? `/admin/vacancies/${id}` : '/admin/vacancies')}>
-              Cancel
-            </Button>
-            <Button
-              variant="outline"
-              onClick={() => handleSubmit(false)}
-              disabled={isSubmitting}
-            >
-              {isSubmitting ? (
-                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-              ) : (
-                <Save className="h-4 w-4 mr-2" />
-              )}
-              {isEditMode ? 'Update' : 'Save Draft'}
-            </Button>
-            <Button
-              className="bg-gradient-primary"
-              onClick={() => handleSubmit(true)}
-              disabled={isSubmitting}
-            >
-              {isSubmitting ? (
-                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-              ) : (
-                <Send className="h-4 w-4 mr-2" />
-              )}
-              {isEditMode ? 'Update & Publish' : 'Create & Publish'}
-            </Button>
+            {/* Benefits & Perks */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg">Benefits & Perks</CardTitle>
+                <CardDescription>Detail the rewards and benefits for this position</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                <div>
+                  <Label htmlFor="healthWellness">Health & Wellness</Label>
+                  <Textarea
+                    id="healthWellness"
+                    placeholder="e.g. Health insurance, Gym membership..."
+                    value={editableContent.healthWellness}
+                    onChange={(e) => handleContentChange('healthWellness', e.target.value)}
+                    rows={3}
+                    className="mt-2"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="workLifeBalance">Work-Life Balance</Label>
+                  <Textarea
+                    id="workLifeBalance"
+                    placeholder="e.g. Flexible hours, Remote work..."
+                    value={editableContent.workLifeBalance}
+                    onChange={(e) => handleContentChange('workLifeBalance', e.target.value)}
+                    rows={3}
+                    className="mt-2"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="professionalGrowth">Professional Growth</Label>
+                  <Textarea
+                    id="professionalGrowth"
+                    placeholder="e.g. Training budget, Mentorship..."
+                    value={editableContent.professionalGrowth}
+                    onChange={(e) => handleContentChange('professionalGrowth', e.target.value)}
+                    rows={3}
+                    className="mt-2"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="financial">Financial</Label>
+                  <Textarea
+                    id="financial"
+                    placeholder="e.g. Competitive salary, Stock options..."
+                    value={editableContent.financial}
+                    onChange={(e) => handleContentChange('financial', e.target.value)}
+                    rows={3}
+                    className="mt-2"
+                  />
+                </div>
+              </CardContent>
+            </Card>
+
           </div>
-        </main>
-      )}
-    </div>
+        </div>
+
+        {/* Actions */}
+      <div className="flex justify-end gap-4 mt-8 pt-6 border-t">
+        <Button variant="outline" onClick={() => navigate(isEditMode ? `/admin/vacancies/${id}` : '/admin/vacancies')}>
+          Cancel
+        </Button>
+        <Button
+          variant="outline"
+          onClick={() => handleSubmit(false)}
+          disabled={isSubmitting}
+        >
+          {isSubmitting ? (
+            <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+          ) : (
+            <Save className="h-4 w-4 mr-2" />
+          )}
+          {isEditMode ? 'Update' : 'Save Draft'}
+        </Button>
+        <Button
+          className="bg-gradient-primary"
+          onClick={() => handleSubmit(true)}
+          disabled={isSubmitting}
+        >
+          {isSubmitting ? (
+            <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+          ) : (
+            <Send className="h-4 w-4 mr-2" />
+          )}
+          {isEditMode ? 'Update & Publish' : 'Create & Publish'}
+        </Button>
+      </div>
+    </main>
+  )
+}
+    </div >
   );
 };
 
