@@ -46,7 +46,7 @@ public class CompaniesController : ControllerBase
         return await _mediator.Send(query);
     }
 
-    [HttpPut("UpdateCompany")]
+    [HttpPost("UpdateCompany")]
     public async Task<ActionResult<UpdateCompanyCommandResult>> Update([FromForm] UpdateCompanyCommand command)
     {
         return await _mediator.Send(command);

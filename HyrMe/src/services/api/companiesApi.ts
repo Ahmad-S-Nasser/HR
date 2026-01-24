@@ -24,6 +24,7 @@ export interface UpdateCompanyRequest {
     address: string;
     website: string;
     description: string;
+    isActive?: boolean;
 }
 
 export interface CreateCompanyCommandResult extends BaseCommandResult {
@@ -90,7 +91,7 @@ export const companiesApi = {
             formData.append('isActive', data.isActive.toString());
         }
 
-        const response = await apiClient.put<BaseCommandResult>('api/Companies/UpdateCompany', formData);
+        const response = await apiClient.post<BaseCommandResult>('api/Companies/UpdateCompany', formData);
         return response.data;
     },
 
