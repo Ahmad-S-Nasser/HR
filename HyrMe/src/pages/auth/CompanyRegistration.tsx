@@ -119,6 +119,20 @@ const CompanyRegistration: React.FC = () => {
                             <p className="text-xs text-muted-foreground">Used for verifying employee emails</p>
                         </div>
 
+                        <div className="space-y-2">
+                            <Label htmlFor="logo">Company Logo</Label>
+                            <Input
+                                id="logo"
+                                type="file"
+                                accept="image/*"
+                                onChange={(e) => {
+                                    if (e.target.files && e.target.files[0]) {
+                                        setLogoFile(e.target.files[0]);
+                                    }
+                                }}
+                            />
+                        </div>
+
 
                         <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">

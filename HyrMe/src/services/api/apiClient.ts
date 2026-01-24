@@ -8,9 +8,6 @@ export const API_BASE_URL_EXPORT = API_BASE_URL;
 
 export const apiClient = axios.create({
     baseURL: API_BASE_URL,
-    headers: {
-        'Content-Type': 'application/json',
-    },
 });
 
 // Request interceptor for auth token
