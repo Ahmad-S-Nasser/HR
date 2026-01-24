@@ -126,8 +126,12 @@ const Navbar: React.FC = () => {
                 <Button
                   variant="ghost"
                   size="sm"
-                  onClick={() => navigate('/profile')}
-                  className={`rounded-full px-3 md:px-4 flex items-center gap-2 h-10 ${isActive('/profile') ? 'bg-muted' : ''}`}
+                  onClick={() => {
+                    if (!hasRole('HR') && !hasRole('Admin')) {
+                      navigate('/profile');
+                    }
+                  }}
+                  className={`rounded-full px-3 md:px-4 flex items-center gap-2 h-10 ${isActive('/profile') ? 'bg-muted' : ''} ${hasRole('HR') || hasRole('Admin') ? 'cursor-default hover:bg-transparent' : ''}`}
                 >
                   <div className="h-7 w-7 rounded-full bg-gradient-to-tr from-primary/20 to-secondary/20 flex items-center justify-center text-primary border border-primary/10">
                     <User className="h-4 w-4" />

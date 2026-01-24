@@ -17,7 +17,10 @@ const CompanyRegistration: React.FC = () => {
         name: '',
         domain: '',
         industry: '',
-        size: ''
+        size: '',
+        address: '',
+        website: '',
+        description: ''
     });
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -44,9 +47,9 @@ const CompanyRegistration: React.FC = () => {
                 domain: formData.domain,
                 industry: formData.industry,
                 size: formData.size,
-                address: '',
-                website: '',
-                description: '',
+                address: formData.address,
+                website: formData.website,
+                description: formData.description,
                 // User is already authenticated, backend gets currentUser
             });
 
@@ -114,6 +117,7 @@ const CompanyRegistration: React.FC = () => {
                             <p className="text-xs text-muted-foreground">Used for verifying employee emails</p>
                         </div>
 
+
                         <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
                                 <Label htmlFor="industry">Industry *</Label>
@@ -156,6 +160,39 @@ const CompanyRegistration: React.FC = () => {
                             </div>
                         </div>
 
+                        <div className="space-y-2">
+                            <Label htmlFor="website">Website *</Label>
+                            <Input
+                                id="website"
+                                placeholder="https://acmecorp.com"
+                                value={formData.website}
+                                onChange={handleChange}
+                                required
+                            />
+                        </div>
+
+                        <div className="space-y-2">
+                            <Label htmlFor="address">Address *</Label>
+                            <Input
+                                id="address"
+                                placeholder="123 Corporate Blvd, City, Country"
+                                value={formData.address}
+                                onChange={handleChange}
+                                required
+                            />
+                        </div>
+
+                        <div className="space-y-2">
+                            <Label htmlFor="description">Description *</Label>
+                            <textarea
+                                id="description"
+                                className="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                                placeholder="Tell us about your company..."
+                                value={formData.description}
+                                onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                                required
+                            />
+                        </div>
                     </CardContent>
                     <CardFooter>
                         <Button className="w-full bg-gradient-primary" type="submit" disabled={isLoading}>

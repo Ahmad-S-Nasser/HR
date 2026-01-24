@@ -2,8 +2,8 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import { AuthProvider } from "@/context/AuthContext";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { AuthProvider, useAuth } from "@/context/AuthContext";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import Login from "@/pages/auth/Login";
 import ForgotPassword from "@/pages/auth/ForgotPassword";
@@ -66,6 +66,11 @@ import ApplicantCompanyProfile from "./pages/CompanyProfile";
 
 const queryClient = new QueryClient();
 
+const RegisterCompanyRedirect = () => {
+  const { isAuthenticated } = useAuth();
+  return isAuthenticated ? <Navigate to="/create-company-profile" replace /> : <Navigate to="/register-company-admin" replace />;
+};
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
@@ -80,9 +85,10 @@ const App = () => (
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/register" element={<Register />} />
             <Route path="/register-company-admin" element={<RegisterCompanyAdmin />} />
+            <Route path="/register-company" element={<RegisterCompanyRedirect />} />
             <Route path="/unauthorized" element={<Unauthorized />} />
-            <Route path="/jobs" element={<JobSearch />} />
-            <Route path="/job/:id" element={<JobDetails />} />
+            {/* <Route path="/jobs" element={<JobSearch />} /> Moved to Protected Candidate */}
+            {/* <Route path="/job/:id" element={<JobDetails />} /> Moved to Protected Candidate */}
             <Route path="/careers/:id" element={<JobDetails />} /> {/* Public vacancy link */}
             <Route path="/companies" element={<Companies />} />
             <Route path="/candidates" element={<PublicCandidates />} />
@@ -91,8 +97,8 @@ const App = () => (
             <Route path="/help" element={<HelpCenter />} />
             <Route path="/legal" element={<Legal />} />
 
-            {/* Protected Applicant Routes */}
-            <Route element={<ProtectedRoute />}>
+            {/* Protected Applicant Routes - Only Candidates can access */}
+            <Route element={<ProtectedRoute allowedRoles={['Candidate']} />}>
               <Route path="/welcome" element={<ApplicantHome />} />
               <Route path="/dashboard" element={<ApplicantDashboard />} />
               <Route path="/applications" element={<ApplicationsTracker />} />
@@ -104,6 +110,8 @@ const App = () => (
               <Route path="/interviews" element={<CandidateInterviews />} />
               <Route path="/cv-analysis" element={<CandidateCVAnalysis />} />
               <Route path="/settings" element={<Settings />} />
+              <Route path="/jobs" element={<JobSearch />} />
+              <Route path="/job/:id" element={<JobDetails />} />
             </Route>
 
             {/* Admin Portal Routes - Protected for Admin and HR */}
