@@ -44,14 +44,25 @@ const Candidates: React.FC = () => {
     const [filterMatch, setFilterMatch] = useState<string>('all');
     const [selectedJobId, setSelectedJobId] = useState<string>('');
     const [downloadingId, setDownloadingId] = useState<string | null>(null);
+    // Determine rating range based on filter
+    let minRating: number | undefined;
+    let maxRating: number | undefined;
+
+    if (filterRating === 'high') minRating = 4;
+    else if (filterRating === 'medium') { minRating = 2; maxRating = 4; }
+    else if (filterRating === 'low') { maxRating = 2; }
+
     // Fetch candidates
     const { data, isLoading, error, refetch } = useQuery({
-        queryKey: ['candidates', selectedJobId],
+        queryKey: ['candidates', selectedJobId, searchTerm, filterRating], // Add filters to queryKey
         queryFn: async () => {
             const result = await candidatesApi.getCandidates({
                 jobId: selectedJobId || undefined,
                 pageNumber: 1,
                 pageSize: 100,
+                searchTerm: searchTerm || undefined,
+                minRating,
+                maxRating
             });
             return result;
         },
@@ -59,16 +70,8 @@ const Candidates: React.FC = () => {
 
     const candidates: CandidateDto[] = data?.data?.items || [];
 
-    // Filter candidates based on search and filters
+    // Filter candidates based on Match (Client side for now as backend requires schema update for string filtering)
     const filteredCandidates = candidates.filter((candidate) => {
-        const matchesSearch = candidate.name.toLowerCase().includes(searchTerm.toLowerCase());
-
-        const matchesRating =
-            filterRating === 'all' ||
-            (filterRating === 'high' && candidate.rating >= 4) ||
-            (filterRating === 'medium' && candidate.rating >= 2 && candidate.rating < 4) ||
-            (filterRating === 'low' && candidate.rating < 2);
-
         const matchValue = parseInt(candidate.match.toString().replace('%', ''));
         const matchesMatchScore =
             filterMatch === 'all' ||
@@ -77,11 +80,11 @@ const Candidates: React.FC = () => {
             (filterMatch === 'fair' && matchValue >= 50 && matchValue < 75) ||
             (filterMatch === 'poor' && matchValue < 50);
 
-        return matchesSearch && matchesRating && matchesMatchScore;
+        return matchesMatchScore;
     });
 
-    // Calculate statistics
-    const totalCandidates = candidates.length;
+    // Calculate statistics (based on fetched data)
+    const totalCandidates = data?.data?.totalCount || candidates.length;
     const topCandidates = candidates.filter((c) => c.isTopThree).length;
     const avgRating = candidates.length > 0
         ? (candidates.reduce((sum, c) => sum + c.rating, 0) / candidates.length).toFixed(1)

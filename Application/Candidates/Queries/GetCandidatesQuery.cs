@@ -82,7 +82,14 @@ namespace Application.Candidates.Queries
     public record CandidateExperienceDto(string Company, string Position, string StartDate, string EndDate, string? Location, string? Description, List<string>? Skills);
     public record CandidateEducationDto(string Institution, string Degree, string StartDate, string EndDate, string? Location, string? Gpa);
 
-    public record GetCandidatesQuery(Guid? Id, Guid? JobId) : BasePaginatedQuery, IRequest<BaseQueryResult<BasePaginatedList<CandidateDto>>>;
+    public record GetCandidatesQuery : BasePaginatedQuery, IRequest<BaseQueryResult<BasePaginatedList<CandidateDto>>>
+    {
+        public Guid? Id { get; init; }
+        public Guid? JobId { get; init; }
+        public double? MinRating { get; init; }
+        public double? MaxRating { get; init; }
+        // Match filtering is complex due to string storage, skipping for backend pagination for now or until schema update
+    }
 
     public record AIProcessVM
     {
@@ -147,10 +154,25 @@ namespace Application.Candidates.Queries
                 {
                     candidatesQuery = candidatesQuery.Where(c => c.CandidateCv != null && c.CandidateCv.IsPublic);
                 }
-                // If anonymous, we might want to default to showing nothing or a curated list? 
-                // For "Top Candidates" landing page, we likely want to show ALL or specific ones. 
-                // Let's assume for now we show all or maybe filtered by a specific flag if needed.
-                // But the user prompt implies showing candidates on landing page.
+
+                // Apply Search Term
+                if (!string.IsNullOrEmpty(request.SearchTerm))
+                {
+                    var term = request.SearchTerm.ToLower();
+                    candidatesQuery = candidatesQuery.Where(c => 
+                        c.Name.ToLower().Contains(term) || 
+                        (c.Title != null && c.Title.ToLower().Contains(term)));
+                }
+
+                // Apply Rating Filters
+                if (request.MinRating.HasValue)
+                {
+                    candidatesQuery = candidatesQuery.Where(c => c.Rating >= request.MinRating.Value);
+                }
+                if (request.MaxRating.HasValue)
+                {
+                    candidatesQuery = candidatesQuery.Where(c => c.Rating <= request.MaxRating.Value);
+                }
                 
                 // Apply JobId filter if provided
                 if (request.JobId != null)

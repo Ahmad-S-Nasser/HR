@@ -36,7 +36,11 @@ const VacancyCreation: React.FC = () => {
   const [editableContent, setEditableContent] = useState({
     aboutThisJob: '',
     responsibilities: '',
-    qualifications: ''
+    qualifications: '',
+    healthWellness: '',
+    workLifeBalance: '',
+    professionalGrowth: '',
+    financial: ''
   });
 
   // Load existing job data if in edit mode
@@ -61,7 +65,11 @@ const VacancyCreation: React.FC = () => {
           setEditableContent({
             aboutThisJob: job.aboutThisJob || '',
             responsibilities: job.responsibilities?.length > 0 ? '• ' + job.responsibilities.join('\n• ') : '',
-            qualifications: job.qualifications?.length > 0 ? '• ' + job.qualifications.join('\n• ') : ''
+            qualifications: job.qualifications?.length > 0 ? '• ' + job.qualifications.join('\n• ') : '',
+            healthWellness: job.benefits?.healthWellness?.length > 0 ? '• ' + job.benefits.healthWellness.join('\n• ') : '',
+            workLifeBalance: job.benefits?.workLifeBalance?.length > 0 ? '• ' + job.benefits.workLifeBalance.join('\n• ') : '',
+            professionalGrowth: job.benefits?.professionalGrowth?.length > 0 ? '• ' + job.benefits.professionalGrowth.join('\n• ') : '',
+            financial: job.benefits?.financial?.length > 0 ? '• ' + job.benefits.financial.join('\n• ') : ''
           });
 
           setGeneratedContent({
@@ -280,6 +288,12 @@ const VacancyCreation: React.FC = () => {
         aboutThisJob: editableContent.aboutThisJob,
         responsibilities: parseTextToArray(editableContent.responsibilities),
         qualifications: parseTextToArray(editableContent.qualifications),
+        benefits: {
+          healthWellness: parseTextToArray(editableContent.healthWellness),
+          workLifeBalance: parseTextToArray(editableContent.workLifeBalance),
+          professionalGrowth: parseTextToArray(editableContent.professionalGrowth),
+          financial: parseTextToArray(editableContent.financial)
+        }
       };
 
       let result;

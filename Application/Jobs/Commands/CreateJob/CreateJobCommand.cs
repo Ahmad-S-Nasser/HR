@@ -49,7 +49,16 @@ namespace Application.Jobs.Commands.CreateJob
         public string? AboutThisJob { get; set; }
         public List<string>? Responsibilities { get; set; }
         public List<string>? Qualifications { get; set; }
+        public JobBenefits? Benefits { get; set; }
         public JobType JobType { get; set; } = JobType.FullTime;
+    }
+
+    public class JobBenefits
+    {
+        public List<string> HealthWellness { get; set; } = new();
+        public List<string> WorkLifeBalance { get; set; } = new();
+        public List<string> ProfessionalGrowth { get; set; } = new();
+        public List<string> Financial { get; set; } = new();
     }
 
     public class CreateJobCommandHandler : IRequestHandler<CreateJobCommand, CreateJobCommandResult>
@@ -142,10 +151,10 @@ namespace Application.Jobs.Commands.CreateJob
                     JobType = request.JobType
                 };
 
-                // If structured description is provided, use it directly
                 if (!string.IsNullOrEmpty(request.AboutThisJob) || 
                     request.Responsibilities?.Any() == true || 
-                    request.Qualifications?.Any() == true)
+                    request.Qualifications?.Any() == true ||
+                    request.Benefits != null)
                 {
                     job.AboutThisJob = request.AboutThisJob;
                     job.Responsibilities = request.Responsibilities != null 
@@ -153,6 +162,9 @@ namespace Application.Jobs.Commands.CreateJob
                         : null;
                     job.Qualifications = request.Qualifications != null 
                         ? JsonSerializer.Serialize(request.Qualifications) 
+                        : null;
+                    job.Benefits = request.Benefits != null 
+                        ? JsonSerializer.Serialize(request.Benefits) 
                         : null;
                 }
 

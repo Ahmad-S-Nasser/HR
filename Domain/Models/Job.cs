@@ -27,6 +27,7 @@ namespace Domain.Models
         public string? AboutThisJob { get; set; }
         public string? Responsibilities { get; set; }  // JSON array stored as string
         public string? Qualifications { get; set; }    // JSON array stored as string
+        public string? Benefits { get; set; }          // JSON object stored as string
         public string? Location { get; set; }
  
         public virtual ICollection<RankResult> RankResults { get; set; } = new List<RankResult>();

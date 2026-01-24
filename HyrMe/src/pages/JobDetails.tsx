@@ -16,7 +16,7 @@ const JobDetails: React.FC = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, hasRole } = useAuth();
   const [job, setJob] = useState<JobVM | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -208,14 +208,34 @@ const JobDetails: React.FC = () => {
               </div>
 
               <div className="flex flex-col sm:flex-row gap-3">
-                <Button
-                  variant="secondary"
-                  size="lg"
-                  onClick={() => toast.success('Job saved to your bookmarks!')}
-                >
-                  <Bookmark className="w-4 h-4 mr-2" />
-                  Save Job
-                </Button>
+                {hasRole('Admin') || hasRole('HR') ? (
+                  <Button
+                    variant="secondary"
+                    size="lg"
+                    disabled
+                    className="opacity-70 cursor-not-allowed"
+                  >
+                    <Users className="w-4 h-4 mr-2" />
+                    Viewing as Admin
+                  </Button>
+                ) : (
+                  <Button
+                    variant="secondary"
+                    size="lg"
+                    onClick={() => {
+                      if (isAuthenticated) {
+                        toast.success('Job saved to your bookmarks!')
+                      } else {
+                        toast.info("Please login to save jobs.");
+                        navigate('/login', { state: { from: location.pathname } });
+                      }
+                    }}
+                  >
+                    <Bookmark className="w-4 h-4 mr-2" />
+                    Save Job
+                  </Button>
+                )}
+
                 <Button
                   variant="ghost"
                   size="lg"
@@ -225,21 +245,28 @@ const JobDetails: React.FC = () => {
                   <Share2 className="w-4 h-4 mr-2" />
                   Share
                 </Button>
-                {job.isApplied ? (
-                  <div className="flex items-center gap-2 px-4 py-2 bg-success/20 text-success-foreground rounded-lg border border-success/30">
-                    <CheckCircle2 className="w-5 h-5" />
-                    <span className="font-semibold">Applied</span>
+
+                {hasRole('Admin') || hasRole('HR') ? (
+                  <div className="flex items-center gap-2 px-6 py-3 bg-white/10 text-primary-foreground rounded-lg border border-white/20">
+                    <span className="font-semibold">Read Only Mode</span>
                   </div>
                 ) : (
-                  <Button
-                    size="lg"
-                    className="bg-primary-foreground text-primary hover:bg-primary-foreground/90"
-                    disabled={isApplying}
-                    onClick={handleApply}
-                  >
-                    {isApplying ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
-                    {isApplying ? 'Applying...' : 'Apply Now'}
-                  </Button>
+                  job.isApplied ? (
+                    <div className="flex items-center gap-2 px-4 py-2 bg-success/20 text-success-foreground rounded-lg border border-success/30">
+                      <CheckCircle2 className="w-5 h-5" />
+                      <span className="font-semibold">Applied</span>
+                    </div>
+                  ) : (
+                    <Button
+                      size="lg"
+                      className="bg-primary-foreground text-primary hover:bg-primary-foreground/90"
+                      disabled={isApplying}
+                      onClick={handleApply}
+                    >
+                      {isApplying ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
+                      {isApplying ? 'Applying...' : 'Apply Now'}
+                    </Button>
+                  )
                 )}
               </div>
             </div>
@@ -450,7 +477,7 @@ const JobDetails: React.FC = () => {
 
         {/* Action Buttons */}
         <div className="flex flex-col sm:flex-row gap-4 justify-center mt-12">
-          {!job.isApplied && (
+          {!job.isApplied && !hasRole('Admin') && !hasRole('HR') && (
             <Button
               size="lg"
               className="flex-1 sm:flex-initial"

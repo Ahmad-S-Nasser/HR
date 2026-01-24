@@ -27,7 +27,8 @@ const CompanyProfile: React.FC = () => {
     size: '',
     domain: '',
     logoUrl: '',
-    isActive: undefined as boolean | undefined
+    isActive: undefined as boolean | undefined,
+    id: '' // Add ID to state
   });
 
   const [logoFile, setLogoFile] = useState<File | null>(null);
@@ -61,7 +62,8 @@ const CompanyProfile: React.FC = () => {
           size: data.size || '',
           domain: data.domain || '',
           logoUrl: API_BASE_URL_EXPORT + data.logoUrl || '',
-          isActive: data.isActive
+          isActive: data.isActive,
+          id: data.id // Store ID from response
         });
         if (data.logoUrl) {
           setLogoPreview(API_BASE_URL_EXPORT + data.logoUrl);
@@ -124,10 +126,16 @@ const CompanyProfile: React.FC = () => {
     try {
       setIsSaving(true);
 
+      const targetId = id || companyInfo.id;
+      if (!targetId) {
+        toast.error("Company ID not found");
+        return;
+      }
+
       await companiesApi.updateCompany({
         ...companyInfo,
         logoFile: logoFile || undefined,
-        id
+        id: targetId
       });
       toast.success("Company profile updated successfully.");
       setLogoFile(null); // Clear selected file after save
@@ -136,6 +144,32 @@ const CompanyProfile: React.FC = () => {
       toast.error("Failed to update profile.");
     } finally {
       setIsSaving(false);
+    }
+  };
+
+  const handleToggleActive = async () => {
+    const targetId = id || companyInfo.id;
+    if (!targetId) return;
+
+    const newActiveState = !companyInfo.isActive;
+
+    try {
+      // Optimistic update
+      setCompanyInfo(prev => ({ ...prev, isActive: newActiveState }));
+
+      await companiesApi.updateCompany({
+        ...companyInfo,
+        logoFile: undefined,
+        id: targetId,
+        isActive: newActiveState
+      });
+
+      toast.success(`Company ${newActiveState ? 'activated' : 'deactivated'} successfully`);
+    } catch (error) {
+      // Revert on failure
+      setCompanyInfo(prev => ({ ...prev, isActive: !newActiveState }));
+      console.error("Failed to update status", error);
+      toast.error("Failed to update company status.");
     }
   };
 
@@ -383,7 +417,7 @@ const CompanyProfile: React.FC = () => {
           {companyInfo.isActive !== undefined && (
             <Button
               variant={companyInfo.isActive ? "destructive" : "default"}
-              onClick={() => setCompanyInfo(prev => ({ ...prev, isActive: !prev.isActive }))}
+              onClick={handleToggleActive}
               className={!companyInfo.isActive ? "bg-green-600 hover:bg-green-700" : ""}
             >
               {companyInfo.isActive ? "Deactivate Company" : "Activate Company"}

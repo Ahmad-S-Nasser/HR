@@ -65,6 +65,7 @@ export interface JobVM {
     aboutThisJob?: string;
     responsibilities?: string[];
     qualifications?: string[];
+    benefits?: JobBenefits;
     emailSubject?: string;
     jobType?: JobType;
     location?: string;
@@ -187,6 +188,7 @@ export interface CreateJobRequest {
     aboutThisJob?: string;
     responsibilities?: string[];
     qualifications?: string[];
+    benefits?: JobBenefits;
     jobType?: JobType;
 }
 
@@ -204,9 +206,16 @@ export interface UpdateJobRequest {
     aboutThisJob?: string;
     responsibilities?: string[];
     qualifications?: string[];
-    qualifications?: string[];
+    benefits?: JobBenefits;
     jobType?: JobType;
     isActive?: boolean;
+}
+
+export interface JobBenefits {
+    healthWellness: string[];
+    workLifeBalance: string[];
+    professionalGrowth: string[];
+    financial: string[];
 }
 
 export interface ChangeJobStatusRequest {
@@ -678,11 +687,12 @@ export interface CandidateDetailDto {
 }
 
 
-export interface GetCandidatesRequest {
+export interface GetCandidatesRequest extends BasePaginatedQuery {
     id?: string;
     jobId?: string;
-    pageNumber?: number;
-    pageSize?: number;
+    // pageNumber/pageSize/searchTerm inherited from BasePaginatedQuery
+    minRating?: number;
+    maxRating?: number;
 }
 
 // Candidate Analysis Types
