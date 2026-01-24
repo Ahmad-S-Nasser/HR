@@ -27,6 +27,12 @@ export const authApi = {
         return response.data;
     },
 
+    // Register Company Admin
+    registerCompanyAdmin: async (data: RegisterRequest): Promise<RegisterCommandResult> => {
+        const response = await apiClient.post('api/Authentication/RegisterCompanyAdmin', data);
+        return response.data;
+    },
+
     // Logout
     logout: async (): Promise<void> => {
         await apiClient.post('api/Users/Logout', {});

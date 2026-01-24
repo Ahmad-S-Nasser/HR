@@ -313,6 +313,8 @@ export interface UserInfo {
     email: string;
     name: string;
     phoneNumber?: string;
+    companyId?: string;
+    companyName?: string;
     roles: string[];
     assessmentsNotificationsEnabled?: boolean;
     interviewsNotificationsEnabled?: boolean;

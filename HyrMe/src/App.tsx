@@ -8,6 +8,7 @@ import ProtectedRoute from "@/components/ProtectedRoute";
 import Login from "@/pages/auth/Login";
 import ForgotPassword from "@/pages/auth/ForgotPassword";
 import Register from "@/pages/auth/Register";
+import RegisterCompanyAdmin from "@/pages/auth/RegisterCompanyAdmin";
 import CompanyRegistration from "@/pages/auth/CompanyRegistration";
 import SelectPlan from "@/pages/auth/SelectPlan";
 import Payment from "@/pages/auth/Payment";
@@ -75,13 +76,10 @@ const App = () => (
           <Routes>
             {/* Public Routes */}
             <Route path="/" element={<Index />} />
-            <Route path="/welcome" element={<ApplicantHome />} />
             <Route path="/login" element={<Login />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/register" element={<Register />} />
-            <Route path="/register-company" element={<CompanyRegistration />} />
-            <Route path="/select-plan" element={<SelectPlan />} />
-            <Route path="/payment" element={<Payment />} />
+            <Route path="/register-company-admin" element={<RegisterCompanyAdmin />} />
             <Route path="/unauthorized" element={<Unauthorized />} />
             <Route path="/jobs" element={<JobSearch />} />
             <Route path="/job/:id" element={<JobDetails />} />
@@ -95,6 +93,7 @@ const App = () => (
 
             {/* Protected Applicant Routes */}
             <Route element={<ProtectedRoute />}>
+              <Route path="/welcome" element={<ApplicantHome />} />
               <Route path="/dashboard" element={<ApplicantDashboard />} />
               <Route path="/applications" element={<ApplicationsTracker />} />
               <Route path="/profile" element={<Profile />} />
@@ -142,6 +141,12 @@ const App = () => (
                 <Route path="system-settings" element={<SystemSettings />} />
                 <Route path="activity-log" element={<ActivityLog />} />
               </Route>
+            </Route>
+
+            {/* Protected Routes for Company Setup (Authenticated but maybe no role yet or HR) */}
+            <Route element={<ProtectedRoute />}>
+              <Route path="/select-plan" element={<SelectPlan />} />
+              <Route path="/payment" element={<Payment />} />
             </Route>
 
             {/* Catch-all */}

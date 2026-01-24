@@ -24,6 +24,7 @@ namespace Common.Controllers.Authentication
 {
     [ApiVersion("1.0")]
     [ApiExplorerSettings(GroupName = "Common")]
+    [Route("api/[controller]")]
     [ApiController]
     [AllowAnonymous]
     public class AuthenticationController : ControllerBase
@@ -105,6 +106,17 @@ namespace Common.Controllers.Authentication
         /// <returns></returns>
         [HttpPost("RegisterCandidate")]
         public async Task<ActionResult<RegisterCandidateCommandResult>> RegisterCandidate([FromBody] RegisterCandidateCommand command)
+        {
+            return await this.HandleCommandResult(_mediator.Send(command));
+        }
+
+        /// <summary>
+        /// Register a new Company Admin
+        /// </summary>
+        /// <param name="command"></param>
+        /// <returns></returns>
+        [HttpPost("RegisterCompanyAdmin")]
+        public async Task<ActionResult<RegisterCompanyAdminCommandResult>> RegisterCompanyAdmin([FromBody] RegisterCompanyAdminCommand command)
         {
             return await this.HandleCommandResult(_mediator.Send(command));
         }

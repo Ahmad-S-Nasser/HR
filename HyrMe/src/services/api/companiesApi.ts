@@ -12,11 +12,6 @@ export interface CreateCompanyRequest {
     address: string;
     website: string;
     description: string;
-    // User Information
-    userName: string;
-    userEmail: string;
-    userPassword: string;
-    userPhoneNumber: string;
 }
 
 export interface UpdateCompanyRequest {
@@ -46,10 +41,8 @@ export const companiesApi = {
         formData.append('address', data.address || '');
         formData.append('website', data.website || '');
         formData.append('description', data.description || '');
-        formData.append('userName', data.userName || '');
-        formData.append('userEmail', data.userEmail);
-        formData.append('userPassword', data.userPassword);
-        formData.append('userPhoneNumber', data.userPhoneNumber || '');
+        formData.append('description', data.description || '');
+        // User is authenticated, no need to send user info
         if (data.logoFile) {
             formData.append('logoFile', data.logoFile);
         }

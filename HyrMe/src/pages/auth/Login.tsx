@@ -99,7 +99,15 @@ const Login: React.FC = () => {
 
                 // Admin and HR go to admin dashboard
                 if (roles.includes('Admin') || roles.includes('HR')) {
-                    navigate('/admin');
+                    // Check if HR user has a company linked
+                    // We assume userInfo has companyId. If not, we might need to fetch user info.
+                    // But typically claims have it.
+                    // If no companyId alias for HR, redirect to company creation
+                    if (roles.includes('HR') && !user.companyId && !user.companyName) {
+                        navigate('/create-company-profile');
+                    } else {
+                        navigate('/admin');
+                    }
                     return;
                 }
 
