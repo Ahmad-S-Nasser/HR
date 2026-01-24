@@ -48,7 +48,14 @@ namespace Application.Utilities.Validation
             // Or we can return success if we want to allow other countries without strict validation.
             // "so make it for now and we support future added countries" implies we enforce what we know.
             
-            return new ValidationResult("Phone number country code is not currently supported.");
+            // Generic validation for other countries (E.164 format approx: +[1-9] followed by 7-14 digits)
+            var genericRegex = new Regex(@"^\+[1-9]\d{7,14}$");
+            if (genericRegex.IsMatch(phoneNumber))
+            {
+                return ValidationResult.Success;
+            }
+
+            return new ValidationResult("Phone number country code is not currently supported or format is invalid.");
         }
     }
 }

@@ -8,6 +8,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import { Loader2, Building2 } from 'lucide-react';
 import { authApi } from '@/services/api/authApi';
 import { toast } from 'sonner';
+import { PhoneInput } from '@/components/ui/phone-input';
+import { validatePhoneNumber, COUNTRIES } from '@/lib/phone-utils';
 
 const RegisterCompanyAdmin: React.FC = () => {
     const navigate = useNavigate();
@@ -19,6 +21,7 @@ const RegisterCompanyAdmin: React.FC = () => {
         phoneNumber: '',
         confirmPassword: ''
     });
+    const [phoneError, setPhoneError] = useState('');
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         setFormData({
@@ -34,6 +37,24 @@ const RegisterCompanyAdmin: React.FC = () => {
             toast.error("Passwords do not match");
             return;
         }
+
+        if (phoneError) {
+            toast.error("Please enter a valid phone number");
+            return;
+        }
+
+        // Final validation for phone presence and format
+        if (!formData.phoneNumber) {
+            toast.error("Phone number is required");
+            return;
+        }
+        // Optional: strict check before submit
+        const country = COUNTRIES.find(c => formData.phoneNumber.startsWith(c.dialCode));
+        if (country && !validatePhoneNumber(formData.phoneNumber, country)) {
+            toast.error(`Invalid phone number format for ${country.name}`);
+            return;
+        }
+
 
         setIsLoading(true);
 
@@ -51,12 +72,10 @@ const RegisterCompanyAdmin: React.FC = () => {
                 });
                 navigate('/login');
             } else {
-                // Should not be reached if interceptors/error catching works, but generic fallback
                 toast.error('Registration failed. Please try again.');
             }
         } catch (error: any) {
             console.error('Error registering company admin:', error);
-            // Extract backend error message logic similar to other pages
             let errorMessage = error.message || 'An unexpected error occurred.';
             if (error.response?.data) {
                 const backendError = error.response.data;
@@ -109,14 +128,15 @@ const RegisterCompanyAdmin: React.FC = () => {
                         </div>
                         <div className="space-y-2">
                             <Label htmlFor="phoneNumber">Phone Number</Label>
-                            <Input
-                                id="phoneNumber"
-                                type="tel"
-                                placeholder="+1 234 567 890"
+                            <PhoneInput
                                 value={formData.phoneNumber}
-                                onChange={handleChange}
-                                required
+                                onChange={(value, isValid) => {
+                                    setFormData(prev => ({ ...prev, phoneNumber: value }));
+                                    setPhoneError(isValid ? '' : 'Invalid phone number');
+                                }}
+                                error={!!phoneError}
                             />
+                            {phoneError && <p className="text-xs text-destructive mt-1">{phoneError}</p>}
                         </div>
                         <div className="space-y-2">
                             <Label htmlFor="password">Password</Label>
