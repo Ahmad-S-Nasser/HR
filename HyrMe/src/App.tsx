@@ -90,10 +90,10 @@ const App = () => (
             {/* <Route path="/jobs" element={<JobSearch />} /> Moved to Protected Candidate */}
             {/* <Route path="/job/:id" element={<JobDetails />} /> Moved to Protected Candidate */}
             <Route path="/careers/:id" element={<JobDetails />} /> {/* Public vacancy link */}
-            <Route path="/companies" element={<Companies />} />
-            <Route path="/candidates" element={<PublicCandidates />} />
-            <Route path="/company/:id" element={<ApplicantCompanyProfile />} />
-            <Route path="/candidate/:id" element={<CandidateDetails />} />
+            {/* <Route path="/companies" element={<Companies />} /> Moved to Protected Candidate */}
+            {/* <Route path="/candidates" element={<PublicCandidates />} /> Moved to Protected Candidate */}
+            {/* <Route path="/company/:id" element={<ApplicantCompanyProfile />} /> Moved to Protected Candidate */}
+            {/* <Route path="/candidate/:id" element={<CandidateDetails />} /> Moved to Protected Candidate */}
             <Route path="/help" element={<HelpCenter />} />
             <Route path="/legal" element={<Legal />} />
 
@@ -112,6 +112,10 @@ const App = () => (
               <Route path="/settings" element={<Settings />} />
               <Route path="/jobs" element={<JobSearch />} />
               <Route path="/job/:id" element={<JobDetails />} />
+              <Route path="/companies" element={<Companies />} />
+              <Route path="/company/:id" element={<ApplicantCompanyProfile />} />
+              <Route path="/candidates" element={<PublicCandidates />} />
+              <Route path="/candidate/:id" element={<CandidateDetails />} />
             </Route>
 
             {/* Admin Portal Routes - Protected for Admin and HR */}
