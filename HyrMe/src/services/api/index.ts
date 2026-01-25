@@ -11,3 +11,4 @@ export { notificationsApi } from './notificationsApi';
 export { insightsApi } from './insightsApi';
 export { settingsApi } from './settingsApi';
 export { activityLogsApi } from './activityLogsApi';
+export { bookmarksApi } from './bookmarksApi';
