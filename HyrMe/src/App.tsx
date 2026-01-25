@@ -26,6 +26,7 @@ import HelpCenter from "./pages/HelpCenter";
 import Legal from "./pages/Legal";
 import AdminLayout from "./components/AdminLayout";
 import AdminDashboard from "./pages/admin/AdminDashboard";
+import AdminModuleSelection from "./pages/admin/AdminModuleSelection";
 import AllVacancies from "./pages/admin/AllVacancies";
 import VacancyCreation from "./pages/admin/VacancyCreation";
 import VacancyDetails from "./pages/admin/VacancyDetails";
@@ -122,8 +123,12 @@ const App = () => (
 
             {/* Admin Portal Routes - Protected for Admin and HR */}
             <Route path="/admin" element={<ProtectedRoute allowedRoles={['Admin', 'HR']} />}>
+              {/* Module Selection Landing Page */}
+              <Route index element={<AdminModuleSelection />} />
+
+              {/* Recruitment Module & Shared System Pages */}
               <Route element={<AdminLayout />}>
-                <Route index element={<AdminDashboard />} />
+                <Route path="dashboard" element={<AdminDashboard />} />
                 <Route path="vacancies" element={<AllVacancies />} />
                 <Route path="vacancies/create" element={<VacancyCreation />} />
                 <Route path="vacancies/:id" element={<VacancyDetails />} />

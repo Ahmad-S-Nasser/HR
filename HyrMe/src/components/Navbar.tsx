@@ -73,7 +73,14 @@ const Navbar: React.FC = () => {
           {/* Logo Section */}
           <div
             className="flex items-center gap-2.5 group cursor-pointer"
-            onClick={() => navigate('/')}
+            onClick={() => {
+              if (location.pathname === '/') {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              } else {
+                navigate('/');
+                window.scrollTo(0, 0);
+              }
+            }}
           >
             <div className="p-1.5 rounded-xl bg-primary/10 group-hover:bg-primary/20 transition-colors">
               <img

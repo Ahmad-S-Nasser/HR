@@ -1,16 +1,24 @@
 import React from 'react';
 import { Button } from '@/components/ui/button';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 
 const LandingNavbar = () => {
     const navigate = useNavigate();
+    const location = useLocation();
     const { isAuthenticated, user, logout } = useAuth();
 
     return (
         <nav className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-md border-b">
             <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
-                <div className="flex items-center gap-2 font-bold text-2xl text-primary cursor-pointer" onClick={() => navigate('/')}>
+                <div className="flex items-center gap-2 font-bold text-2xl text-primary cursor-pointer" onClick={() => {
+                    if (location.pathname === '/') {
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                    } else {
+                        navigate('/');
+                        window.scrollTo(0, 0);
+                    }
+                }}>
                     <span className="text-3xl">HireMeAI</span>
                 </div>
 

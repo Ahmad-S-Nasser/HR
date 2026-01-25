@@ -313,7 +313,7 @@ const CandidateCVAnalysis: React.FC = () => {
                                     <div className="flex gap-3 mt-6 pt-6 border-t">
                                         <Button
                                             variant="outline"
-                                            onClick={() => navigate(`/jobs/${analysis.jobId}`)}
+                                            onClick={() => navigate(`/job/${analysis.jobId}`)}
                                         >
                                             <Briefcase className="h-4 w-4 mr-2" />
                                             View Job Details

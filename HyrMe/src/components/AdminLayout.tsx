@@ -22,7 +22,11 @@ import {
   Calendar,
   Settings,
   Building2,
-  LogOut
+  LogOut,
+  Activity,
+  LineChart,
+  CreditCard,
+  Briefcase
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 
@@ -31,16 +35,22 @@ const AdminLayout: React.FC = () => {
   const location = useLocation();
   const { user, logout } = useAuth();
 
-  const sidebarItems = [
+  // Recruitment Module Items
+  const recruitmentItems = [
     {
       title: 'Dashboard',
-      url: '/admin',
+      url: '/admin/dashboard',
       icon: LayoutDashboard
     },
     {
       title: 'All Vacancies',
       url: '/admin/vacancies',
       icon: FileText
+    },
+    {
+      title: 'Candidates',
+      url: '/admin/candidates',
+      icon: Users
     },
     {
       title: 'Assessments',
@@ -51,12 +61,11 @@ const AdminLayout: React.FC = () => {
       title: 'Interviews',
       url: '/admin/interviews',
       icon: Calendar
-    },
-    {
-      title: 'Candidates',
-      url: '/admin/candidates',
-      icon: Users
-    },
+    }
+  ];
+
+  // Shared System Items (Last 6 items as requested)
+  const systematicItems = [
     {
       title: 'Company Management',
       url: '/admin/company-profile',
@@ -70,12 +79,12 @@ const AdminLayout: React.FC = () => {
     {
       title: 'Subscription',
       url: '/admin/subscription',
-      icon: Settings
+      icon: CreditCard
     },
     {
       title: 'Insights',
       url: '/admin/insights',
-      icon: LayoutDashboard
+      icon: LineChart
     },
     {
       title: 'System Settings',
@@ -85,13 +94,13 @@ const AdminLayout: React.FC = () => {
     {
       title: 'Activity Log',
       url: '/admin/activity-log',
-      icon: FileText
+      icon: Activity
     }
   ];
 
   const isActive = (path: string) => {
-    if (path === '/admin') {
-      return location.pathname === '/admin';
+    if (path === '/admin/dashboard') {
+      return location.pathname === '/admin/dashboard';
     }
     return location.pathname.startsWith(path);
   };
@@ -104,60 +113,60 @@ const AdminLayout: React.FC = () => {
   return (
     <SidebarProvider>
       <div className="min-h-screen flex w-full bg-background">
-        <AdminSidebar items={sidebarItems} isActive={isActive} navigate={navigate} />
+        <AdminSidebar
+          recruitmentItems={recruitmentItems}
+          sharedItems={systematicItems}
+          isActive={isActive}
+          navigate={navigate}
+        />
 
-        <div className="flex-1 flex flex-col">
+        <div className="flex-1 flex flex-col min-w-0">
           {/* Top Header */}
-          <header className="h-16 border-b border-border/40 bg-background/80 backdrop-blur-md sticky top-0 z-40 transition-all">
-            <div className="flex items-center justify-between px-6 h-full">
+          <header className="h-16 border-b border-border/40 bg-background/80 backdrop-blur-md sticky top-0 z-40 transition-all px-4 md:px-6">
+            <div className="flex items-center justify-between h-full">
               <div className="flex items-center gap-4">
                 <SidebarTrigger className="hover:bg-accent transition-colors" />
-                <div className="flex items-center gap-3 px-2">
-                  <div className="p-1.5 rounded-lg bg-primary/10">
-                    <img
-                      src="/lovable-upload/00fdb391-732a-47d0-b1aa-cf4f4ec6c384.png"
-                      alt="Hyrme Logo"
-                      className="h-7 w-7 object-contain"
-                    />
+                <div className="flex items-center gap-3">
+                  {/* Breadcrumb / Module Indicator */}
+                  <div className="flex items-center text-sm font-medium text-muted-foreground">
+                    <span className="cursor-pointer hover:text-foreground transition-colors" onClick={() => navigate('/admin')}>Modules</span>
+                    <span className="mx-2 text-muted-foreground/50">/</span>
+                    <span className="flex items-center gap-1.5 text-foreground bg-primary/10 px-2 py-0.5 rounded-md">
+                      <Briefcase className="h-3.5 w-3.5" />
+                      Recruitment
+                    </span>
                   </div>
-                  <span className="font-bold text-lg md:text-xl tracking-tight text-foreground hidden sm:inline-block">
-                    Company Portal
-                  </span>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 md:gap-4">
-                {/* User button removed */}
+              <div className="flex items-center gap-3">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => navigate('/admin')}
+                  className="text-sm font-medium text-muted-foreground hover:text-primary hover:bg-primary/5 hidden md:flex items-center gap-2"
+                >
+                  <LayoutDashboard className="h-4 w-4" />
+                  Switch Module
+                </Button>
 
-                <div className="h-6 w-px bg-border/60 mx-1 hidden md:block" />
+                <div className="h-4 w-px bg-border mx-1 hidden md:block" />
 
-                <div className="flex items-center gap-1.5">
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => navigate('/')}
-                    className="text-sm font-medium text-muted-foreground hover:text-primary hover:bg-primary/5 hidden md:flex items-center gap-2"
-                  >
-                    <LogOut className="h-4 w-4 rotate-180" />
-                    Exit Portal
-                  </Button>
-
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={handleLogout}
-                    className="text-sm font-medium text-muted-foreground hover:text-destructive hover:bg-destructive/5 flex items-center gap-2"
-                  >
-                    <LogOut className="h-4 w-4" />
-                    <span className="hidden sm:inline">Logout</span>
-                  </Button>
-                </div>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleLogout}
+                  className="text-sm font-medium text-muted-foreground hover:text-destructive hover:bg-destructive/5 flex items-center gap-2"
+                >
+                  <LogOut className="h-4 w-4" />
+                  <span className="hidden sm:inline">Logout</span>
+                </Button>
               </div>
             </div>
           </header>
 
           {/* Main Content */}
-          <main className="flex-1">
+          <main className="flex-1 p-6 overflow-auto">
             <Outlet />
           </main>
         </div>
@@ -167,7 +176,12 @@ const AdminLayout: React.FC = () => {
 };
 
 interface AdminSidebarProps {
-  items: Array<{
+  recruitmentItems: Array<{
+    title: string;
+    url: string;
+    icon: React.ComponentType<{ className?: string }>;
+  }>;
+  sharedItems: Array<{
     title: string;
     url: string;
     icon: React.ComponentType<{ className?: string }>;
@@ -176,29 +190,83 @@ interface AdminSidebarProps {
   navigate: (path: string) => void;
 }
 
-const AdminSidebar: React.FC<AdminSidebarProps> = ({ items, isActive, navigate }) => {
+const AdminSidebar: React.FC<AdminSidebarProps> = ({ recruitmentItems, sharedItems, isActive, navigate }) => {
   const { state } = useSidebar();
   const collapsed = state === 'collapsed';
 
   return (
-    <Sidebar className={collapsed ? 'w-14' : 'w-60'} collapsible="icon">
-      <SidebarContent>
+    <Sidebar className={collapsed ? 'w-14' : 'w-64'} collapsible="icon" variant="sidebar">
+      <SidebarContent className="bg-gradient-to-b from-gray-900 to-gray-950 text-white">
+
+        {/* Logo Area */}
+        <div className={`h-16 flex items-center px-4 mb-2 ${collapsed ? 'justify-center' : ''} border-b border-white/10`}>
+          <div className="flex items-center gap-3">
+            <div className="p-1.5 rounded-lg bg-primary/20 shrink-0">
+              <img
+                src="/lovable-upload/00fdb391-732a-47d0-b1aa-cf4f4ec6c384.png"
+                alt="Hyrme Logo"
+                className="h-6 w-6 object-contain"
+              />
+            </div>
+            {!collapsed && (
+              <div className="flex flex-col">
+                <span className="font-bold text-lg tracking-tight leading-none text-white">Hyrme</span>
+                <span className="text-[10px] text-white/50 uppercase tracking-widest font-semibold mt-0.5">Admin Portal</span>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Recruitment Module Section */}
         <SidebarGroup>
-          <SidebarGroupLabel className={collapsed ? 'hidden' : ''}>
-            Navigation
+          <SidebarGroupLabel className={`text-white/40 uppercase tracking-wider text-xs font-semibold px-4 mb-2 ${collapsed ? 'hidden' : 'block'}`}>
+            Recruitment
           </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {items.map((item) => (
+              {recruitmentItems.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton
                     onClick={() => navigate(item.url)}
-                    className={`${isActive(item.url)
-                      ? 'bg-primary text-primary-foreground font-medium'
-                      : 'hover:bg-muted/50'
-                      } transition-colors`}
+                    tooltip={item.title}
+                    className={`w-full justify-start gap-3 h-10 px-3 rounded-md transition-all duration-200 group ${isActive(item.url)
+                        ? 'bg-primary text-white font-medium shadow-[0_0_15px_rgba(var(--primary),0.5)]'
+                        : 'text-gray-400 hover:text-white hover:bg-white/10'
+                      }`}
                   >
-                    <item.icon className="h-4 w-4 mr-2" />
+                    <item.icon className={`h-4 w-4 shrink-0 transition-colors ${isActive(item.url) ? 'text-white' : 'text-gray-400 group-hover:text-white'}`} />
+                    {!collapsed && <span>{item.title}</span>}
+                    {isActive(item.url) && !collapsed && (
+                      <div className="ml-auto w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+                    )}
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+
+        {/* Separator */}
+        <div className="my-2 mx-4 border-t border-white/10" />
+
+        {/* Shared / System Section */}
+        <SidebarGroup>
+          <SidebarGroupLabel className={`text-white/40 uppercase tracking-wider text-xs font-semibold px-4 mb-2 ${collapsed ? 'hidden' : 'block'}`}>
+            Management & Settings
+          </SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {sharedItems.map((item) => (
+                <SidebarMenuItem key={item.title}>
+                  <SidebarMenuButton
+                    onClick={() => navigate(item.url)}
+                    tooltip={item.title}
+                    className={`w-full justify-start gap-3 h-10 px-3 rounded-md transition-all duration-200 group ${isActive(item.url)
+                        ? 'bg-white/10 text-white font-medium'
+                        : 'text-gray-400 hover:text-white hover:bg-white/5'
+                      }`}
+                  >
+                    <item.icon className={`h-4 w-4 shrink-0 ${isActive(item.url) ? 'text-white' : 'text-gray-400 group-hover:text-white'}`} />
                     {!collapsed && <span>{item.title}</span>}
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -206,6 +274,7 @@ const AdminSidebar: React.FC<AdminSidebarProps> = ({ items, isActive, navigate }
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
+
       </SidebarContent>
     </Sidebar>
   );
