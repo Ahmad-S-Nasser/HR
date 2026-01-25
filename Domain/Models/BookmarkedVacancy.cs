@@ -1,6 +1,7 @@
 using System;
 using Domain.Identity;
 using System.ComponentModel.DataAnnotations.Schema;
+using Domain.Models.Contractors;
 
 namespace Domain.Models
 {

@@ -72,6 +72,7 @@ namespace Domain.Common
         InvalidNoExperienceRange,
         ValidationError,
         InvalidAction,
+        Unauthorized,
     }
 
 
