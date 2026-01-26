@@ -15,6 +15,7 @@ namespace Application.Candidates.Queries
         public string JobTitle { get; set; }
         public Guid JobId { get; set; }
         public string JobEmailSubject { get; set; }
+        public string CompanyName { get; set; }
         public int Rating { get; set; }
         public string Match { get; set; }
         public string MatchStatus { get; set; }
@@ -60,6 +61,8 @@ namespace Application.Candidates.Queries
                     .Include(c => c.TopCandidate)
                     .Include(c => c.RankResult)
                         .ThenInclude(rr => rr.Job)
+                            .ThenInclude(j => j.CreatedBy)
+                                .ThenInclude(u => u.Company)
                     .Where(c => c.UserId != null); // Only candidates linked to users
 
                 // Filter by current user
@@ -87,6 +90,9 @@ namespace Application.Candidates.Queries
                         JobId = c.RankResult.JobId ?? Guid.Empty,
                         JobTitle = c.RankResult.Job.Title ?? "Unknown Position",
                         JobEmailSubject = c.RankResult.Job.EmailSubject ?? "",
+                        CompanyName = c.RankResult.Job.CreatedBy != null && c.RankResult.Job.CreatedBy.Company != null 
+                            ? c.RankResult.Job.CreatedBy.Company.Name 
+                            : "Confidential",
                         Rating = c.Rating,
                         Match = c.Match,
                         MatchStatus = GetMatchStatus(c.Match),

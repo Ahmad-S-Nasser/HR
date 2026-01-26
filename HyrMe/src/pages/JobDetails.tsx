@@ -221,14 +221,20 @@ const JobDetails: React.FC = () => {
                   </Button>
                 ) : (
                   <Button
-                    variant="secondary"
+                    variant={job.isBookmarked ? "secondary" : "secondary"}
                     size="lg"
+                    className={job.isBookmarked ? "bg-accent text-accent-foreground hover:bg-accent/90" : ""}
                     onClick={async () => {
                       if (isAuthenticated) {
                         if (id) {
                           try {
-                            await bookmarksApi.createBookmark(id);
-                            toast.success('Job saved to your bookmarks!');
+                            if (job.isBookmarked) {
+                              toast.info('Job is already bookmarked.');
+                            } else {
+                              await bookmarksApi.createBookmark(id);
+                              toast.success('Job saved to your bookmarks!');
+                              setJob({ ...job, isBookmarked: true });
+                            }
                           } catch (error) {
                             console.error('Bookmark error:', error);
                             toast.error('Failed to save bookmark.');
@@ -240,8 +246,8 @@ const JobDetails: React.FC = () => {
                       }
                     }}
                   >
-                    <Bookmark className="w-4 h-4 mr-2" />
-                    Save Job
+                    <Bookmark className={`w-4 h-4 mr-2 ${job.isBookmarked ? "fill-current" : ""}`} />
+                    {job.isBookmarked ? "Saved" : "Save Job"}
                   </Button>
                 )}
 
@@ -281,10 +287,10 @@ const JobDetails: React.FC = () => {
             </div>
           </div>
         </div>
-      </header>
+      </header >
 
       {/* Job Overview */}
-      <section className="max-w-7xl mx-auto px-6 py-8">
+      < section className="max-w-7xl mx-auto px-6 py-8" >
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
           {getTypeName(job.jobType) && (
             <Card className="text-center">
@@ -507,7 +513,7 @@ const JobDetails: React.FC = () => {
             Back to Job Listings
           </Button>
         </div>
-      </section>
+      </section >
     </div >
   );
 };

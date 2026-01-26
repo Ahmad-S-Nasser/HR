@@ -114,6 +114,8 @@ namespace Application.Dashboard.Queries.GetApplicantDashboard
                 // Get Applications
                 var applications = await _context.JobApplications
                     .Include(a => a.Job)
+                        .ThenInclude(j => j.CreatedBy)
+                            .ThenInclude(u => u.Company)
                     .Where(a => a.CandidateId == (candidate != null ? candidate.Id : Guid.Empty) || a.Job.Email == user.Email) // Fallback to email if candidate link missing
                     .ToListAsync();
 
@@ -161,7 +163,7 @@ namespace Application.Dashboard.Queries.GetApplicantDashboard
                         Id = a.Id,
                         JobId = a.JobId,
                         JobTitle = a.Job.Title,
-                        Company = "Hyrme Company", // Job model currently doesn't link to Company
+                        Company = a.Job.CreatedBy?.Company?.Name ?? "Confidential",
                         Status = a.Status.ToString(),
                         AppliedDate = a.AppliedDate,
                         NextStep = a.Status == JobApplicationStatus.Applied ? "Awaiting HR Review" :

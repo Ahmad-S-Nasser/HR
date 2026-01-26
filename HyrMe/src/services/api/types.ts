@@ -70,6 +70,7 @@ export interface JobVM {
     jobType?: JobType;
     location?: string;
     isApplied?: boolean;
+    isBookmarked?: boolean;
 }
 
 // Job List DTO from GetJobsQuery
@@ -702,6 +703,7 @@ export interface MyCandidateAnalysisDto {
     jobTitle: string;
     jobId: string;
     jobEmailSubject: string;
+    companyName?: string;
     rating: number;
     match: string;
     matchStatus: string;

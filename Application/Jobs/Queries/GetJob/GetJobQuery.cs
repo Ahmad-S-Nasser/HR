@@ -42,6 +42,7 @@ namespace Application.Jobs.Queries.GetJob
         public List<string>? Qualifications { get; set; }
         public string? EmailSubject { get; set; }
         public bool IsApplied { get; set; }
+        public bool IsBookmarked { get; set; }
         public string? Location { get; set; }
     }
 
@@ -130,6 +131,13 @@ public class GetJobQueryHandler : IRequestHandler<GetJobQuery, BaseQueryResult<J
                     .AnyAsync(ja => ja.CandidateId == candidate.Id && ja.JobId == request.Id, cancellationToken);
             }
 
+            bool isBookmarked = false;
+            if (user != null)
+            {
+                isBookmarked = await _context.BookmarkedVacancies
+                    .AnyAsync(b => b.UserId == user.Id && b.JobId == request.Id, cancellationToken);
+            }
+
             // Map to JobVM and deserialize JSON fields
             var job = new JobVM
             {
@@ -150,6 +158,7 @@ public class GetJobQueryHandler : IRequestHandler<GetJobQuery, BaseQueryResult<J
                 Qualifications = TryDeserializeJsonArray(dbJob.QualificationsJson),
                 EmailSubject = dbJob.EmailSubject,
                 IsApplied = isApplied,
+                IsBookmarked = isBookmarked,
                 Location = dbJob.Location
             };
 

@@ -61,7 +61,7 @@ const ApplicantDashboard: React.FC = () => {
             .map(item => ({
               id: `analysis-${item.id}`,
               title: item.jobTitle,
-              company: 'Hyrme Company', // Backend doesn't give this in analysis list yet?
+              company: item.companyName || 'Confidential',
               match: item.rating,
               salary: 'Compatible',
               location: 'Remote',
@@ -128,7 +128,7 @@ const ApplicantDashboard: React.FC = () => {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
           <div>
             <h1 className="text-3xl font-bold text-foreground">
-              Welcome back, {user?.name?.split(' ')[0] || 'Applicant'}! 👋
+              {user?.name || 'Applicant'} Dashboard
             </h1>
             <p className="text-muted-foreground mt-1">
               Here's what's happening with your job applications today.
