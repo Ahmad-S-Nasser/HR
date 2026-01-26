@@ -95,6 +95,7 @@ export interface JobListVM {
     location?: string;
     isApplied?: boolean;
     applicationStatus?: string;
+    isBookmarked?: boolean;
 }
 
 // Paginated Query

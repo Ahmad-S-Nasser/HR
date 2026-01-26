@@ -52,6 +52,7 @@ namespace Application.Jobs.Queries.GetJobs
         public string? Location { get; set; }
         public bool IsApplied { get; set; }
         public string? ApplicationStatus { get; set; }
+        public bool IsBookmarked { get; set; }
     }
 
     // Internal DTO for database query
@@ -162,6 +163,16 @@ namespace Application.Jobs.Queries.GetJobs
                         .ToDictionaryAsync(ja => ja.JobId, ja => ja.Status.ToString(), cancellationToken)
                     : new Dictionary<Guid, string>();
 
+                // Get bookmarked jobs for the current user
+                var jobIds = paginatedDbJobs.Items.Select(j => j.Id).ToList();
+                var bookmarkedJobIds = user != null && jobIds.Any()
+                    ? await _context.BookmarkedVacancies
+                        .Where(bv => bv.UserId == user.Id && jobIds.Contains(bv.JobId))
+                        .Select(bv => bv.JobId)
+                        .ToListAsync(cancellationToken)
+                    : new List<Guid>();
+                var bookmarkedJobIdsSet = new HashSet<Guid>(bookmarkedJobIds);
+
                 // Map to JobListVM with JSON deserialization
                 var mappedItems = paginatedDbJobs.Items.Select(dbJob => new JobListVM
                 {
@@ -186,7 +197,8 @@ namespace Application.Jobs.Queries.GetJobs
                     JobType = dbJob.JobType,
                     Location = dbJob.Location,
                     IsApplied = appliedJobs.ContainsKey(dbJob.Id),
-                    ApplicationStatus = appliedJobs.GetValueOrDefault(dbJob.Id)
+                    ApplicationStatus = appliedJobs.GetValueOrDefault(dbJob.Id),
+                    IsBookmarked = bookmarkedJobIdsSet.Contains(dbJob.Id)
                 }).ToList();
 
                 var jobs = new BasePaginatedList<JobListVM>(

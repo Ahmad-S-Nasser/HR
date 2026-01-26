@@ -22,7 +22,7 @@ import {
 import { useNavigate } from 'react-router-dom';
 import ApplicantLayout from '@/layouts/ApplicantLayout';
 import PageHeader from '@/components/PageHeader';
-import { jobsApi, JobListVM, JobStatus } from '@/services/api';
+import { jobsApi, bookmarksApi, JobListVM, JobStatus } from '@/services/api';
 import { toast } from 'sonner';
 
 const JobSearch: React.FC = () => {
@@ -72,6 +72,27 @@ const JobSearch: React.FC = () => {
     } catch (err) {
       console.error('Fallback copy failed:', err);
       toast.error('Failed to copy link');
+    }
+  };
+
+  // Toggle bookmark handler
+  const toggleBookmark = async (e: React.MouseEvent, jobId: string, isBookmarked: boolean) => {
+    e.stopPropagation();
+    try {
+      if (isBookmarked) {
+        await bookmarksApi.deleteBookmark(jobId);
+        toast.success('Removed from favorites');
+      } else {
+        await bookmarksApi.createBookmark(jobId);
+        toast.success('Job saved to favorites!');
+      }
+
+      setJobs(prevJobs => prevJobs.map(job =>
+        job.id === jobId ? { ...job, isBookmarked: !isBookmarked } : job
+      ));
+    } catch (err) {
+      console.error('Bookmark error:', err);
+      toast.error('Failed to update bookmark');
     }
   };
 
@@ -387,12 +408,9 @@ const JobSearch: React.FC = () => {
                             <Button
                               variant="ghost"
                               size="sm"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                toast.success('Job saved to favorites!');
-                              }}
+                              onClick={(e) => toggleBookmark(e, job.id, job.isBookmarked || false)}
                             >
-                              <Heart className="h-4 w-4" />
+                              <Heart className={`h-4 w-4 ${job.isBookmarked ? 'fill-current text-red-500' : ''}`} />
                             </Button>
                             <Button
                               variant="ghost"
