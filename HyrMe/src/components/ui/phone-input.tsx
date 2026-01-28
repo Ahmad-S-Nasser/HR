@@ -21,20 +21,27 @@ export const PhoneInput: React.FC<PhoneInputProps> = ({ value = '', onChange, cl
     const [selectedCountry, setSelectedCountry] = useState<Country>(COUNTRIES[0]);
     const [localNumber, setLocalNumber] = useState('');
 
-    // Initialize from value if present
+    // Initialize from value if present and when it changes
     useEffect(() => {
         if (value) {
             // Try to match existing value to a country
             const country = COUNTRIES.find(c => value.startsWith(c.dialCode));
             if (country) {
-                setSelectedCountry(country);
-                setLocalNumber(value.substring(country.dialCode.length));
-            } else if (!localNumber) {
-                // If value doesn't match a known country but we have a value, just put it in local (fallback)
-                // Or keep default country
+                // Only update if different to avoid cursor jumping or loops
+                if (country.code !== selectedCountry.code) {
+                    setSelectedCountry(country);
+                }
+
+                const newLocal = value.substring(country.dialCode.length);
+                if (newLocal !== localNumber) {
+                    setLocalNumber(newLocal);
+                }
+            } else {
+                // If we have a value but no country match, try to respect it if different
+                // or maybe it's just a raw number without dial code (unlikely given backend format)
             }
         }
-    }, []); // Run once on mount or we might need to be careful with updates
+    }, [value]);
 
     const handleCountryChange = (code: string) => {
         const country = COUNTRIES.find(c => c.code === code);

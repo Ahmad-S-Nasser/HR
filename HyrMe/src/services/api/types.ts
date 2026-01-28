@@ -719,6 +719,21 @@ export interface GetMyAnalysisRequest extends BasePaginatedQuery {
     excludeApplied?: boolean;
 }
 
+// Applications Types
+export interface MyApplicationVM {
+    id: string;
+    jobId: string;
+    jobTitle: string;
+    companyName: string;
+    appliedDate: string;
+    status: string;
+    nextStep?: string;
+    location: string;
+    type: string;
+    salary: string;
+    progress?: number; // UI only property
+}
+
 // Interview Types
 
 export enum InterviewType {

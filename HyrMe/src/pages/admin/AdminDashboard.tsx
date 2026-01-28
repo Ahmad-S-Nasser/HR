@@ -13,7 +13,7 @@ const AdminDashboard: React.FC = () => {
   const navigate = useNavigate();
   const { user, hasRole } = useAuth();
   const { toast } = useToast();
-  const isManagement = hasRole('Admin') || hasRole('HR');
+
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState<any>(null);
 
@@ -104,15 +104,7 @@ const AdminDashboard: React.FC = () => {
                 <Bell className="h-4 w-4 mr-2 text-gray-500" />
                 Notifications
               </Button>
-              {isManagement && (
-                <Button
-                  onClick={() => navigate('/admin/vacancies/create')}
-                  className="bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary shadow-md hover:shadow-lg transition-all"
-                >
-                  <Plus className="h-4 w-4 mr-2" />
-                  Create Vacancy
-                </Button>
-              )}
+
             </div>
           </div>
         </div>

@@ -22,6 +22,9 @@ namespace Application.Applications.Queries.GetMyApplications
         public DateTime AppliedDate { get; set; }
         public string Status { get; set; }
         public string? NextStep { get; set; } // Mocked for now to match UI
+        public string Location { get; set; }
+        public string Type { get; set; }
+        public string Salary { get; set; }
     }
 
     public record GetMyApplicationsQuery : BasePaginatedQuery, IRequest<BaseQueryResult<BasePaginatedList<MyApplicationVM>>>
@@ -65,8 +68,6 @@ namespace Application.Applications.Queries.GetMyApplications
                     .OrderByDescending(ja => ja.AppliedDate);
 
                 var paginatedList = await queryable
-                    .Select(ja => new MyApplicationVM
-                    {
                         Id = ja.Id,
                         JobId = ja.JobId,
                         JobTitle = ja.Job.Title,
@@ -75,7 +76,10 @@ namespace Application.Applications.Queries.GetMyApplications
                             : "Hyrme Company", 
                         AppliedDate = ja.AppliedDate,
                         Status = ja.Status.ToString(),
-                        NextStep = "Awaiting Update"
+                        NextStep = "Awaiting Update",
+                        Location = ja.Job.Location ?? "Remote",
+                        Type = ja.Job.JobType.ToString(),
+                        Salary = ja.Job.Price.HasValue ? $"${ja.Job.Price.Value:N0}" : "Not disclosed"
                     })
                     .ToPaginatedListAsync(request.PageNumber, request.PageSize);
 

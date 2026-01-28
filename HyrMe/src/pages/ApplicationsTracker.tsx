@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -23,6 +23,8 @@ import {
 import { useNavigate } from 'react-router-dom';
 import ApplicantLayout from '@/layouts/ApplicantLayout';
 import PageHeader from '@/components/PageHeader';
+import { applicationsApi } from '@/services/api';
+import { Loader2 } from 'lucide-react';
 
 const ApplicationsTracker: React.FC = () => {
   const navigate = useNavigate();
@@ -30,92 +32,27 @@ const ApplicationsTracker: React.FC = () => {
   const [filterStatus, setFilterStatus] = useState('all');
   const [filterCompany, setFilterCompany] = useState('all');
 
-  const mockApplications = [
-    {
-      id: 1,
-      jobTitle: 'Senior Frontend Developer',
-      company: 'TechCorp Solutions',
-      location: 'Dubai, UAE',
-      status: 'Interview Scheduled',
-      appliedDate: '2025-01-10',
-      lastUpdate: '2025-01-12',
-      stage: 'Technical Interview',
-      nextStep: 'Technical Interview on Jan 15, 2025 at 10:00 AM',
-      salary: 'AED 18,000 - 25,000',
-      type: 'Full-time',
-      progress: 75
-    },
-    {
-      id: 2,
-      jobTitle: 'React Developer',
-      company: 'Innovation Labs',
-      location: 'Remote',
-      status: 'Assessment Pending',
-      appliedDate: '2025-01-08',
-      lastUpdate: '2025-01-09',
-      stage: 'Technical Assessment',
-      nextStep: 'Complete technical assessment by Jan 16, 2025',
-      salary: 'AED 15,000 - 20,000',
-      type: 'Contract',
-      progress: 50
-    },
-    {
-      id: 3,
-      jobTitle: 'UI/UX Developer',
-      company: 'Creative Agency',
-      location: 'Abu Dhabi, UAE',
-      status: 'Under Review',
-      appliedDate: '2025-01-05',
-      lastUpdate: '2025-01-06',
-      stage: 'HR Review',
-      nextStep: 'Awaiting HR feedback',
-      salary: 'AED 12,000 - 18,000',
-      type: 'Full-time',
-      progress: 25
-    },
-    {
-      id: 4,
-      jobTitle: 'Full Stack Developer',
-      company: 'Digital Solutions',
-      location: 'Dubai, UAE',
-      status: 'Offer Received',
-      appliedDate: '2024-12-20',
-      lastUpdate: '2025-01-11',
-      stage: 'Offer Negotiation',
-      nextStep: 'Respond to offer by Jan 18, 2025',
-      salary: 'AED 20,000 - 28,000',
-      type: 'Full-time',
-      progress: 90
-    },
-    {
-      id: 5,
-      jobTitle: 'JavaScript Developer',
-      company: 'Startup Hub',
-      location: 'Sharjah, UAE',
-      status: 'Rejected',
-      appliedDate: '2024-12-28',
-      lastUpdate: '2025-01-03',
-      stage: 'Application Review',
-      nextStep: 'Application not successful',
-      salary: 'AED 10,000 - 15,000',
-      type: 'Full-time',
-      progress: 100
-    },
-    {
-      id: 6,
-      jobTitle: 'Vue.js Developer',
-      company: 'WebTech Co.',
-      location: 'Remote',
-      status: 'Applied',
-      appliedDate: '2025-01-12',
-      lastUpdate: '2025-01-12',
-      stage: 'Application Submitted',
-      nextStep: 'Awaiting initial review',
-      salary: 'AED 14,000 - 19,000',
-      type: 'Part-time',
-      progress: 10
-    }
-  ];
+  const [applications, setApplications] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  // Fetch applications
+  useEffect(() => {
+    const fetchApplications = async () => {
+      try {
+        setLoading(true);
+        const response = await applicationsApi.getMyApplications({ pageSize: 50 });
+        if (response.isSuccess && response.data) {
+          setApplications(response.data.items);
+        }
+      } catch (error) {
+        console.error("Failed to fetch applications", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchApplications();
+  }, []);
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -141,23 +78,23 @@ const ApplicationsTracker: React.FC = () => {
     }
   };
 
-  const filteredApplications = mockApplications.filter(app => {
+  const filteredApplications = applications.filter(app => {
     const matchesSearch = app.jobTitle.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      app.company.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesStatus = filterStatus === 'all' || app.status.toLowerCase().includes(filterStatus);
-    const matchesCompany = filterCompany === 'all' || app.company.toLowerCase().includes(filterCompany);
+      app.companyName.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesStatus = filterStatus === 'all' || app.status.toLowerCase().includes(filterStatus.toLowerCase());
+    const matchesCompany = filterCompany === 'all' || app.companyName.toLowerCase().includes(filterCompany.toLowerCase());
 
     return matchesSearch && matchesStatus && matchesCompany;
   });
 
   const getApplicationsByStatus = (status: string) => {
     if (status === 'active') {
-      return mockApplications.filter(app =>
+      return applications.filter(app =>
         !['Rejected', 'Offer Received'].includes(app.status)
       );
     }
     if (status === 'completed') {
-      return mockApplications.filter(app =>
+      return applications.filter(app =>
         ['Rejected', 'Offer Received'].includes(app.status)
       );
     }
@@ -197,27 +134,27 @@ const ApplicationsTracker: React.FC = () => {
         {/* Stats Overview */}
         <div className="grid grid-cols-2 md:grid-cols-6 gap-4 mb-6">
           <div className="text-center p-4 border rounded-lg">
-            <div className="text-2xl font-bold text-foreground">{mockApplications.length}</div>
+            <div className="text-2xl font-bold text-foreground">{applications.length}</div>
             <div className="text-sm text-muted-foreground">Total</div>
           </div>
           <div className="text-center p-4 border rounded-lg">
-            <div className="text-2xl font-bold text-warning">{mockApplications.filter(app => app.status === 'Applied').length}</div>
+            <div className="text-2xl font-bold text-warning">{applications.filter(app => app.status === 'Applied').length}</div>
             <div className="text-sm text-muted-foreground">Applied</div>
           </div>
           <div className="text-center p-4 border rounded-lg">
-            <div className="text-2xl font-bold text-secondary">{mockApplications.filter(app => app.status === 'Under Review').length}</div>
+            <div className="text-2xl font-bold text-secondary">{applications.filter(app => app.status === 'Under Review').length}</div>
             <div className="text-sm text-muted-foreground">In Review</div>
           </div>
           <div className="text-center p-4 border rounded-lg">
-            <div className="text-2xl font-bold text-primary">{mockApplications.filter(app => app.status === 'Interview Scheduled').length}</div>
+            <div className="text-2xl font-bold text-primary">{applications.filter(app => app.status === 'Interview Scheduled').length}</div>
             <div className="text-sm text-muted-foreground">Interviews</div>
           </div>
           <div className="text-center p-4 border rounded-lg">
-            <div className="text-2xl font-bold text-success">{mockApplications.filter(app => app.status === 'Offer Received').length}</div>
+            <div className="text-2xl font-bold text-success">{applications.filter(app => app.status === 'Offer Received').length}</div>
             <div className="text-sm text-muted-foreground">Offers</div>
           </div>
           <div className="text-center p-4 border rounded-lg">
-            <div className="text-2xl font-bold text-destructive">{mockApplications.filter(app => app.status === 'Rejected').length}</div>
+            <div className="text-2xl font-bold text-destructive">{applications.filter(app => app.status === 'Rejected').length}</div>
             <div className="text-sm text-muted-foreground">Rejected</div>
           </div>
         </div>
@@ -267,7 +204,7 @@ const ApplicationsTracker: React.FC = () => {
 
         <Tabs defaultValue="all" className="space-y-6">
           <TabsList className="grid w-full grid-cols-3">
-            <TabsTrigger value="all">All Applications ({mockApplications.length})</TabsTrigger>
+            <TabsTrigger value="all">All Applications ({applications.length})</TabsTrigger>
             <TabsTrigger value="active">Active ({getApplicationsByStatus('active').length})</TabsTrigger>
             <TabsTrigger value="completed">Completed ({getApplicationsByStatus('completed').length})</TabsTrigger>
           </TabsList>
@@ -315,7 +252,7 @@ const ApplicationsList: React.FC<ApplicationsListProps> = ({ applications, navig
                 <div className="flex items-center gap-4 text-sm text-muted-foreground mb-3">
                   <span className="flex items-center gap-1">
                     <Building2 className="h-4 w-4" />
-                    {app.company}
+                    {app.companyName}
                   </span>
                   <span className="flex items-center gap-1">
                     <MapPin className="h-4 w-4" />
@@ -330,7 +267,7 @@ const ApplicationsList: React.FC<ApplicationsListProps> = ({ applications, navig
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                   <div>
                     <p className="text-sm text-muted-foreground">Current Stage</p>
-                    <p className="font-medium">{app.stage}</p>
+                    <p className="font-medium">{app.status}</p>
                   </div>
                   <div>
                     <p className="text-sm text-muted-foreground">Salary Range</p>
@@ -347,12 +284,12 @@ const ApplicationsList: React.FC<ApplicationsListProps> = ({ applications, navig
                 <div className="mb-4">
                   <div className="flex justify-between items-center mb-1">
                     <span className="text-sm text-muted-foreground">Application Progress</span>
-                    <span className="text-sm font-semibold">{app.progress}%</span>
+                    <span className="text-sm font-semibold">{app.progress || 0}%</span>
                   </div>
                   <div className="w-full bg-muted rounded-full h-2">
                     <div
                       className="bg-primary h-2 rounded-full transition-all"
-                      style={{ width: `${app.progress}%` }}
+                      style={{ width: `${app.progress || 0}%` }}
                     />
                   </div>
                 </div>
@@ -361,7 +298,7 @@ const ApplicationsList: React.FC<ApplicationsListProps> = ({ applications, navig
                   <div className="flex gap-2">
                     <Badge variant="outline">{app.type}</Badge>
                     <span className="text-xs text-muted-foreground">
-                      Last updated: {new Date(app.lastUpdate).toLocaleDateString()}
+                      {/* Last updated removed as it's not in VM yet */}
                     </span>
                   </div>
 
