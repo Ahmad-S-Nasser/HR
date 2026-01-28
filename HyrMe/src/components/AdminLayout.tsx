@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
+
 import {
   SidebarProvider,
   Sidebar,
@@ -34,8 +35,17 @@ const AdminLayout: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { user, logout } = useAuth();
+  const mainContentRef = useRef<HTMLElement>(null);
 
-  // Recruitment Module Items
+  // Scroll to top on route change
+  useEffect(() => {
+    if (mainContentRef.current) {
+      mainContentRef.current.scrollTo(0, 0);
+    }
+  }, [location.pathname]);
+
+  // ... items arrays remain the same ...
+
   const recruitmentItems = [
     {
       title: 'Dashboard',
@@ -64,7 +74,6 @@ const AdminLayout: React.FC = () => {
     }
   ];
 
-  // Shared System Items (Last 6 items as requested)
   const systematicItems = [
     {
       title: 'Company Management',
@@ -123,6 +132,7 @@ const AdminLayout: React.FC = () => {
         <div className="flex-1 flex flex-col min-w-0">
           {/* Top Header */}
           <header className="h-16 border-b border-border/40 bg-background/80 backdrop-blur-md sticky top-0 z-40 transition-all px-4 md:px-6">
+            {/* ... header content ... */}
             <div className="flex items-center justify-between h-full">
               <div className="flex items-center gap-4">
                 <SidebarTrigger className="hover:bg-accent transition-colors" />
@@ -166,7 +176,10 @@ const AdminLayout: React.FC = () => {
           </header>
 
           {/* Main Content */}
-          <main className="flex-1 p-6 overflow-auto">
+          <main
+            ref={mainContentRef}
+            className="flex-1 p-6 overflow-auto scroll-smooth"
+          >
             <Outlet />
           </main>
         </div>
@@ -230,8 +243,8 @@ const AdminSidebar: React.FC<AdminSidebarProps> = ({ recruitmentItems, sharedIte
                     onClick={() => navigate(item.url)}
                     tooltip={item.title}
                     className={`w-full justify-start gap-3 h-10 px-3 rounded-md transition-all duration-200 group ${isActive(item.url)
-                        ? 'bg-primary text-white font-medium shadow-[0_0_15px_rgba(var(--primary),0.5)]'
-                        : 'text-gray-400 hover:text-white hover:bg-white/10'
+                      ? 'bg-primary text-white font-medium shadow-[0_0_15px_rgba(var(--primary),0.5)]'
+                      : 'text-gray-400 hover:text-white hover:bg-white/10'
                       }`}
                   >
                     <item.icon className={`h-4 w-4 shrink-0 transition-colors ${isActive(item.url) ? 'text-white' : 'text-gray-400 group-hover:text-white'}`} />
@@ -262,8 +275,8 @@ const AdminSidebar: React.FC<AdminSidebarProps> = ({ recruitmentItems, sharedIte
                     onClick={() => navigate(item.url)}
                     tooltip={item.title}
                     className={`w-full justify-start gap-3 h-10 px-3 rounded-md transition-all duration-200 group ${isActive(item.url)
-                        ? 'bg-white/10 text-white font-medium'
-                        : 'text-gray-400 hover:text-white hover:bg-white/5'
+                      ? 'bg-white/10 text-white font-medium'
+                      : 'text-gray-400 hover:text-white hover:bg-white/5'
                       }`}
                   >
                     <item.icon className={`h-4 w-4 shrink-0 ${isActive(item.url) ? 'text-white' : 'text-gray-400 group-hover:text-white'}`} />

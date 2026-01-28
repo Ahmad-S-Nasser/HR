@@ -78,21 +78,33 @@ namespace Application.Dashboard.Queries.GetDashboard
     public class GetDashboardQueryHandler : IRequestHandler<GetDashboardQuery, GetDashboardQueryResult>
     {
         private readonly ApplicationDbContext _context;
+        private readonly Application.Services.UserService.IUserService _userService;
 
-        public GetDashboardQueryHandler(ApplicationDbContext context)
+        public GetDashboardQueryHandler(ApplicationDbContext context, Application.Services.UserService.IUserService userService)
         {
             this._context = context;
+            this._userService = userService;
         }
         public async Task<GetDashboardQueryResult> Handle(GetDashboardQuery request, CancellationToken cancellationToken)
         {
             try
             {
-                var chartData = await _context.Candidates
+                var user = await _userService.GetCurrentUserAsync();
+                var companyId = user?.CompanyId;
+
+                // 1. Chart Data (Candidates Match Value)
+                var candidatesQuery = _context.Candidates.AsQueryable();
+                if (companyId.HasValue && companyId != Guid.Empty)
+                {
+                    candidatesQuery = candidatesQuery.Where(c => c.RankResult.Job.CreatedBy.CompanyId == companyId);
+                }
+
+                var chartData = await candidatesQuery
                     .Select(c => new
                     {
                         MatchValue = double.Parse(c.Match.Trim('%'))
                     })
-                    .ToListAsync();
+                    .ToListAsync(cancellationToken);
 
                 var result = new TotalChartVM
                 {
@@ -102,28 +114,50 @@ namespace Application.Dashboard.Queries.GetDashboard
                     Low = chartData.Count(x => x.MatchValue < 50)
                 };
 
-                var totalVacancies = await _context.Job.CountAsync();
-                var activeVacancies = await _context.Job.CountAsync(j => j.Status == JobStatus.Published);
-                var pendingVacancies = await _context.Job.CountAsync(j => j.Status == JobStatus.Pending || j.Status == JobStatus.Created);
+                // 2. Vacancies (Jobs)
+                var jobsQuery = _context.Job.AsQueryable();
+                if (companyId.HasValue && companyId != Guid.Empty)
+                {
+                    jobsQuery = jobsQuery.Where(j => j.CreatedBy.CompanyId == companyId);
+                }
 
-                var totalCandidates = await _context.Candidates.CountAsync();
-                var newCandidatesToday = await _context.Candidates
+                var totalVacancies = await jobsQuery.CountAsync(cancellationToken);
+                var activeVacancies = await jobsQuery.CountAsync(j => j.Status == JobStatus.Published, cancellationToken);
+                var pendingVacancies = await jobsQuery.CountAsync(j => j.Status == JobStatus.Pending || j.Status == JobStatus.Created, cancellationToken);
+
+                // 3. Candidates Counts
+                var totalCandidates = await candidatesQuery.CountAsync(cancellationToken);
+                var newCandidatesToday = await candidatesQuery
                     .Where(c => c.CreatedDate >= DateTime.UtcNow.Date)
-                    .CountAsync();
+                    .CountAsync(cancellationToken);
 
-                var pendingAssessments = await _context.AssessmentCandidates
-                    .CountAsync(a => a.Status == AssessmentCandidateStatus.Assigned || a.Status == AssessmentCandidateStatus.InProgress);
+                // 4. Pending Actions
+                var assessmentCandidatesQuery = _context.AssessmentCandidates.AsQueryable();
+                if (companyId.HasValue && companyId != Guid.Empty)
+                {
+                    assessmentCandidatesQuery = assessmentCandidatesQuery.Where(a => a.Assessment.Job.CreatedBy.CompanyId == companyId);
+                }
 
-                var pendingInterviews = await _context.Interviews
-                    .CountAsync(i => i.Status == InterviewStatus.Scheduled || i.Status == InterviewStatus.InProgress);
+                var pendingAssessments = await assessmentCandidatesQuery
+                    .CountAsync(a => a.Status == AssessmentCandidateStatus.Assigned || a.Status == AssessmentCandidateStatus.InProgress, cancellationToken);
 
-                var dbTopCandidates = await _context.Candidates
+                var interviewsQuery = _context.Interviews.AsQueryable();
+                if (companyId.HasValue && companyId != Guid.Empty)
+                {
+                    interviewsQuery = interviewsQuery.Where(i => i.Job.CreatedBy.CompanyId == companyId);
+                }
+
+                var pendingInterviews = await interviewsQuery
+                    .CountAsync(i => i.Status == InterviewStatus.Scheduled || i.Status == InterviewStatus.InProgress, cancellationToken);
+
+                // 5. Top Candidates
+                var dbTopCandidates = await candidatesQuery
                     .Include(c => c.CandidateCv)
                     .Include(c => c.TopCandidate)
                     .Where(c => c.TopCandidate != null)
                     .OrderByDescending(c => c.Match)
                     .Take(5)
-                    .ToListAsync();
+                    .ToListAsync(cancellationToken);
 
                 var topCandidatesVMs = dbTopCandidates.Select(c => new TopCandidatesVM
                 {
@@ -134,7 +168,14 @@ namespace Application.Dashboard.Queries.GetDashboard
                     Status = "Active"
                 }).ToList();
 
-                var jobTitles = await _context.CandidateCvs
+                // 6. Job Titles Chart (from CVs)
+                var cvsQuery = _context.CandidateCvs.AsQueryable();
+                if (companyId.HasValue && companyId != Guid.Empty)
+                {
+                    cvsQuery = cvsQuery.Where(cv => cv.Candidate.RankResult.Job.CreatedBy.CompanyId == companyId);
+                }
+
+                var jobTitles = await cvsQuery
                     .GroupBy(cv => cv.JobTitle)
                     .Select(g => new JobTitleChartVM
                     {
@@ -144,7 +185,7 @@ namespace Application.Dashboard.Queries.GetDashboard
                             ? 0
                             : Math.Round((g.Count() * 100.0) / totalCandidates, 2)
                     })
-                    .ToListAsync();
+                    .ToListAsync(cancellationToken);
 
                 return new GetDashboardQueryResult
                 {
