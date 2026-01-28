@@ -68,6 +68,8 @@ namespace Application.Applications.Queries.GetMyApplications
                     .OrderByDescending(ja => ja.AppliedDate);
 
                 var paginatedList = await queryable
+                    .Select(ja => new MyApplicationVM 
+                    {
                         Id = ja.Id,
                         JobId = ja.JobId,
                         JobTitle = ja.Job.Title,
