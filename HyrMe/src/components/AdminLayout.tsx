@@ -39,9 +39,12 @@ const AdminLayout: React.FC = () => {
 
   // Scroll to top on route change
   useEffect(() => {
+    // Attempt to scroll the main content area (if it has overflow)
     if (mainContentRef.current) {
       mainContentRef.current.scrollTo(0, 0);
     }
+    // Also scroll the window to be safe (in case layout is not fully fixed-height)
+    window.scrollTo(0, 0);
   }, [location.pathname]);
 
   // ... items arrays remain the same ...
