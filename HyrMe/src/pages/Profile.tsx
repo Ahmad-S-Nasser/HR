@@ -126,6 +126,7 @@ const Profile: React.FC = () => {
     level: 50,
     category: 'Programming'
   });
+  const [customCategory, setCustomCategory] = useState('');
 
   // Certificate Modal State
   const [isCertModalOpen, setIsCertModalOpen] = useState(false);
@@ -666,18 +667,30 @@ const Profile: React.FC = () => {
     }
   };
 
-  // Skill Handlers
   const handleOpenSkillModal = (skill?: CandidateSkillDto) => {
     setSkillErrors({});
+    const predefinedCategories = ['Programming', 'Frontend', 'Backend', 'Database', 'Cloud', 'Tools', 'Soft Skills', 'Others'];
     if (skill) {
       setEditingSkill(skill);
-      setSkillForm({
-        name: skill.name,
-        level: skill.level,
-        category: skill.category
-      });
+      // Check if stored category is a custom one
+      if (skill.category && !predefinedCategories.includes(skill.category)) {
+        setCustomCategory(skill.category);
+        setSkillForm({
+          name: skill.name,
+          level: skill.level,
+          category: 'Others'
+        });
+      } else {
+        setCustomCategory('');
+        setSkillForm({
+          name: skill.name,
+          level: skill.level,
+          category: skill.category
+        });
+      }
     } else {
       setEditingSkill(null);
+      setCustomCategory('');
       setSkillForm({
         name: '',
         level: 50,
@@ -699,10 +712,13 @@ const Profile: React.FC = () => {
       setSkillErrors({});
 
       let result;
+      // Determine actual category to save
+      const categoryToSave = skillForm.category === 'Others' ? customCategory : skillForm.category;
+      const skillDataToSave = { ...skillForm, category: categoryToSave };
       if (editingSkill) {
-        result = await candidatesApi.updateSkill({ ...skillForm, id: editingSkill.id });
+        result = await candidatesApi.updateSkill({ ...skillDataToSave, id: editingSkill.id });
       } else {
-        result = await candidatesApi.addSkill(skillForm);
+        result = await candidatesApi.addSkill(skillDataToSave);
       }
 
       if (result.isSuccess) {
@@ -1305,7 +1321,7 @@ const Profile: React.FC = () => {
 
       {/* Experience Modal */}
       <Dialog open={isExpModalOpen} onOpenChange={setIsExpModalOpen}>
-        <DialogContent className="sm:max-w-[500px]">
+        <DialogContent className="sm:max-w-[600px]">
           <DialogHeader>
             <DialogTitle>{editingExp ? 'Edit Experience' : 'Add Experience'}</DialogTitle>
             <DialogDescription>
@@ -1345,7 +1361,7 @@ const Profile: React.FC = () => {
                       <Button
                         variant={"outline"}
                         className={cn(
-                          "w-full justify-start text-left font-normal px-2 truncate",
+                          "w-full justify-start text-left font-normal px-2",
                           !expForm.startDate && "text-muted-foreground",
                           expErrors.startDate && "border-destructive"
                         )}
@@ -1377,7 +1393,7 @@ const Profile: React.FC = () => {
                       <Button
                         variant={"outline"}
                         className={cn(
-                          "w-full justify-start text-left font-normal px-2 truncate",
+                          "w-full justify-start text-left font-normal px-2",
                           !expForm.endDate && "text-muted-foreground",
                           expErrors.endDate && "border-destructive"
                         )}
@@ -1463,7 +1479,7 @@ const Profile: React.FC = () => {
 
       {/* Education Modal */}
       <Dialog open={isEduModalOpen} onOpenChange={setIsEduModalOpen}>
-        <DialogContent className="sm:max-w-[500px]">
+        <DialogContent className="sm:max-w-[600px]">
           <DialogHeader>
             <DialogTitle>{editingEdu ? 'Edit Education' : 'Add Education'}</DialogTitle>
             <DialogDescription>
@@ -1504,7 +1520,7 @@ const Profile: React.FC = () => {
                       <Button
                         variant={"outline"}
                         className={cn(
-                          "w-full justify-start text-left font-normal px-2 truncate",
+                          "w-full justify-start text-left font-normal px-2",
                           !eduForm.startDate && "text-muted-foreground",
                           eduErrors.startDate && "border-destructive"
                         )}
@@ -1648,6 +1664,19 @@ const Profile: React.FC = () => {
                 </SelectContent>
               </Select>
             </div>
+            {skillForm.category === 'Others' && (
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="customCategory" className="text-right">Specify Category</Label>
+                <Input
+                  id="customCategory"
+                  value={customCategory}
+                  onChange={(e) => setCustomCategory(e.target.value)}
+                  className="col-span-3"
+                  placeholder="Enter custom category"
+                  maxLength={50}
+                />
+              </div>
+            )}
             <div className="grid grid-cols-4 items-center gap-4">
               <Label htmlFor="skillLevel" className="text-right">Level (%)</Label>
               <Input
@@ -1713,7 +1742,7 @@ const Profile: React.FC = () => {
                     <Button
                       variant={"outline"}
                       className={cn(
-                        "w-full justify-start text-left font-normal px-2 truncate",
+                        "w-full justify-start text-left font-normal px-2",
                         !certForm.date && "text-muted-foreground",
                         certErrors.date && "border-destructive"
                       )}

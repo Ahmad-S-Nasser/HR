@@ -33,6 +33,7 @@ const CompanyProfile: React.FC = () => {
 
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [logoPreview, setLogoPreview] = useState<string>('');
+  const [customIndustry, setCustomIndustry] = useState('');
 
   const [subscription] = useState({
     plan: 'Professional',
@@ -67,6 +68,12 @@ const CompanyProfile: React.FC = () => {
         });
         if (data.logoUrl) {
           setLogoPreview(API_BASE_URL_EXPORT + data.logoUrl);
+        }
+        // Check if industry is a custom value (not in predefined list)
+        const predefinedIndustries = ['Technology', 'Healthcare', 'Finance', 'Manufacturing', 'Retail', 'Education', 'Other'];
+        if (data.industry && !predefinedIndustries.includes(data.industry)) {
+          setCustomIndustry(data.industry);
+          setCompanyInfo(prev => ({ ...prev, industry: 'Other' }));
         }
       } else if (result && !result.isSuccess) {
         toast.error(result.errors?.[0] || "Failed to load company profile.");
@@ -132,8 +139,12 @@ const CompanyProfile: React.FC = () => {
         return;
       }
 
+      // Determine the actual industry value to save
+      const industryToSave = companyInfo.industry === 'Other' ? customIndustry : companyInfo.industry;
+
       await companiesApi.updateCompany({
         ...companyInfo,
+        industry: industryToSave,
         logoFile: logoFile || undefined,
         id: targetId
       });
@@ -237,6 +248,18 @@ const CompanyProfile: React.FC = () => {
                 </SelectContent>
               </Select>
             </div>
+
+            {companyInfo.industry === 'Other' && (
+              <div className="space-y-2">
+                <Label htmlFor="custom-industry">Specify Industry <span className="text-destructive">*</span></Label>
+                <Input
+                  id="custom-industry"
+                  placeholder="Enter your industry"
+                  value={customIndustry}
+                  onChange={(e) => setCustomIndustry(e.target.value)}
+                />
+              </div>
+            )}
 
             <div className="space-y-2">
               <Label htmlFor="size">Company Size <span className="text-destructive">*</span></Label>
