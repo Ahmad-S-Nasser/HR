@@ -1361,7 +1361,7 @@ const Profile: React.FC = () => {
                       <Button
                         variant={"outline"}
                         className={cn(
-                          "w-full justify-start text-left font-normal px-2",
+                          "w-auto min-w-fit justify-start text-left font-normal px-2",
                           !expForm.startDate && "text-muted-foreground",
                           expErrors.startDate && "border-destructive"
                         )}
@@ -1393,7 +1393,7 @@ const Profile: React.FC = () => {
                       <Button
                         variant={"outline"}
                         className={cn(
-                          "w-full justify-start text-left font-normal px-2",
+                          "w-auto min-w-fit justify-start text-left font-normal px-2",
                           !expForm.endDate && "text-muted-foreground",
                           expErrors.endDate && "border-destructive"
                         )}
@@ -1520,7 +1520,7 @@ const Profile: React.FC = () => {
                       <Button
                         variant={"outline"}
                         className={cn(
-                          "w-full justify-start text-left font-normal px-2",
+                          "w-auto min-w-fit justify-start text-left font-normal px-2",
                           !eduForm.startDate && "text-muted-foreground",
                           eduErrors.startDate && "border-destructive"
                         )}
@@ -1552,7 +1552,7 @@ const Profile: React.FC = () => {
                       <Button
                         variant={"outline"}
                         className={cn(
-                          "w-full justify-start text-left font-normal px-2",
+                          "w-auto min-w-fit justify-start text-left font-normal px-2",
                           !eduForm.endDate && "text-muted-foreground",
                           eduErrors.endDate && "border-destructive"
                         )}
@@ -1742,7 +1742,7 @@ const Profile: React.FC = () => {
                     <Button
                       variant={"outline"}
                       className={cn(
-                        "w-full justify-start text-left font-normal px-2",
+                        "w-auto min-w-fit justify-start text-left font-normal px-2",
                         !certForm.date && "text-muted-foreground",
                         certErrors.date && "border-destructive"
                       )}
