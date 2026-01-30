@@ -40,6 +40,7 @@ namespace Application.Jobs.Queries.GetJob
         public string? AboutThisJob { get; set; }
         public List<string>? Responsibilities { get; set; }
         public List<string>? Qualifications { get; set; }
+        public JobBenefits? Benefits { get; set; }
         public string? EmailSubject { get; set; }
         public bool IsApplied { get; set; }
         public bool IsBookmarked { get; set; }
@@ -64,6 +65,7 @@ namespace Application.Jobs.Queries.GetJob
         public string? AboutThisJob { get; set; }
         public string? ResponsibilitiesJson { get; set; }
         public string? QualificationsJson { get; set; }
+        public string? BenefitsJson { get; set; }
         public string? EmailSubject { get; set; }
         public string? Location { get; set; }
     }
@@ -103,6 +105,7 @@ public class GetJobQueryHandler : IRequestHandler<GetJobQuery, BaseQueryResult<J
                     AboutThisJob = j.AboutThisJob,
                     ResponsibilitiesJson = j.Responsibilities,
                     QualificationsJson = j.Qualifications,
+                    BenefitsJson = j.Benefits,
                     EmailSubject = j.EmailSubject,
                     Location = j.Location
                 })
@@ -156,6 +159,9 @@ public class GetJobQueryHandler : IRequestHandler<GetJobQuery, BaseQueryResult<J
                 AboutThisJob = dbJob.AboutThisJob,
                 Responsibilities = TryDeserializeJsonArray(dbJob.ResponsibilitiesJson),
                 Qualifications = TryDeserializeJsonArray(dbJob.QualificationsJson),
+                Benefits = !string.IsNullOrEmpty(dbJob.BenefitsJson) 
+                    ? JsonSerializer.Deserialize<JobBenefits>(dbJob.BenefitsJson) 
+                    : null,
                 EmailSubject = dbJob.EmailSubject,
                 IsApplied = isApplied,
                 IsBookmarked = isBookmarked,
@@ -203,4 +209,12 @@ public class GetJobQueryHandler : IRequestHandler<GetJobQuery, BaseQueryResult<J
             return new List<string> { json };
         }
     }
+}
+
+public class JobBenefits
+{
+    public List<string> HealthWellness { get; set; } = new();
+    public List<string> WorkLifeBalance { get; set; } = new();
+    public List<string> ProfessionalGrowth { get; set; } = new();
+    public List<string> Financial { get; set; } = new();
 }

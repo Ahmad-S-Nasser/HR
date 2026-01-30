@@ -434,17 +434,12 @@ const VacancyCreation: React.FC = () => {
 
                   <div>
                     <Label htmlFor="manager">Manager</Label>
-                    <Select value={formData.manager} onValueChange={(value) => handleInputChange('manager', value)}>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select hiring manager" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="Ahmed Hassan">Ahmed Hassan</SelectItem>
-                        <SelectItem value="Sarah Ali">Sarah Ali</SelectItem>
-                        <SelectItem value="Mohamed Nasser">Mohamed Nasser</SelectItem>
-                        <SelectItem value="Fatima Omar">Fatima Omar</SelectItem>
-                      </SelectContent>
-                    </Select>
+                    <Input
+                      id="manager"
+                      placeholder="e.g. John Doe"
+                      value={formData.manager}
+                      onChange={(e) => handleInputChange('manager', e.target.value)}
+                    />
                   </div>
 
                   <div>

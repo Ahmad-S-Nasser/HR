@@ -2,7 +2,10 @@ import React, { useEffect, useState } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { MapPin, DollarSign, Clock, ArrowUpRight, ArrowRight, Users, Briefcase } from 'lucide-react';
+import { MapPin, DollarSign, Clock, ArrowUpRight, ArrowRight, Users, Briefcase, CheckCircle2, Loader2 } from 'lucide-react';
+import { useAuth } from '@/context/AuthContext';
+import { applicationsApi } from '@/services/api';
+import { toast } from 'sonner';
 import { jobsApi } from '@/services/api/jobsApi';
 import { JobListVM } from '@/services/api/types';
 import { useNavigate } from 'react-router-dom';
@@ -34,8 +37,10 @@ const getFreshnessColor = (posted: string) => {
 
 const TopVacancies = () => {
     const navigate = useNavigate();
+    const { isAuthenticated } = useAuth();
     const [jobs, setJobs] = useState<JobListVM[]>([]);
     const [loading, setLoading] = useState(true);
+    const [applyingJobId, setApplyingJobId] = useState<string | null>(null);
 
     useEffect(() => {
         const fetchJobs = async () => {
@@ -52,6 +57,35 @@ const TopVacancies = () => {
         };
         fetchJobs();
     }, []);
+
+    const handleFastApply = async (e: React.MouseEvent, jobId: string) => {
+        e.stopPropagation(); // Prevent card click
+        if (!isAuthenticated) {
+            toast.info("Please login to apply for this job.");
+            navigate('/login');
+            return;
+        }
+
+        try {
+            setApplyingJobId(jobId);
+            const result = await applicationsApi.applyJob({ jobId });
+            if (result.isSuccess) {
+                toast.success('Application submitted successfully!');
+                setJobs(currentJobs =>
+                    currentJobs.map(job =>
+                        job.id === jobId ? { ...job, isApplied: true } : job
+                    )
+                );
+            } else {
+                toast.error(result.errors?.join(', ') || 'Failed to submit application');
+            }
+        } catch (error) {
+            console.error("Apply error:", error);
+            toast.error('An error occurred while applying');
+        } finally {
+            setApplyingJobId(null);
+        }
+    };
 
     if (loading) {
         return <div className="py-24 text-center">Loading trending opportunities...</div>;
@@ -90,13 +124,11 @@ const TopVacancies = () => {
                                             </div>
                                             <div>
                                                 <h3 className="text-xl font-bold group-hover:text-primary transition-colors mb-1">{job.title}</h3>
-                                                {/* Mock company name since VM lacks it, or use Department */}
                                                 <p className="text-muted-foreground font-medium">{job.department || 'Top Company'}</p>
                                             </div>
                                         </div>
                                         <div className="flex flex-col items-end gap-2">
                                             <Badge variant="outline" className="text-xs bg-white/50 backdrop-blur-sm">
-                                                {/* Use enum or type string */}
                                                 {job.jobType ? job.jobType.toString() : 'Full-Time'}
                                             </Badge>
                                         </div>
@@ -121,7 +153,6 @@ const TopVacancies = () => {
                                         </div>
                                         <div className="flex items-center gap-1.5">
                                             <Users className="w-4 h-4 text-muted-foreground" />
-                                            {/* Mock applicants */}
                                             15+ applicants
                                         </div>
                                     </div>
@@ -133,14 +164,30 @@ const TopVacancies = () => {
                                             <span className="mx-1 text-border">|</span>
                                             <span className="text-foreground/70">{job.status}</span>
                                         </div>
-                                        <Button
-                                            size="sm"
-                                            className="rounded-full text-white bg-primary hover:bg-primary/90 group-hover:px-6 transition-all duration-300"
-                                            onClick={() => navigate(`/job/${job.id}`)}
-                                        >
-                                            Apply Now
-                                            <ArrowUpRight className="ml-2 w-4 h-4" />
-                                        </Button>
+                                        {job.isApplied ? (
+                                            <Button
+                                                size="sm"
+                                                variant="secondary"
+                                                className="rounded-full bg-success/20 text-success-foreground hover:bg-success/30 cursor-default"
+                                                onClick={(e) => e.stopPropagation()}
+                                            >
+                                                Applied
+                                                <CheckCircle2 className="ml-2 w-4 h-4" />
+                                            </Button>
+                                        ) : (
+                                            <Button
+                                                size="sm"
+                                                className="rounded-full text-white bg-primary hover:bg-primary/90 group-hover:px-6 transition-all duration-300"
+                                                onClick={(e) => handleFastApply(e, job.id)}
+                                                disabled={applyingJobId === job.id}
+                                            >
+                                                {applyingJobId === job.id ? (
+                                                    <>Applying <Loader2 className="ml-2 w-4 h-4 animate-spin" /></>
+                                                ) : (
+                                                    <>Apply Now <ArrowUpRight className="ml-2 w-4 h-4" /></>
+                                                )}
+                                            </Button>
+                                        )}
                                     </div>
                                 </CardContent>
                             </Card>

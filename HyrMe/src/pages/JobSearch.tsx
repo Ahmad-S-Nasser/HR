@@ -22,7 +22,8 @@ import {
 import { useNavigate } from 'react-router-dom';
 import ApplicantLayout from '@/layouts/ApplicantLayout';
 import PageHeader from '@/components/PageHeader';
-import { jobsApi, bookmarksApi, JobListVM, JobStatus } from '@/services/api';
+import { jobsApi, bookmarksApi, JobListVM, JobStatus, applicationsApi } from '@/services/api';
+import { useAuth } from '@/context/AuthContext';
 import { toast } from 'sonner';
 
 const JobSearch: React.FC = () => {
@@ -40,6 +41,8 @@ const JobSearch: React.FC = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [hasMorePages, setHasMorePages] = useState(false);
   const [sortBy, setSortBy] = useState('newest');
+  const [applyingJobId, setApplyingJobId] = useState<string | null>(null);
+  const { isAuthenticated } = useAuth();
   const pageSize = 50;
 
   // Safe clipboard copy
@@ -54,6 +57,35 @@ const JobSearch: React.FC = () => {
       }
     } else {
       fallbackCopy(text);
+    }
+  };
+
+  const handleFastApply = async (e: React.MouseEvent, jobId: string) => {
+    e.stopPropagation();
+    if (!isAuthenticated) {
+      toast.info("Please login to apply for this job.");
+      navigate('/login');
+      return;
+    }
+
+    try {
+      setApplyingJobId(jobId);
+      const result = await applicationsApi.applyJob({ jobId });
+      if (result.isSuccess) {
+        toast.success('Application submitted successfully!');
+        setJobs(currentJobs =>
+          currentJobs.map(job =>
+            job.id === jobId ? { ...job, isApplied: true, applicationStatus: 'Applied' } : job
+          )
+        );
+      } else {
+        toast.error(result.errors?.join(', ') || 'Failed to submit application');
+      }
+    } catch (error) {
+      console.error("Apply error:", error);
+      toast.error('An error occurred while applying');
+    } finally {
+      setApplyingJobId(null);
     }
   };
 
@@ -505,9 +537,14 @@ const JobSearch: React.FC = () => {
                             ) : (
                               <Button
                                 className="bg-gradient-primary"
-                                onClick={() => navigate(`/job/${job.id}`)}
+                                onClick={(e) => handleFastApply(e, job.id)}
+                                disabled={applyingJobId === job.id}
                               >
-                                Apply Now
+                                {applyingJobId === job.id ? (
+                                  <>Applying <Loader2 className="ml-2 w-4 h-4 animate-spin" /></>
+                                ) : (
+                                  'Apply Now'
+                                )}
                               </Button>
                             )}
                           </div>
