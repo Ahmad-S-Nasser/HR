@@ -50,6 +50,7 @@ namespace Application.Bookmarks.Queries.GetBookmarkedVacancies
         
         // Always true for this list
         public bool IsBookmarked { get; set; } = true;
+        public bool IsApplied { get; set; }
     }
 
     // Reuse helper if possible or duplicate for independence
@@ -88,56 +89,9 @@ namespace Application.Bookmarks.Queries.GetBookmarkedVacancies
                         CompanyLogoUrl = b.Job.CreatedBy.Company.LogoUrl
                     });
 
-                 // Simple manual pagination since we are not using the extension closely due to projection complexity possibly
-                 // Or we can construct DTO directly
+                 // Raw items fetch
+                 var totalCount = await dbBookmarks.CountAsync(cancellationToken);
                  
-                 var projectedQuery = dbBookmarks.Select(b => new BookmarkedJobVM
-                 {
-                    Id = b.Job.Id,
-                    Title = b.Job.Title,
-                    StartExperienceRange = b.Job.StartExperienceRange,
-                    EndExperienceRange = b.Job.EndExperienceRange,
-                    Email = b.Job.Email,
-                    Director = b.Job.Director,
-                    Department = b.Job.Department,
-                    AdditionalInfo = b.Job.AdditionalInfo,
-                    Price = b.Job.Price,
-                    Status = b.Job.Status,
-                    StatusChangedDate = b.Job.StatusChangedDate,
-                    CreatedDate = b.Job.CreatedDate,
-                    CompanyName = b.CompanyName,
-                    CompanyLogoUrl = b.CompanyLogoUrl,
-                    AboutThisJob = b.Job.AboutThisJob,
-                    // Responsibilities = TryDeserializeJsonArray(b.Job.Responsibilities), // Logic needs to be mapped in integration
-                    // Qualifications = TryDeserializeJsonArray(b.Job.Qualifications),
-                    // We will map JSON strings here and deserialize in memory after pagination if necessary, 
-                    // BUT EF Core 8 might not support calling method in projection.
-                    // So we project the strings.
-                    JobType = b.Job.JobType,
-                    Location = b.Job.Location,
-                    BookmarkedDate = b.BookmarkedDate,
-                    IsBookmarked = true
-                 });
-
-                 // Note: Responsibilities and Qualifications are JSON strings. We need to handle them.
-                 // Let's fetch valid fields for pagination locally or stick to simple projection
-                 
-                 var totalCount = await projectedQuery.CountAsync(cancellationToken);
-                 
-                 var items = await projectedQuery
-                    .OrderByDescending(x => x.BookmarkedDate)
-                    .Skip((request.PageNumber - 1) * request.PageSize)
-                    .Take(request.PageSize)
-                    .ToListAsync(cancellationToken);
-
-                 // Post-processing for JSON
-                 // Fetch raw JSONs if needed or assuming we missed them in projection above.
-                 // Wait, I didn't include Raw Json strings in VM. I should have. 
-                 
-                 // Let's fetch IDs then fetch data or include them.
-                 // To do it right, I'll project to an intermediate DTO or just fetch what I can.
-                 
-                 // Better approach: project raw json strings to temp anonymous type then map.
                  var rawItems = await dbBookmarks
                     .OrderByDescending(b => b.BookmarkedDate)
                     .Skip((request.PageNumber - 1) * request.PageSize)
@@ -150,6 +104,23 @@ namespace Application.Bookmarks.Queries.GetBookmarkedVacancies
                         b.BookmarkedDate
                     })
                     .ToListAsync(cancellationToken);
+
+                 // Fetch candidate to check applications
+                 var candidate = await _context.Candidates
+                     .FirstOrDefaultAsync(c => c.UserId == user.Id, cancellationToken);
+
+                 // Get applied job IDs for these bookmarks
+                 var jobIds = rawItems.Select(r => r.Job.Id).ToList();
+                 var appliedJobIds = new HashSet<Guid>();
+                 
+                 if (candidate != null && jobIds.Any())
+                 {
+                     var appliedIds = await _context.JobApplications
+                         .Where(ja => ja.CandidateId == candidate.Id && jobIds.Contains(ja.JobId))
+                         .Select(ja => ja.JobId)
+                         .ToListAsync(cancellationToken);
+                     appliedJobIds = new HashSet<Guid>(appliedIds);
+                 }
 
                  var mappedItems = rawItems.Select(item => new BookmarkedJobVM
                  {
@@ -173,7 +144,8 @@ namespace Application.Bookmarks.Queries.GetBookmarkedVacancies
                     JobType = item.Job.JobType,
                     Location = item.Job.Location,
                     BookmarkedDate = item.BookmarkedDate,
-                    IsBookmarked = true
+                    IsBookmarked = true,
+                    IsApplied = appliedJobIds.Contains(item.Job.Id)
                  }).ToList();
 
                 var result = new BasePaginatedList<BookmarkedJobVM>(

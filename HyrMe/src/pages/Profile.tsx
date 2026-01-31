@@ -295,49 +295,39 @@ const Profile: React.FC = () => {
   const handleExportCV = async () => {
     try {
       setIsExporting(true);
-      const result = await candidatesApi.downloadCv();
+      const blob = await authApi.exportUserData('Pdf');
 
-      if (result.isSuccess && result.data?.cvUrl) {
-        let downloadUrl = result.data.cvUrl;
-        // If the URL is relative (starts with /), prepend the API base URL
-        if (downloadUrl.startsWith('/')) {
-          downloadUrl = `${API_BASE_URL_EXPORT}${downloadUrl}`;
-        }
-        window.open(downloadUrl, '_blank');
+      if (blob) {
+        const url = window.URL.createObjectURL(new Blob([blob]));
+        const link = document.createElement('a');
+        link.href = url;
+        const filename = `${personalInfo.firstName || 'Candidate'}_${personalInfo.lastName || 'Profile'}_CV.pdf`.replace(/\s+/g, '_');
+        link.setAttribute('download', filename);
+        document.body.appendChild(link);
+        link.click();
+
+        // Cleanup
+        link.parentNode?.removeChild(link);
+        window.URL.revokeObjectURL(url);
+
         toast({
-          title: "Success",
-          description: "CV download started.",
-        });
-      } else if (result.errorCode === 'NotFound') {
-        toast({
-          title: "No CV Found",
-          description: "You haven't uploaded a CV yet. Please upload one to export.",
-          variant: "destructive",
+          title: "Profile Exported",
+          description: "Your profile data has been exported to PDF successfully.",
         });
       } else {
         toast({
           title: "Export Failed",
-          description: result.errors?.[0] || "Failed to export CV.",
+          description: "Could not generate export file.",
           variant: "destructive",
         });
       }
-    } catch (error: unknown) {
+    } catch (error) {
       console.error("Export error:", error);
-      const err = error as { response?: { data?: { errorCode?: string; errors?: string[] } } };
-
-      if (err.response?.data?.errorCode === 'NotFound') {
-        toast({
-          title: "No CV Found",
-          description: "You haven't uploaded a CV yet. Please upload one to export.",
-          variant: "destructive",
-        });
-      } else {
-        toast({
-          title: "Error",
-          description: err.response?.data?.errors?.[0] || "Failed to export CV.",
-          variant: "destructive",
-        });
-      }
+      toast({
+        title: "Export Failed",
+        description: "An error occurred while exporting your profile.",
+        variant: "destructive",
+      });
     } finally {
       setIsExporting(false);
     }

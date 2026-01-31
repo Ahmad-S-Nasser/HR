@@ -24,7 +24,9 @@ const ApplicantHome: React.FC = () => {
       <ActionCards />
 
       {/* Gamification Hub */}
-      <GamificationHub />
+      <div className="mt-12">
+        <GamificationHub />
+      </div>
 
       {/* Progress Tracker */}
       <ProgressTracker />
