@@ -51,13 +51,9 @@ namespace Application.Common.User.Commands.ChangePassword
                 var user = await _userService.GetCurrentUserAsync();
                 if (user == null) { return new ChangePasswordCommandResult() { IsSuccess = false, ErrorCode = ErrorCode.UserNotFound }; }
                 
-                var passwordErrors = await _userManager.ValidatePasswordAsync(request.NewPassword);
-                if (passwordErrors.Any())
-                {
-                    return new ChangePasswordCommandResult { ErrorCode = ErrorCode.InvalidPasswordRequirements, Errors = passwordErrors };
-                }
+                // let ChangePasswordAsync handle validation
                 var result = await _userManager.ChangePasswordAsync(user, request.CurrentPassword, request.NewPassword);
-                if (result == IdentityResult.Success)
+                if (result.Succeeded)
                 {
                     user.SecurityStamp = Guid.NewGuid().ToString("D");
                     await _userManager.UpdateSecurityStampAsync(user);

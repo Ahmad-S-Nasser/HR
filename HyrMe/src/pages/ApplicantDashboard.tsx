@@ -19,6 +19,7 @@ import Navbar from '@/components/Navbar';
 import { candidatesApi, applicationsApi, aiApi, bookmarksApi } from '@/services/api';
 import { useAuth } from '@/context/AuthContext';
 import { BookmarkedJobVM } from '@/services/api/bookmarksApi';
+import { useToast } from '@/components/ui/use-toast';
 
 const ApplicantDashboard: React.FC = () => {
   const navigate = useNavigate();
@@ -29,6 +30,51 @@ const ApplicantDashboard: React.FC = () => {
   const [recommendations, setRecommendations] = React.useState<any[]>([]);
   const [recentApplications, setRecentApplications] = React.useState<any[]>([]);
   const [bookmarkedJobs, setBookmarkedJobs] = React.useState<BookmarkedJobVM[]>([]);
+  const { toast } = useToast();
+  const [applyingJobs, setApplyingJobs] = React.useState<Set<string>>(new Set());
+
+  const handleFastApply = async (jobId: string, e: React.MouseEvent) => {
+    e.stopPropagation(); // Prevent card click navigation
+    if (!user) {
+      navigate('/login');
+      return;
+    }
+
+    try {
+      setApplyingJobs(prev => new Set(prev).add(jobId));
+      const result = await applicationsApi.fastApply(jobId);
+
+      if (result.isSuccess) {
+        toast({
+          title: "Application Submitted",
+          description: "You have successfully applied for this position.",
+        });
+        // Update local state to reflect change
+        setBookmarkedJobs(prev => prev.map(job =>
+          job.id === jobId ? { ...job, isApplied: true } : job
+        ));
+      } else {
+        toast({
+          title: "Application Failed",
+          description: result.errors?.[0] || "Failed to apply for this job.",
+          variant: "destructive"
+        });
+      }
+    } catch (error) {
+      console.error("Apply error:", error);
+      toast({
+        title: "Error",
+        description: "An unexpected error occurred.",
+        variant: "destructive"
+      });
+    } finally {
+      setApplyingJobs(prev => {
+        const next = new Set(prev);
+        next.delete(jobId);
+        return next;
+      });
+    }
+  };
 
   React.useEffect(() => {
     const fetchData = async () => {
@@ -291,11 +337,12 @@ const ApplicantDashboard: React.FC = () => {
                           </div>
                           <Button
                             size="sm"
-                            variant="ghost"
-                            className="h-8 text-xs group-hover:bg-primary group-hover:text-primary-foreground"
-                            onClick={() => navigate(`/job/${job.id}`)}
+                            variant={job.isApplied ? "outline" : "ghost"}
+                            disabled={job.isApplied || applyingJobs.has(job.id)}
+                            className={`h-8 text-xs ${!job.isApplied ? 'group-hover:bg-primary group-hover:text-primary-foreground' : 'text-green-600 border-green-200 bg-green-50'}`}
+                            onClick={(e) => handleFastApply(job.id, e)}
                           >
-                            Apply
+                            {applyingJobs.has(job.id) ? 'Applying...' : job.isApplied ? 'Applied' : 'Apply'}
                           </Button>
                         </div>
                         <h4 className="font-semibold text-sm truncate" title={job.title}>{job.title}</h4>

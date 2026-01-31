@@ -15,6 +15,12 @@ export const applicationsApi = {
         return response.data;
     },
 
+    // Fast apply (just JobId)
+    fastApply: async (jobId: string): Promise<CreateApplicationResult> => {
+        const response = await apiClient.post<CreateApplicationResult>('/api/Applications/Apply', { jobId });
+        return response.data;
+    },
+
     // Get current candidate's applications
     getMyApplications: async (params?: BasePaginatedQuery): Promise<BaseQueryResult<BasePaginatedList<MyApplicationVM>>> => {
         const response = await apiClient.get<BaseQueryResult<BasePaginatedList<MyApplicationVM>>>('/api/Applications/MyApplications', { params });

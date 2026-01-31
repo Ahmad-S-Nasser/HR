@@ -298,7 +298,12 @@ const Profile: React.FC = () => {
       const result = await candidatesApi.downloadCv();
 
       if (result.isSuccess && result.data?.cvUrl) {
-        window.open(result.data.cvUrl, '_blank');
+        let downloadUrl = result.data.cvUrl;
+        // If the URL is relative (starts with /), prepend the API base URL
+        if (downloadUrl.startsWith('/')) {
+          downloadUrl = `${API_BASE_URL_EXPORT}${downloadUrl}`;
+        }
+        window.open(downloadUrl, '_blank');
         toast({
           title: "Success",
           description: "CV download started.",
@@ -1506,16 +1511,16 @@ const Profile: React.FC = () => {
               />
               {eduErrors.institution && <p className="col-start-2 col-span-3 text-xs text-destructive">{eduErrors.institution}</p>}
             </div>
-            <div className="grid grid-cols-2 gap-4">
-              <div className="grid grid-cols-2 items-center gap-4">
+            <div className="grid gap-4">
+              <div className="grid grid-cols-4 items-center gap-4">
                 <Label className="text-right">Start Date</Label>
-                <div className="col-span-1 relative">
+                <div className="col-span-3 relative">
                   <Popover>
                     <PopoverTrigger asChild>
                       <Button
                         variant={"outline"}
                         className={cn(
-                          "w-auto min-w-fit justify-start text-left font-normal px-2",
+                          "w-full justify-start text-left font-normal px-2",
                           !eduForm.startDate && "text-muted-foreground",
                           eduErrors.startDate && "border-destructive"
                         )}
@@ -1536,18 +1541,18 @@ const Profile: React.FC = () => {
                       />
                     </PopoverContent>
                   </Popover>
-                  {eduErrors.startDate && <p className="absolute -bottom-5 left-0 text-xs text-destructive truncate max-w-full">{eduErrors.startDate}</p>}
+                  {eduErrors.startDate && <p className="col-start-2 col-span-3 text-xs text-destructive mt-1">{eduErrors.startDate}</p>}
                 </div>
               </div>
-              <div className="grid grid-cols-2 items-center gap-4">
+              <div className="grid grid-cols-4 items-center gap-4">
                 <Label className="text-right">End Date</Label>
-                <div className="col-span-1">
+                <div className="col-span-3 relative">
                   <Popover>
                     <PopoverTrigger asChild>
                       <Button
                         variant={"outline"}
                         className={cn(
-                          "w-auto min-w-fit justify-start text-left font-normal px-2",
+                          "w-full justify-start text-left font-normal px-2",
                           !eduForm.endDate && "text-muted-foreground",
                           eduErrors.endDate && "border-destructive"
                         )}
@@ -1582,7 +1587,7 @@ const Profile: React.FC = () => {
                       />
                     </PopoverContent>
                   </Popover>
-                  {eduErrors.endDate && <p className="absolute -bottom-5 left-0 text-xs text-destructive truncate max-w-full">{eduErrors.endDate}</p>}
+                  {eduErrors.endDate && <p className="col-start-2 col-span-3 text-xs text-destructive mt-1">{eduErrors.endDate}</p>}
                 </div>
               </div>
             </div>
