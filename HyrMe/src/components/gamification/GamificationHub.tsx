@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
-import { candidatesApi } from '@/services/api';
+import { aiApi } from '@/services/api';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
@@ -94,32 +94,30 @@ const GamificationHub: React.FC = () => {
             if (!isAuthenticated) return;
 
             try {
-                const response = await candidatesApi.getCandidateProfile();
-                if (response.isSuccess && response.data) {
-                    const data = response.data;
+                const response = await aiApi.getApplicantDashboard();
+                if (response.isSuccess && response.dashboard) {
+                    const { profile, applications } = response.dashboard;
 
                     // Logic to unlock achievements
                     const newAchievements = achievements.map(ach => {
                         let unlocked = ach.isUnlocked;
 
                         if (ach.id === 'profile_master') {
-                            // Basic + Email + Phone + CV + Experience + Education + Skills
-                            // Using simplified check for example
-                            const hasBasic = !!(data.name && data.title && data.summary && data.location);
-                            unlocked = hasBasic && !!data.email && !!data.phone && !!data.hasCv &&
-                                (data.experience?.length > 0) && (data.education?.length > 0) && (data.skills?.length > 0);
+                            unlocked = profile.completeness >= 100;
                         }
                         if (ach.id === 'skill_collector') {
-                            unlocked = (data.skills?.length || 0) >= 5;
+                            unlocked = (profile.skillsCount || 0) >= 5;
                         }
                         if (ach.id === 'networker') {
-                            unlocked = !!data.email && !!data.phone; // Assuming verified if present in profile for now
+                            // Check if Basic Information is completed in checklist
+                            const basicInfoStep = profile.checklist.find((i: any) => i.label === "Basic Information");
+                            unlocked = !!basicInfoStep?.isCompleted;
                         }
                         if (ach.id === 'go_getter') {
-                            unlocked = data.applicationCount > 0;
+                            unlocked = applications.total > 0;
                         }
                         if (ach.id === 'certified') {
-                            unlocked = (data.certificates?.length || 0) > 0;
+                            unlocked = (profile.certificatesCount || 0) > 0;
                         }
 
                         return { ...ach, isUnlocked: unlocked };

@@ -4,7 +4,7 @@ import { useAuth } from '@/context/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Check, Circle, Loader2 } from 'lucide-react';
-import { candidatesApi } from '@/services/api';
+import { aiApi } from '@/services/api';
 
 interface ProgressStep {
   id: string;
@@ -35,28 +35,19 @@ const ProgressTracker: React.FC = () => {
       }
 
       try {
-        const response = await candidatesApi.getCandidateProfile();
-        if (response.isSuccess && response.data) {
-          const data = response.data;
-          const hasBasicInfo = !!(data.name && data.title && data.summary && data.location);
-          const hasEmail = !!data.email;
-          const hasPhone = !!data.phone;
-          const hasExperience = (data.experience && data.experience.length > 0);
-          const hasEducation = (data.education && data.education.length > 0);
-          const hasSkills = (data.skills && data.skills.length > 0);
-          const hasCv = !!data.hasCv;
-          const hasApplications = (data.applicationCount > 0);
+        const response = await aiApi.getApplicantDashboard();
+        if (response.isSuccess && response.dashboard?.profile?.checklist) {
+          const checklist = response.dashboard.profile.checklist;
 
-          setSteps([
-            { id: 'basic', label: 'Basic Information', completed: hasBasicInfo },
-            { id: 'email', label: 'Email Verified', completed: hasEmail },
-            { id: 'phone', label: 'Phone Verified', completed: hasPhone },
-            { id: 'cv', label: 'CV Uploaded', completed: hasCv },
-            { id: 'experience', label: 'Work Experience', completed: hasExperience },
-            { id: 'education', label: 'Education', completed: hasEducation },
-            { id: 'skills', label: 'Skills', completed: hasSkills },
-            { id: 'application', label: 'First Application', completed: hasApplications },
-          ]);
+          // Map backend checklist to component steps
+          // We use the index as ID since backend doesn't provide stable IDs, or generate one from label
+          const newSteps = checklist.map((item: any, index: number) => ({
+            id: `step-${index}`,
+            label: item.label,
+            completed: item.isCompleted
+          }));
+
+          setSteps(newSteps);
         }
       } catch (error) {
         console.error("Failed to load progress", error);

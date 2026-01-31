@@ -217,8 +217,7 @@ const Profile: React.FC = () => {
       { label: 'CV Uploaded', completed: hasCv },
       { label: 'Work Experience', completed: hasExperience },
       { label: 'Education', completed: hasEducation },
-      { label: 'Skills', completed: hasSkills },
-      { label: 'First Application', completed: hasApplications }
+      { label: 'Skills', completed: hasSkills }
     ];
     setCompletionItems(items);
     const completed = items.filter(i => i.completed).length;
@@ -1347,81 +1346,83 @@ const Profile: React.FC = () => {
               />
               {expErrors.company && <p className="col-start-2 col-span-3 text-xs text-destructive">{expErrors.company}</p>}
             </div>
-            <div className="grid gap-2">
-              <Label>Start Date</Label>
-              <div className="relative">
-                <Popover>
-                  <PopoverTrigger asChild>
-                    <Button
-                      variant={"outline"}
-                      className={cn(
-                        "w-full justify-start text-left font-normal px-2",
-                        !expForm.startDate && "text-muted-foreground",
-                        expErrors.startDate && "border-destructive"
-                      )}
-                    >
-                      <Calendar className="mr-2 h-4 w-4 shrink-0" />
-                      {expForm.startDate ? format(new Date(expForm.startDate), "PPP") : <span>Pick date</span>}
-                    </Button>
-                  </PopoverTrigger>
-                  <PopoverContent className="w-auto p-0" align="start">
-                    <CalendarComponent
-                      mode="single"
-                      selected={expForm.startDate ? new Date(expForm.startDate) : undefined}
-                      onSelect={(date) => {
-                        if (date) setExpForm({ ...expForm, startDate: format(date, "yyyy-MM-dd") });
-                      }}
-                      disabled={(date) => date > new Date() || date < new Date("1900-01-01")}
-                      initialFocus
-                    />
-                  </PopoverContent>
-                </Popover>
-                {expErrors.startDate && <p className="text-xs text-destructive mt-1">{expErrors.startDate}</p>}
+            <div className="grid grid-cols-2 gap-4">
+              <div className="grid gap-2">
+                <Label>Start Date</Label>
+                <div className="relative">
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant={"outline"}
+                        className={cn(
+                          "w-full justify-start text-left font-normal px-2",
+                          !expForm.startDate && "text-muted-foreground",
+                          expErrors.startDate && "border-destructive"
+                        )}
+                      >
+                        <Calendar className="mr-2 h-4 w-4 shrink-0" />
+                        {expForm.startDate ? format(new Date(expForm.startDate), "PPP") : <span>Pick date</span>}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0" align="start">
+                      <CalendarComponent
+                        mode="single"
+                        selected={expForm.startDate ? new Date(expForm.startDate) : undefined}
+                        onSelect={(date) => {
+                          if (date) setExpForm({ ...expForm, startDate: format(date, "yyyy-MM-dd") });
+                        }}
+                        disabled={(date) => date > new Date() || date < new Date("1900-01-01")}
+                        initialFocus
+                      />
+                    </PopoverContent>
+                  </Popover>
+                  {expErrors.startDate && <p className="text-xs text-destructive mt-1">{expErrors.startDate}</p>}
+                </div>
               </div>
-            </div>
-            <div className="grid gap-2">
-              <Label>End Date</Label>
-              <div className="relative">
-                <Popover>
-                  <PopoverTrigger asChild>
-                    <Button
-                      variant={"outline"}
-                      className={cn(
-                        "w-full justify-start text-left font-normal px-2",
-                        !expForm.endDate && "text-muted-foreground",
-                        expErrors.endDate && "border-destructive"
-                      )}
-                    >
-                      <Calendar className="mr-2 h-4 w-4 shrink-0" />
-                      {expForm.endDate ? format(new Date(expForm.endDate), "PPP") : <span>Pick date</span>}
-                    </Button>
-                  </PopoverTrigger>
-                  <PopoverContent className="w-auto p-0" align="start">
-                    <CalendarComponent
-                      mode="single"
-                      selected={expForm.endDate ? new Date(expForm.endDate) : undefined}
-                      onSelect={(date) => {
-                        if (date) {
-                          if (expForm.startDate && date < new Date(expForm.startDate)) {
-                            setExpErrors({ ...expErrors, endDate: "Invalid date range" });
-                            return;
+              <div className="grid gap-2">
+                <Label>End Date</Label>
+                <div className="relative">
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant={"outline"}
+                        className={cn(
+                          "w-full justify-start text-left font-normal px-2",
+                          !expForm.endDate && "text-muted-foreground",
+                          expErrors.endDate && "border-destructive"
+                        )}
+                      >
+                        <Calendar className="mr-2 h-4 w-4 shrink-0" />
+                        {expForm.endDate ? format(new Date(expForm.endDate), "PPP") : <span>Pick date</span>}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0" align="start">
+                      <CalendarComponent
+                        mode="single"
+                        selected={expForm.endDate ? new Date(expForm.endDate) : undefined}
+                        onSelect={(date) => {
+                          if (date) {
+                            if (expForm.startDate && date < new Date(expForm.startDate)) {
+                              setExpErrors({ ...expErrors, endDate: "Invalid date range" });
+                              return;
+                            }
+                            const newErrors = { ...expErrors };
+                            delete newErrors.endDate;
+                            setExpErrors(newErrors);
+                            setExpForm({ ...expForm, endDate: format(date, "yyyy-MM-dd") });
                           }
-                          const newErrors = { ...expErrors };
-                          delete newErrors.endDate;
-                          setExpErrors(newErrors);
-                          setExpForm({ ...expForm, endDate: format(date, "yyyy-MM-dd") });
+                        }}
+                        disabled={(date) =>
+                          date > new Date() ||
+                          date < new Date("1900-01-01") ||
+                          (!!expForm.startDate && date < new Date(expForm.startDate))
                         }
-                      }}
-                      disabled={(date) =>
-                        date > new Date() ||
-                        date < new Date("1900-01-01") ||
-                        (!!expForm.startDate && date < new Date(expForm.startDate))
-                      }
-                      initialFocus
-                    />
-                  </PopoverContent>
-                </Popover>
-                {expErrors.endDate && <p className="text-xs text-destructive mt-1">{expErrors.endDate}</p>}
+                        initialFocus
+                      />
+                    </PopoverContent>
+                  </Popover>
+                  {expErrors.endDate && <p className="text-xs text-destructive mt-1">{expErrors.endDate}</p>}
+                </div>
               </div>
             </div>
             <div className="grid grid-cols-4 items-center gap-4">

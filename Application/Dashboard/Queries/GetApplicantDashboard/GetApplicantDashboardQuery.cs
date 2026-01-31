@@ -38,6 +38,8 @@ namespace Application.Dashboard.Queries.GetApplicantDashboard
         public int Completeness { get; set; }
         public string Name { get; set; }
         public string Title { get; set; }
+        public int SkillsCount { get; set; }
+        public int CertificatesCount { get; set; }
         public List<ProfileChecklistItemVM> Checklist { get; set; } = new List<ProfileChecklistItemVM>();
     }
 
@@ -109,6 +111,8 @@ namespace Application.Dashboard.Queries.GetApplicantDashboard
                 // Get Candidate Info
                 var candidate = await _context.Candidates
                     .Include(c => c.CandidateCv)
+                    .Include(c => c.Skills)
+                    .Include(c => c.Certificates)
                     .FirstOrDefaultAsync(c => c.UserId == userId || c.Email == user.Email);
 
                 // Get Applications
@@ -183,6 +187,8 @@ namespace Application.Dashboard.Queries.GetApplicantDashboard
                             Completeness = completeness,
                             Name = user.Name,
                             Title = candidate?.CandidateCv?.JobTitle ?? "Candidate",
+                            SkillsCount = candidate?.Skills?.Count ?? 0,
+                            CertificatesCount = candidate?.Certificates?.Count ?? 0,
                             Checklist = checklist
                         },
                         Applications = new ApplicationStatsVM
