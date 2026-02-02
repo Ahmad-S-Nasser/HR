@@ -571,7 +571,7 @@ const VacancyCreation: React.FC = () => {
                   <CardTitle className="text-lg">Benefits & Perks</CardTitle>
                   <CardDescription>Detail the rewards and benefits for this position</CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-6">
+                <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div>
                     <Label htmlFor="healthWellness">Health & Wellness</Label>
                     <Textarea

@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Plus, Search, Filter, Eye, Edit, Users, Archive, Clock } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { assessmentsApi, AssessmentListVM, AssessmentStatus, AssessmentType } from '@/services/api';
+import { assessmentsApi, jobsApi, AssessmentListVM, AssessmentStatus, AssessmentType, JobListVM } from '@/services/api';
 import { useEffect } from 'react';
 import { toast } from 'sonner';
 import ExportButton from '@/components/ExportButton';
@@ -14,11 +14,27 @@ import ExportButton from '@/components/ExportButton';
 const AssessmentsList: React.FC = () => {
   const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState('');
-  const [filterVacancy, setFilterVacancy] = useState('all');
+  const [filterVacancy, setFilterVacancy] = useState('all'); // This will now hold JobId
   const [filterType, setFilterType] = useState<string>('all');
   const [filterStatus, setFilterStatus] = useState<string>('all');
   const [assessments, setAssessments] = useState<AssessmentListVM[]>([]);
+  const [jobs, setJobs] = useState<JobListVM[]>([]);
   const [loading, setLoading] = useState(true);
+
+  // Fetch jobs for filter
+  useEffect(() => {
+    const fetchJobs = async () => {
+      try {
+        const result = await jobsApi.getJobs({ pageNumber: 1, pageSize: 100 });
+        if (result.isSuccess && result.data?.items) {
+          setJobs(result.data.items);
+        }
+      } catch (error) {
+        console.error('Error fetching jobs:', error);
+      }
+    };
+    fetchJobs();
+  }, []);
 
   // Fetch assessments from backend
   useEffect(() => {
@@ -30,6 +46,9 @@ const AssessmentsList: React.FC = () => {
           pageSize: 100
         };
 
+        if (filterVacancy !== 'all') {
+          params.jobId = filterVacancy;
+        }
         if (filterType !== 'all') {
           params.type = filterType as AssessmentType;
         }
@@ -55,7 +74,7 @@ const AssessmentsList: React.FC = () => {
     };
 
     fetchAssessments();
-  }, [filterType, filterStatus, searchTerm]);
+  }, [filterVacancy, filterType, filterStatus, searchTerm]);
 
   const getStatusVariant = (status: string) => {
     switch (status) {
@@ -75,15 +94,7 @@ const AssessmentsList: React.FC = () => {
     }
   };
 
-  const filteredAssessments = assessments.filter(assessment => {
-    const matchesSearch = assessment.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      assessment.jobTitle.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesVacancy = filterVacancy === 'all' || assessment.jobTitle.toLowerCase().includes(filterVacancy);
-    const matchesType = filterType === 'all' || assessment.type.toLowerCase() === filterType;
-    const matchesStatus = filterStatus === 'all' || assessment.status.toLowerCase() === filterStatus;
-
-    return matchesSearch && matchesVacancy && matchesType && matchesStatus;
-  });
+  const filteredAssessments = assessments;
 
   const exportData = filteredAssessments.map(a => ({
     Title: a.title,
@@ -96,8 +107,7 @@ const AssessmentsList: React.FC = () => {
     'Candidates Assigned': a.candidatesAssigned
   }));
 
-  // Extract unique jobs for filter
-  const uniqueJobs = Array.from(new Set(assessments.map(a => a.jobTitle).filter(Boolean)));
+
 
   const handleFilterChange = (key: string, value: string) => {
     if (key === 'searchTerm') setSearchTerm(value);
@@ -157,8 +167,8 @@ const AssessmentsList: React.FC = () => {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Jobs</SelectItem>
-                {uniqueJobs.map(job => (
-                  <SelectItem key={job} value={job}>{job}</SelectItem>
+                {jobs.map(job => (
+                  <SelectItem key={job.id} value={job.id}>{job.title}</SelectItem>
                 ))}
               </SelectContent>
             </Select>

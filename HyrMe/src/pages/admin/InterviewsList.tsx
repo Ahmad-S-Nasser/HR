@@ -44,7 +44,8 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { interviewsApi } from '@/services/api/interviewsApi';
-import { InterviewListVM, InterviewStatus, InterviewRound } from '@/services/api/types';
+import { jobsApi } from '@/services/api/jobsApi';
+import { InterviewListVM, InterviewStatus, InterviewRound, JobListVM } from '@/services/api/types';
 import { format } from 'date-fns';
 import { useToast } from '@/hooks/use-toast';
 import ExportButton from '@/components/ExportButton';
@@ -53,16 +54,32 @@ const InterviewsList: React.FC = () => {
     const navigate = useNavigate();
     const { toast } = useToast();
     const [interviews, setInterviews] = useState<InterviewListVM[]>([]);
+    const [jobs, setJobs] = useState<JobListVM[]>([]);
     const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState('');
     const [statusFilter, setStatusFilter] = useState<string>('all');
     const [roundFilter, setRoundFilter] = useState<string>('all');
+    const [jobFilter, setJobFilter] = useState<string>('all');
     const [pageNumber, setPageNumber] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
 
     useEffect(() => {
+        const fetchJobs = async () => {
+            try {
+                const result = await jobsApi.getJobs({ pageNumber: 1, pageSize: 100 });
+                if (result.isSuccess && result.data?.items) {
+                    setJobs(result.data.items);
+                }
+            } catch (error) {
+                console.error("Error fetching jobs:", error);
+            }
+        };
+        fetchJobs();
+    }, []);
+
+    useEffect(() => {
         fetchInterviews();
-    }, [statusFilter, roundFilter, pageNumber]);
+    }, [statusFilter, roundFilter, jobFilter, pageNumber]);
 
     const fetchInterviews = async () => {
         try {
@@ -74,6 +91,7 @@ const InterviewsList: React.FC = () => {
 
             if (statusFilter !== 'all') request.status = statusFilter;
             if (roundFilter !== 'all') request.round = roundFilter;
+            if (jobFilter !== 'all') request.jobId = jobFilter;
 
             const result = await interviewsApi.getInterviews(request);
             if (result.isSuccess && result.data?.items) {
@@ -159,23 +177,10 @@ const InterviewsList: React.FC = () => {
         }
     };
 
-    const filteredInterviews = interviews.filter(interview =>
-        interview.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        interview.candidateName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        interview.jobTitle.toLowerCase().includes(searchTerm.toLowerCase())
-    );
+    const filteredInterviews = interviews;
 
     // Extract unique jobs for filter
-    const uniqueJobs = Array.from(new Set(interviews.map(i => i.jobTitle).filter(Boolean)));
-    const handleFilterChange = (key: string, value: string) => {
-        if (key === 'searchTerm') setSearchTerm(value);
-        else if (key === 'jobId') {
-            // Logic to filter by job can be added here if backend supports it or via local filter override
-            // For now let's just keep the UI structure
-        }
-        else if (key === 'type') setRoundFilter(value); // Mapping UI filter to state
-        else if (key === 'status') setStatusFilter(value);
-    };
+
 
     return (
         <div className="min-h-screen bg-gray-50/50">
@@ -220,15 +225,15 @@ const InterviewsList: React.FC = () => {
                                 className="pl-10 bg-gray-50 border-gray-200 focus:bg-white transition-colors"
                             />
                         </div>
-                        <Select onValueChange={(val) => { /* Implement job filter if needed */ }}>
+                        <Select value={jobFilter} onValueChange={setJobFilter}>
                             <SelectTrigger className="bg-gray-50 border-gray-200">
                                 <Clock className="h-4 w-4 mr-2 text-muted-foreground" />
                                 <SelectValue placeholder="Filter by Job" />
                             </SelectTrigger>
                             <SelectContent>
                                 <SelectItem value="all">All Jobs</SelectItem>
-                                {uniqueJobs.map(job => (
-                                    <SelectItem key={job} value={job}>{job}</SelectItem>
+                                {jobs.map(job => (
+                                    <SelectItem key={job.id} value={job.id}>{job.title}</SelectItem>
                                 ))}
                             </SelectContent>
                         </Select>
