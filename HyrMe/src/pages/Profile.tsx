@@ -422,7 +422,7 @@ const Profile: React.FC = () => {
     if (level >= 85) return 'bg-success';
     if (level >= 70) return 'bg-primary';
     if (level >= 50) return 'bg-warning';
-    return 'bg-muted';
+    return 'bg-destructive';
   };
 
   // Experience Handlers

@@ -101,6 +101,9 @@ const ApplicationsTracker: React.FC = () => {
     return filteredApplications;
   };
 
+  // Get unique companies from applications
+  const uniqueCompanies = Array.from(new Set(applications.map(app => app.companyName))).sort();
+
   return (
     <ApplicantLayout>
       <title>My Applications | Hyrme Job Portal</title>
@@ -193,10 +196,11 @@ const ApplicationsTracker: React.FC = () => {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All Companies</SelectItem>
-              <SelectItem value="techcorp">TechCorp Solutions</SelectItem>
-              <SelectItem value="innovation">Innovation Labs</SelectItem>
-              <SelectItem value="creative">Creative Agency</SelectItem>
-              <SelectItem value="digital">Digital Solutions</SelectItem>
+              {uniqueCompanies.map((company) => (
+                <SelectItem key={company} value={company}>
+                  {company}
+                </SelectItem>
+              ))}
             </SelectContent>
           </Select>
         </div>
