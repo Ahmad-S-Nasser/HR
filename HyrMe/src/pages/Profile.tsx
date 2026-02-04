@@ -383,7 +383,8 @@ const Profile: React.FC = () => {
         title: personalInfo.title,
         summary: personalInfo.summary,
         location: personalInfo.location,
-        phone: personalInfo.phone
+        phone: personalInfo.phone,
+        email: personalInfo.email
       };
 
       const result = await candidatesApi.updateProfile(updateData);
