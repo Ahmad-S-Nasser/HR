@@ -59,6 +59,7 @@ import {
 } from '@/lib/validation/candidateValidation';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/components/ui/use-toast';
+import LocationPicker from '@/components/LocationPicker';
 
 const Profile: React.FC = () => {
   const navigate = useNavigate();
@@ -1078,10 +1079,11 @@ const Profile: React.FC = () => {
                     </div>
                     <div>
                       <Label htmlFor="location">Location</Label>
-                      <Input
-                        id="location"
+                      <LocationPicker
                         value={personalInfo.location}
-                        onChange={(e) => handlePersonalInfoChange('location', e.target.value)}
+                        onChange={(val) => handlePersonalInfoChange('location', val)}
+                        placeholder="Select your location"
+                        showRemoteOption={false}
                       />
                     </div>
                     <div>
@@ -1428,14 +1430,14 @@ const Profile: React.FC = () => {
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
               <Label htmlFor="location" className="text-right">Location</Label>
-              <Input
-                id="location"
-                value={expForm.location}
-                onChange={(e) => setExpForm({ ...expForm, location: e.target.value })}
-                className="col-span-3"
-                placeholder="e.g. Dubai, UAE"
-                maxLength={100}
-              />
+              <div className="col-span-3">
+                <LocationPicker
+                  value={expForm.location}
+                  onChange={(val) => setExpForm({ ...expForm, location: val })}
+                  placeholder="e.g. Dubai, UAE"
+                  showRemoteOption={true}
+                />
+              </div>
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
               <Label htmlFor="description" className="text-right">Description</Label>
@@ -1585,13 +1587,14 @@ const Profile: React.FC = () => {
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
               <Label htmlFor="eduLocation" className="text-right">Location</Label>
-              <Input
-                id="eduLocation"
-                value={eduForm.location}
-                onChange={(e) => setEduForm({ ...eduForm, location: e.target.value })}
-                className="col-span-3"
-                placeholder="e.g. Dubai, UAE"
-              />
+              <div className="col-span-3">
+                <LocationPicker
+                  value={eduForm.location}
+                  onChange={(val) => setEduForm({ ...eduForm, location: val })}
+                  placeholder="e.g. Dubai, UAE"
+                  showRemoteOption={false}
+                />
+              </div>
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
               <Label htmlFor="gpa" className="text-right">GPA</Label>

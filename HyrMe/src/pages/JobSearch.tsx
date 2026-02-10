@@ -17,14 +17,27 @@ import {
   Share2,
   Eye,
   Loader2,
-  AlertCircle
+  AlertCircle,
+  ChevronLeft,
+  ChevronRight,
+  MoreHorizontal
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import ApplicantLayout from '@/layouts/ApplicantLayout';
 import PageHeader from '@/components/PageHeader';
 import { jobsApi, bookmarksApi, JobListVM, JobStatus, applicationsApi } from '@/services/api';
+import {
+  Pagination,
+  PaginationContent,
+  PaginationEllipsis,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from "@/components/ui/pagination";
 import { useAuth } from '@/context/AuthContext';
 import { toast } from 'sonner';
+import LocationPicker from '@/components/LocationPicker';
 
 const JobSearch: React.FC = () => {
   const navigate = useNavigate();
@@ -43,7 +56,7 @@ const JobSearch: React.FC = () => {
   const [sortBy, setSortBy] = useState('newest');
   const [applyingJobId, setApplyingJobId] = useState<string | null>(null);
   const { isAuthenticated } = useAuth();
-  const pageSize = 50;
+  const pageSize = 10;
 
   // Safe clipboard copy
   const copyToClipboard = async (text: string) => {
@@ -169,7 +182,7 @@ const JobSearch: React.FC = () => {
         else if (sortBy === 'salary-low') sorts.push({ propertyName: 'Price', direction: 1 });
 
         const result = await jobsApi.getJobs({
-          pageNumber: 1,
+          pageNumber: currentPage,
           pageSize: pageSize,
           searchTerm: undefined, // Clear generic search term to rely on filters
           publishedOnly: true,
@@ -196,71 +209,13 @@ const JobSearch: React.FC = () => {
     };
 
     fetchJobs();
-  }, [searchTerm, filterLocation, filterDepartment, filterType, filterExperience, sortBy]);
+  }, [searchTerm, filterLocation, filterDepartment, filterType, filterExperience, sortBy, currentPage]);
 
-  // Load more jobs
-  const loadMoreJobs = async () => {
-    if (isLoadingMore || !hasMorePages) return;
-
-    try {
-      setIsLoadingMore(true);
-      const nextPage = currentPage + 1;
-
-      const filters = [];
-      if (filterLocation !== 'all') {
-        filters.push({ propertyName: 'Location', values: [filterLocation], type: 4, operator: 2 });
-      }
-      if (filterDepartment !== 'all') {
-        filters.push({ propertyName: 'Department', values: [filterDepartment], type: 4, operator: 2 });
-      }
-      if (filterType !== 'all') {
-        const typeValues: Record<string, string> = { 'full-time': '1', 'part-time': '2', 'contract': '3', 'internship': '4', 'freelance': '5' };
-        filters.push({ propertyName: 'JobType', values: [typeValues[filterType]], type: 1, operator: 2 });
-      }
-      if (filterExperience !== 'all') {
-        if (filterExperience === 'entry') {
-          filters.push({ propertyName: 'StartExperienceRange', values: ['2'], type: 6, operator: 2 });
-        } else if (filterExperience === 'mid') {
-          filters.push({ propertyName: 'StartExperienceRange', values: ['3', '5'], type: 3, operator: 1 });
-        } else if (filterExperience === 'senior') {
-          filters.push({ propertyName: 'StartExperienceRange', values: ['5'], type: 7, operator: 2 });
-        }
-      }
-
-      // ADDED: Filter by Title Contains if searchTerm is present
-      if (searchTerm) {
-        filters.push({ propertyName: 'Title', values: [searchTerm], type: 4, operator: 2 });
-      }
-
-      const sorts = [];
-      if (sortBy === 'newest') sorts.push({ propertyName: 'CreatedDate', direction: 2 });
-      else if (sortBy === 'oldest') sorts.push({ propertyName: 'CreatedDate', direction: 1 });
-      else if (sortBy === 'salary-high') sorts.push({ propertyName: 'Price', direction: 2 });
-      else if (sortBy === 'salary-low') sorts.push({ propertyName: 'Price', direction: 1 });
-
-      const result = await jobsApi.getJobs({
-        pageNumber: nextPage,
-        pageSize: pageSize,
-        searchTerm: undefined, // Clear generic search term to rely on filters
-        publishedOnly: true,
-        excludeApplied: false,
-        filters: filters.length > 0 ? filters : undefined,
-        sorts: sorts.length > 0 ? sorts : undefined,
-      });
-
-      if (result.isSuccess && result.data) {
-        setJobs(prevJobs => [...prevJobs, ...result.data!.items]);
-        setCurrentPage(nextPage);
-        setHasMorePages(result.data.hasNextPage);
-      } else {
-        toast.error('Failed to load more jobs');
-      }
-    } catch (err) {
-      console.error('Failed to load more jobs:', err);
-      toast.error('Failed to load more jobs');
-    } finally {
-      setIsLoadingMore(false);
-    }
+  // Handle page change
+  const handlePageChange = (page: number) => {
+    if (page < 1 || page > Math.ceil(totalJobs / pageSize)) return;
+    setCurrentPage(page);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const getTypeColor = (type: any) => {
@@ -322,19 +277,13 @@ const JobSearch: React.FC = () => {
 
           {/* Filters */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <Select value={filterLocation} onValueChange={setFilterLocation}>
-              <SelectTrigger>
-                <MapPin className="h-4 w-4 mr-2" />
-                <SelectValue placeholder="Location" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Locations</SelectItem>
-                <SelectItem value="dubai">Dubai</SelectItem>
-                <SelectItem value="abu dhabi">Abu Dhabi</SelectItem>
-                <SelectItem value="sharjah">Sharjah</SelectItem>
-                <SelectItem value="remote">Remote</SelectItem>
-              </SelectContent>
-            </Select>
+            <LocationPicker
+              value={filterLocation}
+              onChange={setFilterLocation}
+              placeholder="Location"
+              showAllOption={true}
+              showRemoteOption={true}
+            />
 
             <Select value={filterDepartment} onValueChange={setFilterDepartment}>
               <SelectTrigger>
@@ -579,24 +528,72 @@ const JobSearch: React.FC = () => {
               </div>
             )}
 
-            {/* Load More */}
-            {jobs.length > 0 && hasMorePages && (
-              <div className="text-center mt-12">
-                <Button
-                  variant="outline"
-                  size="lg"
-                  onClick={loadMoreJobs}
-                  disabled={isLoadingMore}
-                >
-                  {isLoadingMore ? (
-                    <>
-                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                      Loading...
-                    </>
-                  ) : (
-                    'Load More Jobs'
-                  )}
-                </Button>
+            {/* Pagination */}
+            {totalJobs > pageSize && (
+              <div className="mt-12">
+                <Pagination>
+                  <PaginationContent>
+                    <PaginationItem>
+                      <PaginationPrevious
+                        href="#"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          handlePageChange(currentPage - 1);
+                        }}
+                        aria-disabled={currentPage === 1}
+                        className={currentPage === 1 ? "pointer-events-none opacity-50" : ""}
+                      />
+                    </PaginationItem>
+
+                    {Array.from({ length: Math.ceil(totalJobs / pageSize) }, (_, i) => i + 1)
+                      .filter(page => {
+                        // Logic to show limited page numbers
+                        const totalPages = Math.ceil(totalJobs / pageSize);
+                        if (totalPages <= 7) return true;
+                        if (page === 1 || page === totalPages) return true;
+                        if (page >= currentPage - 1 && page <= currentPage + 1) return true;
+                        return false;
+                      })
+                      .map((page, index, array) => {
+                        const prevPage = array[index - 1];
+                        const showEllipsis = prevPage && page - prevPage > 1;
+
+                        return (
+                          <React.Fragment key={page}>
+                            {showEllipsis && (
+                              <PaginationItem>
+                                <PaginationEllipsis />
+                              </PaginationItem>
+                            )}
+                            <PaginationItem>
+                              <PaginationLink
+                                href="#"
+                                onClick={(e) => {
+                                  e.preventDefault();
+                                  handlePageChange(page);
+                                }}
+                                isActive={currentPage === page}
+                              >
+                                {page}
+                              </PaginationLink>
+                            </PaginationItem>
+                          </React.Fragment>
+                        );
+                      })}
+
+                    <PaginationItem>
+                      <PaginationNext
+                        href="#"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          handlePageChange(currentPage + 1);
+                        }}
+                        aria-disabled={!hasMorePages}
+                        className={!hasMorePages ? "pointer-events-none opacity-50" : ""}
+                      />
+                    </PaginationItem>
+                  </PaginationContent>
+                </Pagination>
               </div>
             )}
           </>

@@ -21,7 +21,7 @@ export const jobsApi = {
     getJobs: async (params?: GetJobsRequest): Promise<BaseQueryResult<BasePaginatedList<JobListVM>>> => {
         const response = await apiClient.post<BaseQueryResult<BasePaginatedList<JobListVM>>>('/api/Jobs/GetJobs', params || {
             pageNumber: 1,
-            pageSize: 100,
+            pageSize: 10,
         });
         return response.data;
     },
