@@ -48,7 +48,6 @@ const JobSearch: React.FC = () => {
   const [filterExperience, setFilterExperience] = useState('all');
   const [jobs, setJobs] = useState<JobListVM[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [totalJobs, setTotalJobs] = useState(0);
   const [currentPage, setCurrentPage] = useState(1);
@@ -141,13 +140,17 @@ const JobSearch: React.FC = () => {
     }
   };
 
+  // Reset to page 1 when filters or search change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm, filterLocation, filterDepartment, filterType, filterExperience, sortBy]);
+
   // Fetch jobs from backend
   useEffect(() => {
     const fetchJobs = async () => {
       try {
         setIsLoading(true);
         setError(null);
-        setCurrentPage(1);
 
         const filters = [];
         if (filterLocation !== 'all') {
@@ -170,7 +173,6 @@ const JobSearch: React.FC = () => {
           }
         }
 
-        // ADDED: Filter by Title Contains if searchTerm is present
         if (searchTerm) {
           filters.push({ propertyName: 'Title', values: [searchTerm], type: 4, operator: 2 });
         }
@@ -184,7 +186,6 @@ const JobSearch: React.FC = () => {
         const result = await jobsApi.getJobs({
           pageNumber: currentPage,
           pageSize: pageSize,
-          searchTerm: undefined, // Clear generic search term to rely on filters
           publishedOnly: true,
           excludeApplied: false,
           filters: filters.length > 0 ? filters : undefined,
@@ -209,7 +210,7 @@ const JobSearch: React.FC = () => {
     };
 
     fetchJobs();
-  }, [searchTerm, filterLocation, filterDepartment, filterType, filterExperience, sortBy, currentPage]);
+  }, [currentPage, searchTerm, filterLocation, filterDepartment, filterType, filterExperience, sortBy]);
 
   // Handle page change
   const handlePageChange = (page: number) => {

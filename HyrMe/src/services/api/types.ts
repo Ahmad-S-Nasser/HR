@@ -192,6 +192,7 @@ export interface CreateJobRequest {
     qualifications?: string[];
     benefits?: JobBenefits;
     jobType?: JobType;
+    location?: string;
 }
 
 export interface UpdateJobRequest {
@@ -210,6 +211,7 @@ export interface UpdateJobRequest {
     qualifications?: string[];
     benefits?: JobBenefits;
     jobType?: JobType;
+    location?: string;
     isActive?: boolean;
 }
 

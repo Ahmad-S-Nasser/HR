@@ -9,6 +9,7 @@ import { Sparkles, RefreshCw, Save, Eye, Send, Loader2 } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { jobsApi, CreateJobRequest, UpdateJobRequest, JobStatus } from '@/services/api';
 import { toast } from 'sonner';
+import LocationPicker from '@/components/LocationPicker';
 
 const VacancyCreation: React.FC = () => {
   const navigate = useNavigate();
@@ -23,7 +24,8 @@ const VacancyCreation: React.FC = () => {
     department: '',
     manager: '',
     additionalNotes: '',
-    EmailSubject: ''
+    EmailSubject: '',
+    location: ''
   });
 
   const [generatedContent, setGeneratedContent] = useState({
@@ -59,7 +61,8 @@ const VacancyCreation: React.FC = () => {
             department: job.department || '',
             manager: job.director || '',
             additionalNotes: job.additionalInfo || '',
-            EmailSubject: job.emailSubject || ''
+            EmailSubject: job.emailSubject || '',
+            location: job.location || ''
           });
 
           setEditableContent({
@@ -141,7 +144,8 @@ const VacancyCreation: React.FC = () => {
         });
 
         // Convert arrays to editable text
-        setEditableContent({
+        setEditableContent(prev => ({
+          ...prev,
           aboutThisJob: generated["About this Job"] || '',
           responsibilities: generated.Responsibilities?.join('\n• ')
             ? '• ' + generated.Responsibilities.join('\n• ')
@@ -149,7 +153,7 @@ const VacancyCreation: React.FC = () => {
           qualifications: generated.Qualifications?.join('\n• ')
             ? '• ' + generated.Qualifications.join('\n• ')
             : ''
-        });
+        }));
 
         toast.success('Job description generated successfully!');
       } else {
@@ -192,11 +196,12 @@ const VacancyCreation: React.FC = () => {
       qualifications: mockQualifications
     });
 
-    setEditableContent({
+    setEditableContent(prev => ({
+      ...prev,
       aboutThisJob: mockAbout,
       responsibilities: '• ' + mockResponsibilities.join('\n• '),
       qualifications: '• ' + mockQualifications.join('\n• ')
-    });
+    }));
 
     toast.info('Generated mock content (API unavailable)');
   };
@@ -293,7 +298,8 @@ const VacancyCreation: React.FC = () => {
           workLifeBalance: parseTextToArray(editableContent.workLifeBalance),
           professionalGrowth: parseTextToArray(editableContent.professionalGrowth),
           financial: parseTextToArray(editableContent.financial)
-        }
+        },
+        location: formData.location || undefined
       };
 
       let result;
@@ -452,6 +458,16 @@ const VacancyCreation: React.FC = () => {
                       rows={3}
                     />
                   </div>
+
+                  <div>
+                    <Label>Location</Label>
+                    <LocationPicker
+                      value={formData.location}
+                      onChange={(val) => handleInputChange('location', val)}
+                      placeholder="Select job location"
+                      showRemoteOption={true}
+                    />
+                  </div>
                 </CardContent>
               </Card>
 
@@ -565,62 +581,62 @@ const VacancyCreation: React.FC = () => {
               </Card>
 
 
-              {/* Benefits & Perks */}
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-lg">Benefits & Perks</CardTitle>
-                  <CardDescription>Detail the rewards and benefits for this position</CardDescription>
-                </CardHeader>
-                <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div>
-                    <Label htmlFor="healthWellness">Health & Wellness</Label>
-                    <Textarea
-                      id="healthWellness"
-                      placeholder="e.g. Health insurance, Gym membership..."
-                      value={editableContent.healthWellness}
-                      onChange={(e) => handleContentChange('healthWellness', e.target.value)}
-                      rows={3}
-                      className="mt-2"
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="workLifeBalance">Work-Life Balance</Label>
-                    <Textarea
-                      id="workLifeBalance"
-                      placeholder="e.g. Flexible hours, Remote work..."
-                      value={editableContent.workLifeBalance}
-                      onChange={(e) => handleContentChange('workLifeBalance', e.target.value)}
-                      rows={3}
-                      className="mt-2"
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="professionalGrowth">Professional Growth</Label>
-                    <Textarea
-                      id="professionalGrowth"
-                      placeholder="e.g. Training budget, Mentorship..."
-                      value={editableContent.professionalGrowth}
-                      onChange={(e) => handleContentChange('professionalGrowth', e.target.value)}
-                      rows={3}
-                      className="mt-2"
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="financial">Financial</Label>
-                    <Textarea
-                      id="financial"
-                      placeholder="e.g. Competitive salary, Stock options..."
-                      value={editableContent.financial}
-                      onChange={(e) => handleContentChange('financial', e.target.value)}
-                      rows={3}
-                      className="mt-2"
-                    />
-                  </div>
-                </CardContent>
-              </Card>
-
             </div>
           </div>
+
+          {/* Benefits & Perks - Full Width */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg">Benefits & Perks</CardTitle>
+              <CardDescription>Detail the rewards and benefits for this position</CardDescription>
+            </CardHeader>
+            <CardContent className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+              <div>
+                <Label htmlFor="healthWellness">Health & Wellness</Label>
+                <Textarea
+                  id="healthWellness"
+                  placeholder="e.g. Health insurance, Gym membership..."
+                  value={editableContent.healthWellness}
+                  onChange={(e) => handleContentChange('healthWellness', e.target.value)}
+                  rows={4}
+                  className="mt-2"
+                />
+              </div>
+              <div>
+                <Label htmlFor="workLifeBalance">Work-Life Balance</Label>
+                <Textarea
+                  id="workLifeBalance"
+                  placeholder="e.g. Flexible hours, Remote work..."
+                  value={editableContent.workLifeBalance}
+                  onChange={(e) => handleContentChange('workLifeBalance', e.target.value)}
+                  rows={4}
+                  className="mt-2"
+                />
+              </div>
+              <div>
+                <Label htmlFor="professionalGrowth">Professional Growth</Label>
+                <Textarea
+                  id="professionalGrowth"
+                  placeholder="e.g. Training budget, Mentorship..."
+                  value={editableContent.professionalGrowth}
+                  onChange={(e) => handleContentChange('professionalGrowth', e.target.value)}
+                  rows={4}
+                  className="mt-2"
+                />
+              </div>
+              <div>
+                <Label htmlFor="financial">Financial</Label>
+                <Textarea
+                  id="financial"
+                  placeholder="e.g. Competitive salary, Stock options..."
+                  value={editableContent.financial}
+                  onChange={(e) => handleContentChange('financial', e.target.value)}
+                  rows={4}
+                  className="mt-2"
+                />
+              </div>
+            </CardContent>
+          </Card>
 
           {/* Actions */}
           <div className="flex justify-end gap-4 mt-8 pt-6 border-t">
